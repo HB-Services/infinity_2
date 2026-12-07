@@ -1161,7 +1161,7 @@ function updateTradeHeaders(forcePriceUpdate){
 
   var fc=findCoinBySym(futCoinSym);
   document.getElementById("futPairWrap").innerHTML=coinBadgeSVG(fc,24);
-  document.getElementById("futPairName").textContent=fc.sym+"USDT Perp";
+  document.getElementById("futPairName").textContent=fc.sym+"USDT";
   document.getElementById("futPairChg").textContent=(fc.chg>=0?"+":"")+fc.chg.toFixed(2)+"%";
   document.getElementById("futPairChg").className=fc.chg>=0?"up":"down";
   var fpInp=document.getElementById("futPriceInput");
