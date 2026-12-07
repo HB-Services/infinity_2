@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>INFINITY</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;font-family:Inter,system-ui,Arial;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hidden}
+.top{padding:14px 16px 8px;display:flex;justify-content:space-between;align-items:center;position:relative;background:#1e2124;position:sticky;top:0;z-index:45}
+.logo{font-weight:900;font-size:21px;letter-spacing:1px}
+.top-right{display:flex;align-items:center;gap:8px}
+.top-icon-btn{width:34px;height:34px;border-radius:50%;background:#262a2f;border:1px solid #34383d;color:#f2f2f2;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.top-icon-btn svg{width:17px;height:17px}
+.google-login-btn{display:flex;align-items:center;gap:6px;background:#262a2f;border:1px solid #34383d;color:#fff;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.google-login-btn.logged{border-color:#e53935;background:#2b191a}
+.google-login-btn svg{width:14px;height:14px;flex-shrink:0}
+.nav-avatar{width:20px;height:20px;border-radius:50%;object-fit:cover;flex-shrink:0}
+#hiddenRecharge{position:absolute;left:118px;top:14px;width:28px;height:28px;background:transparent;border:0;opacity:0;cursor:pointer}
+.langs{display:flex;gap:7px;overflow-x:auto;padding:8px 16px;direction:ltr;scrollbar-width:none}
+.langs::-webkit-scrollbar{display:none}
+.langs button{white-space:nowrap;padding:8px 14px;border-radius:999px;border:0;background:#2c3034;color:#c8c8c8;cursor:pointer;font-size:13px}
+.langs button.active{background:#e53935;color:#fff;font-weight:800}
+.card{margin:10px 16px;background:#262a2f;border-radius:14px;padding:14px}
+.sec{font-size:13px;color:#d8d8d8}
+.row2{display:flex;gap:10px;margin-top:12px}
+.deposit-btn{flex:2;padding:15px;border:0;border-radius:13px;background:#e53935;color:#fff;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.swap-btn{flex:1;padding:15px;border:0;border-radius:13px;background:#3a3f45;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.balance{font-size:32px;font-weight:900;margin:2px 0}
+
+/* Quick Services Strip */
+.services-strip{margin:10px 16px;background:#262a2f;border-radius:14px;padding:12px 8px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.srv-item{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;text-align:center}
+.srv-ic{width:40px;height:40px;border-radius:12px;background:#1e2124;border:1px solid #34383d;display:flex;align-items:center;justify-content:center;color:#fff}
+.srv-ic svg{width:19px;height:19px}
+.srv-item.more .srv-ic{background:rgba(229,57,53,0.16);border-color:#e53935;color:#e53935}
+.srv-txt{font-size:11px;color:#c8c8c8;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:68px}
+
+.search{margin:10px 16px;background:#262a2f;border-radius:11px;display:flex;align-items:center;padding:11px 13px;gap:8px}
+.search input{flex:1;background:none;border:0;color:#fff;outline:none;font-size:14px}
+.search-tight{margin:0 0 6px 0;background:#1e2124;border:1px solid #34383d}
+.coin{display:flex;align-items:center;justify-content:space-between;padding:9px 4px;border-bottom:1px solid #34383d;cursor:pointer;gap:8px}
+.coin-left{display:flex;align-items:center;gap:10px}
+.coin-left b{font-size:13px;display:block}
+.coin-left small{color:#aeb0b3;font-size:11px}
+.coin-price{text-align:right;min-width:78px}
+.coin-price b{font-size:13px}
+.up{color:#22c55e;font-weight:700}.down{color:#ef4444;font-weight:700}
+.coin-img{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#2c3034;flex-shrink:0;padding:0;display:block}
+.coin-img-wrap{width:32px;height:32px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;background:#2c3034;color:#fff;font-weight:800;font-size:13px}
+
+/* Bottom Navigation */
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#262a2f;display:flex;border-top:1px solid #34383d;z-index:50}
+.bottom div{flex:1;text-align:center;padding:9px 0 8px;font-size:11px;cursor:pointer;color:#9ea3a8;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bottom div.active{color:#e53935;font-weight:800}
+.bottom .ic svg{width:20px;height:20px}
+
+.tabs{display:flex;gap:8px;margin:10px 16px}
+.tabs button{flex:1;padding:10px;border:0;border-radius:999px;background:#2c3034;color:#c8c8c8;cursor:pointer;font-size:13px}
+.tabs button.active{background:#e53935;color:#fff;font-weight:700}
+.stats{display:flex;gap:10px;margin:10px 16px}
+.stat{flex:1;background:#262a2f;border-radius:12px;padding:12px;text-align:center}
+.stat b{font-size:15px;display:block}
+.stat small{color:#aeb0b3;font-size:11px}
+
+/* Overlays & Modals */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;z-index:120;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.center-card{background:#262a2f;width:100%;max-width:420px;border-radius:20px;padding:8px 16px 16px;max-height:90vh;overflow:hidden;display:flex;flex-direction:column}
+.handle{width:44px;height:5px;background:#55595f;border-radius:99px;margin:8px auto 12px;flex-shrink:0;cursor:pointer}
+.scroll-list{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0;scroll-behavior:smooth}
+.sheet input,.inp-dark{width:100%;padding:12px;border-radius:10px;border:1px solid #34383d;background:#1e2124;color:#fff;margin:8px 0;font-size:14px;flex-shrink:0;outline:none}
+.sheet h3{margin:6px 0;font-size:16px;flex-shrink:0}
+.close{width:100%;padding:12px;background:#1e2124;color:#fff;border:0;border-radius:10px;margin-top:10px;cursor:pointer;flex-shrink:0;font-weight:700}
+.confirm{width:100%;padding:14px;background:#e53935;color:#fff;border:0;border-radius:12px;margin-top:10px;cursor:pointer;font-weight:800;font-size:15px}
+.net{padding:11px;border:1px solid #44484e;border-radius:11px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:14px}
+.net.active{border-color:#e53935;background:#34383d}
+.qr-box{text-align:center;background:#fff;border-radius:14px;padding:14px;margin-top:12px}
+.qr-box img{width:150px;height:150px}
+.toast{position:fixed;bottom:95px;left:50%;transform:translateX(-50%);background:#e53935;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;display:none;z-index:500;max-width:90%;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,0.4)}
+.count-badge{background:#e53935;color:#fff;font-size:11px;padding:2px 7px;border-radius:999px;margin-left:6px}
+
+/* Fullscreen Swap */
+.swap-full{position:fixed;inset:0;background:#1e2124;color:#fff;display:none;z-index:200;flex-direction:column}
+.swap-full.open{display:flex}
+.swap-scroll{flex:1;overflow-y:auto;padding:14px 16px}
+.swap-head{display:flex;justify-content:space-between;align-items:center;padding:8px 0 24px}
+.swap-head b{font-size:18px}
+.swap-head button{background:#e53935;border:0;color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px;font-weight:900;cursor:pointer}
+.swap-label{font-size:14px;color:#aaa;margin:18px 0 10px}
+.swap-line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.swap-coin-btn{display:flex;align-items:center;gap:8px;background:#262a2f;border-radius:999px;padding:8px 16px 8px 8px;cursor:pointer;border:0;color:#fff}
+.swap-coin-btn b{font-size:16px}
+.swap-amount{flex:1;background:transparent;border:0;color:#fff;font-size:36px;font-weight:700;text-align:right;outline:none;width:100%;min-width:0}
+.swap-balance-line{display:flex;justify-content:flex-end;gap:8px;align-items:center;font-size:13px;color:#aaa;margin-top:10px}
+.swap-balance-line .all{color:#e53935;font-weight:700;cursor:pointer}
+.swap-divider{display:flex;align-items:center;gap:12px;margin:26px 0}
+.swap-divider hr{flex:1;border:0;border-top:1px solid #34383d}
+.swap-flip{width:44px;height:44px;border-radius:50%;background:#262a2f;border:0;color:#fff;font-size:18px;cursor:pointer;flex-shrink:0}
+.swap-rate{text-align:center;color:#aaa;font-size:14px;margin-top:18px}
+.swap-bottom{padding:12px 16px 18px;background:#1e2124;border-top:1px solid #34383d}
+.swap-preview{width:100%;padding:16px;border:0;border-radius:12px;background:#e53935;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.swap-preview:disabled{background:#555;color:#aaa;cursor:not-allowed}
+.picker-sheet{position:fixed;left:0;right:0;bottom:0;background:#262a2f;border-radius:20px 20px 0 0;padding:8px 16px 20px;max-height:78vh;display:none;flex-direction:column;z-index:250}
+.picker-sheet.open{display:flex}
+.picker-list{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0}
+.coin-picker{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid #34383d;cursor:pointer}
+
+/* Trading Views (Spot & Futures) */
+.pair-selector-bar{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:#262a2f;margin:8px 16px;border-radius:12px;border:1px solid #34383d}
+.pair-btn{display:flex;align-items:center;gap:8px;background:none;border:0;color:#fff;font-size:17px;font-weight:900;cursor:pointer;padding:0}
+.chart-trigger-btn{background:#1e2124;border:1px solid #34383d;color:#fff;padding:7px 11px;border-radius:8px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer}
+.trade-layout{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin:0 16px}
+.trade-panel{background:#262a2f;border-radius:14px;padding:12px}
+.side-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.side-btns button{padding:9px;border:0;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;background:#1e2124;color:#aaa}
+.side-btns button.buy-act{background:#22c55e;color:#000}
+.side-btns button.sell-act{background:#e53935;color:#fff}
+.fut-controls{display:flex;gap:6px;margin-bottom:8px}
+.fut-pill{flex:1;background:#1e2124;border:1px solid #34383d;color:#fff;padding:6px;border-radius:7px;font-size:11px;font-weight:700;text-align:center;cursor:pointer}
+.order-type-sel{width:100%;background:#1e2124;border:1px solid #34383d;color:#fff;padding:8px;border-radius:8px;font-size:12px;margin-bottom:8px;outline:none}
+.t-input-box{background:#1e2124;border:1px solid #34383d;border-radius:8px;padding:7px 10px;margin-bottom:8px}
+.t-input-box label{font-size:10px;color:#aeb0b3;display:block}
+.t-input-box input{width:100%;background:transparent;border:0;color:#fff;font-size:14px;font-weight:700;outline:none;margin-top:2px}
+.slider-wrap{margin:4px 0 6px}
+.slider-wrap input[type="range"]{width:100%;accent-color:#e53935;height:4px;cursor:pointer}
+.slider-pct-lbl{font-size:11px;font-weight:800;color:#e53935;text-align:right;margin-bottom:4px}
+.pct-row{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px}
+.pct-row button{background:#1e2124;border:1px solid #34383d;color:#aeb0b3;font-size:10px;padding:5px 0;border-radius:6px;cursor:pointer;font-weight:700}
+.pct-row button:hover{border-color:#e53935;color:#fff}
+.ob-row{display:flex;justify-content:space-between;font-size:11px;padding:3px 0;font-family:monospace}
+.pos-card{margin:10px 16px;background:#262a2f;border-radius:14px;padding:12px}
+.pos-item-box{background:#1e2124;padding:12px;border-radius:12px;margin-bottom:10px;border:1px solid #34383d}
+.pos-details-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-size:11px;color:#aeb0b3;margin-top:8px;background:#262a2f;padding:8px;border-radius:8px}
+.close-pos-btn{background:#34383d;color:#fff;border:0;padding:6px 12px;border-radius:7px;font-size:11px;font-weight:800;cursor:pointer}
+.close-pos-btn:hover{background:#e53935}
+.pos-action-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.pos-mini-btn{background:#2c3034;border:1px solid #44484e;color:#fff;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer}
+.pos-mini-btn.plus-btn{background:#e53935;border-color:#e53935;color:#fff}
+.history-toggle-btn{background:#1e2124;border:1px solid #34383d;color:#fff;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}
+
+/* Fullscreen Modals */
+.fullscreen-modal{position:fixed;inset:0;background:#1e2124;z-index:300;display:none;flex-direction:column}
+.fullscreen-modal.open{display:flex}
+.fs-header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#262a2f;border-bottom:1px solid #34383d}
+.fs-close{background:#e53935;color:#fff;border:0;width:34px;height:34px;border-radius:50%;font-size:16px;font-weight:900;cursor:pointer}
+
+/* Support Chat */
+.chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg-bubble{max-width:80%;padding:11px 14px;border-radius:14px;font-size:13px;line-height:1.4;word-wrap:break-word}
+.msg-bot{background:#262a2f;color:#f2f2f2;align-self:flex-start;border-bottom-left-radius:4px}
+.msg-user{background:#e53935;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg-img{max-width:200px;border-radius:10px;margin-top:6px;display:block}
+.chat-input-bar{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#262a2f;border-top:1px solid #34383d}
+.img-upload-btn{width:40px;height:40px;border-radius:10px;background:#1e2124;border:1px solid #34383d;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.chat-input-bar input[type="text"]{flex:1;background:#1e2124;border:1px solid #34383d;color:#fff;padding:11px 14px;border-radius:10px;font-size:14px;outline:none}
+.chat-send-btn{background:#e53935;color:#fff;border:0;padding:11px 16px;border-radius:10px;font-weight:800;cursor:pointer}
+
+/* Real QR Scanner */
+.scanner-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;position:relative;overflow:hidden;padding:16px}
+#qrReaderBox{width:100%;max-width:360px;border-radius:16px;overflow:hidden;border:2px solid #e53935}
+#qrResultCard{background:#262a2f;border:1px solid #e53935;padding:12px;border-radius:12px;margin-top:12px;width:100%;max-width:360px;display:none;word-break:break-all;font-size:13px}
+
+/* Services Popup Grid */
+.srv-grid-popup{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:6px 0}
+.srv-pop-card{background:#1e2124;border:1px solid #34383d;border-radius:12px;padding:14px 8px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px}
+.srv-pop-card svg{width:22px;height:22px;color:#e53935}
+.srv-pop-card span{font-size:12px;font-weight:700}
+  /* Community Feed & Bottom Composer */
+.post-box{background:#262a2f;border-radius:14px;padding:12px;margin-bottom:12px;border:1px solid #34383d}
+.post-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.follow-btn{background:#34383d;color:#fff;border:1px solid #4a5058;padding:5px 12px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer;transition:0.2s}
+.follow-btn.following{background:#e53935;border-color:#e53935;color:#fff}
+.post-actions{display:flex;gap:14px;margin-top:10px;padding-top:8px;border-top:1px solid #34383d;font-size:12px;color:#aeb0b3}
+.post-actions button{background:none;border:0;color:inherit;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px}
+.comm-bottom-composer{padding:10px 14px 14px;background:#262a2f;border-top:1px solid #34383d;flex-shrink:0}
+
+/* Reward Banner */
+.reward-banner{background:linear-gradient(135deg,#2b1517,#262a2f);border:1px solid #e53935;border-radius:16px;padding:16px;margin-bottom:14px}
+.reward-amount{font-size:28px;font-weight:900;color:#22c55e;margin:6px 0}
+
+/* Google Confirm Card & Account Profile Modal */
+.g-confirm-box{background:#1e2124;border:1px solid #34383d;border-radius:14px;padding:14px;margin:10px 0;text-align:center}
+.profile-avatar-lg{width:74px;height:74px;border-radius:50%;object-fit:cover;border:2px solid #e53935;margin:0 auto 8px;display:block;background:#1e2124}
+.profile-row{display:flex;justify-content:space-between;align-items:center;background:#1e2124;padding:10px 12px;border-radius:10px;margin-bottom:8px;font-size:13px;border:1px solid #34383d;gap:8px}
+.verified-pill{background:rgba(34,197,94,0.16);color:#22c55e;border:1px solid #22c55e;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800}
+.phone-save-outside{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.phone-save-outside input{flex:1;margin:0;padding:10px 12px;border-radius:10px;border:1px solid #34383d;background:#1e2124;color:#fff;font-size:13px;outline:none}
+.save-btn-outside{background:#e53935;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0;white-space:nowrap}
+</style>
+</head>
+<body>
+  <!-- ==================== 1. HOME VIEW ==================== -->
+<div id="homeView">
+  <div class="top">
+    <div class="logo">INFINITY</div>
+    <button id="hiddenRecharge" onclick="openRecharge()"></button>
+    <div class="top-right">
+      <button class="top-icon-btn" onclick="openRealScanner()" title="QR Scanner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+      </button>
+      <button class="top-icon-btn" onclick="openSupportFS()" title="Support">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+      </button>
+      <button class="google-login-btn" id="googleLoginBtn" onclick="handleGoogleTopClick()">
+        <span id="googleBtnIcon">
+          <svg viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
+        </span>
+        <span id="googleBtnTxt">Google</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="langs" id="langs"></div>
+
+  <div class="card">
+    <div class="sec" id="secText"></div>
+    <div class="row2">
+      <button class="deposit-btn" onclick="openDeposit()"><span style="font-size:22px">+</span><span id="depositBtn">Depot</span></button>
+      <button class="swap-btn" onclick="openSwap()" id="swapBtn">Swap</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:13px;color:#c8c8c8" id="balanceLabel">Solde Total</div>
+    <div class="balance" id="balanceVal">$0</div>
+    <div style="font-size:12px;color:#aeb0b3" id="balanceSub">Spot $0 - Futures $0</div>
+  </div>
+
+  <!-- Services Strip -->
+  <div class="services-strip">
+    <div class="srv-item" onclick="openServiceAction('stake')">
+      <div class="srv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
+      <span class="srv-txt" id="srvStake">Staking</span>
+    </div>
+    <div class="srv-item" onclick="openRewardsModal()">
+      <div class="srv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg></div>
+      <span class="srv-txt" id="srvReward">Rewards</span>
+    </div>
+    <div class="srv-item" onclick="openCommunityFS()">
+      <div class="srv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+      <span class="srv-txt" id="srvCommunity">Community</span>
+    </div>
+    <div class="srv-item" onclick="showTab('futures')">
+      <div class="srv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+      <span class="srv-txt" id="srvFut">Futures</span>
+    </div>
+    <div class="srv-item more" onclick="openServicesPopup()">
+      <div class="srv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+      <span class="srv-txt" id="srvMore">More</span>
+    </div>
+  </div>
+
+  <div class="search">
+    <span id="searchLabel">Rech.</span>&nbsp;<input id="mainSearch" placeholder="Rechercher une crypto" oninput="filterStatic()">
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;color:#aeb0b3;font-size:11px;padding:0 4px 4px">
+      <span><span id="pairLabel">PAIRE</span> <span class="count-badge" id="countHome">0</span></span>
+      <span id="priceLabel">PRIX</span>
+      <span>24H / CHART</span>
+    </div>
+    <div id="homeList"></div>
+  </div>
+</div>
+
+<!-- ==================== 2. MARKETS VIEW ==================== -->
+<div id="marketsView" style="display:none">
+  <div class="top">
+    <div class="logo">INFINITY</div>
+    <div class="top-price">BTC $50,416 -10.35%</div>
+  </div>
+  <div class="langs" id="langs2"></div>
+  <div style="padding:4px 16px"><h2 id="marketsTitle" style="margin:6px 0 2px;font-size:20px">Markets</h2><p id="marketsSub" style="margin:0;color:#aeb0b3;font-size:12px">Live prices & trends</p></div>
+  <div class="stats"><div class="stat"><b id="statCount">0</b><small id="cryptosLabel">Cryptos</small></div><div class="stat"><b class="up" id="statGain">-</b><small id="gainLabel">Top Gainer</small></div><div class="stat"><b class="down" id="statLoss">-</b><small id="lossLabel">Top Loser</small></div></div>
+  <div class="tabs" id="marketTabs"><button class="active" onclick="setMarketTab('all',this)" id="tabAll">Toutes</button><button onclick="setMarketTab('gainers',this)" id="tabGain">Gagnants</button><button onclick="setMarketTab('losers',this)" id="tabLoss">Perdants</button></div>
+  <div class="card"><div class="search search-tight"><span id="searchLabel2">Rech.</span>&nbsp;<input id="marketSearch" placeholder="Rechercher..." oninput="filterStatic2()"></div><div id="marketList"></div></div>
+</div>
+
+<!-- ==================== 3. SPOT TRADING VIEW ==================== -->
+<div id="spotView" style="display:none">
+  <div class="top">
+    <div class="logo">INFINITY <span style="font-size:12px;color:#e53935">SPOT</span></div>
+    <button class="history-toggle-btn" onclick="toggleSpotHistory()" id="spotHistBtn">Trade History</button>
+  </div>
+
+  <div class="pair-selector-bar">
+    <button class="pair-btn" onclick="openTradeCoinPicker('spot')">
+      <span id="spotPairWrap"></span>
+      <span id="spotPairName">BTC/USDT</span>
+      <span style="font-size:12px;color:#aaa">▼</span>
+    </button>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span id="spotPairChg" class="up" style="font-size:12px">+0.00%</span>
+      <button class="chart-trigger-btn" onclick="openRealChart(spotCoinSym)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Chart</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="trade-layout">
+    <div class="trade-panel">
+      <div class="side-btns">
+        <button class="buy-act" id="spotBuyTab" onclick="setSpotSide('buy')">Buy</button>
+        <button id="spotSellTab" onclick="setSpotSide('sell')">Sell</button>
+      </div>
+      <select class="order-type-sel" id="spotOrderType">
+        <option value="limit">Limit</option>
+        <option value="market">Market</option>
+      </select>
+      <div class="t-input-box">
+        <label id="spotPriceLbl">Price (USDT)</label>
+        <input type="number" id="spotPriceInput" step="any">
+      </div>
+      <div class="t-input-box">
+        <label id="spotAmtLabel">Amount (BTC)</label>
+        <input type="number" id="spotAmtInput" placeholder="0.00" oninput="syncSpotSliderFromAmt()">
+      </div>
+            <div class="slider-wrap">
+        <div class="slider-pct-lbl" id="spotSliderVal">0%</div>
+        <input type="range" min="0" max="100" value="0" id="spotSlider" oninput="applySpotSlider(this.value)">
+      </div>
+      <div class="pct-row">
+        <button onclick="setSpotPct(0.25)">25%</button>
+        <button onclick="setSpotPct(0.50)">50%</button>
+        <button onclick="setSpotPct(0.75)">75%</button>
+        <button onclick="setSpotPct(1.00)">100%</button>
+      </div>
+      <div style="font-size:11px;color:#aeb0b3;margin-bottom:8px;display:flex;justify-content:space-between">
+        <span>Avail:</span><b id="spotAvailBal">$0.00</b>
+      </div>
+      <button class="confirm" id="spotExecBtn" style="background:#22c55e;color:#000;padding:12px;font-size:14px" onclick="executeSpotOrder()">Buy BTC</button>
+    </div>
+
+    <div class="trade-panel" style="background:#1a1d20">
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:#888;margin-bottom:6px"><span>Price</span><span>Amount</span></div>
+      <div id="spotObAsks"></div>
+      <div id="spotMidPrice" style="text-align:center;font-weight:900;font-size:14px;padding:6px 0;color:#22c55e">$0.00</div>
+      <div id="spotObBids"></div>
+    </div>
+  </div>
+
+  <div class="pos-card" id="spotHistoryCard">
+    <div style="font-size:13px;font-weight:800;margin-bottom:8px" id="spotHistoryTitle">Trade History</div>
+    <div id="spotOrdersList" style="font-size:12px;color:#aeb0b3">-</div>
+  </div>
+</div>
+<!-- ==================== 4. FUTURES TRADING VIEW ==================== -->
+<div id="futuresView" style="display:none">
+  <div class="top">
+    <div class="logo">INFINITY <span style="font-size:12px;color:#e53935">FUTURES</span></div>
+    <div class="top-price">USDⓈ-M Perpetual</div>
+  </div>
+
+  <div class="pair-selector-bar">
+    <button class="pair-btn" onclick="openTradeCoinPicker('futures')">
+      <span id="futPairWrap"></span>
+      <span id="futPairName">BTCUSDT Perp</span>
+      <span style="font-size:12px;color:#aaa">▼</span>
+    </button>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span id="futPairChg" class="up" style="font-size:12px">+0.00%</span>
+      <button class="chart-trigger-btn" onclick="openRealChart(futCoinSym)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Chart</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="trade-layout">
+    <div class="trade-panel">
+      <div class="fut-controls">
+        <button class="fut-pill" id="marginModeBtn" onclick="toggleMarginMode()">Cross</button>
+        <button class="fut-pill" style="color:#e53935;border-color:#e53935" id="levBtn" onclick="openLeverageModal()">20x</button>
+      </div>
+      <select class="order-type-sel" id="futOrderType">
+        <option value="limit">Limit</option>
+        <option value="market">Market</option>
+        <option value="stop">Stop Limit</option>
+      </select>
+      <div class="t-input-box">
+        <label>Entry Price (USDT)</label>
+        <input type="number" id="futPriceInput" step="any">
+      </div>
+      <div class="t-input-box">
+        <label>Margin Size (USDT)</label>
+        <input type="number" id="futSizeInput" placeholder="50" value="50">
+      </div>
+      <div class="slider-wrap">
+        <div class="slider-pct-lbl" id="futSliderVal">0%</div>
+        <input type="range" min="0" max="100" value="0" id="futSlider" oninput="applyFutSlider(this.value)">
+      </div>
+      <div class="pct-row">
+        <button onclick="setFutPct(0.25)">25%</button>
+        <button onclick="setFutPct(0.50)">50%</button>
+        <button onclick="setFutPct(0.75)">75%</button>
+        <button onclick="setFutPct(1.00)">100%</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <button class="confirm" id="openLongBtn" style="background:#22c55e;color:#000;padding:11px 4px;font-size:12px;margin:0" onclick="openFuturePos('LONG')">Open Long</button>
+        <button class="confirm" id="openShortBtn" style="background:#e53935;color:#fff;padding:11px 4px;font-size:12px;margin:0" onclick="openFuturePos('SHORT')">Open Short</button>
+      </div>
+    </div>
+
+    <div class="trade-panel" style="background:#1a1d20">
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:#888;margin-bottom:6px"><span>Price</span><span>Size</span></div>
+      <div id="futObAsks"></div>
+      <div id="futMidPrice" style="text-align:center;font-weight:900;font-size:14px;padding:6px 0;color:#22c55e">$0.00</div>
+      <div id="futObBids"></div>
+    </div>
+  </div>
+
+  <!-- Active Futures Positions -->
+  <div class="pos-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <b style="font-size:13px"><span id="futPosTitle">Positions</span> (<span id="posCount">0</span>)</b>
+      <span style="font-size:11px;color:#aeb0b3">Avail: <b id="futAvailBal">$0</b></span>
+    </div>
+    <div id="futPositionsList" style="font-size:12px;color:#aeb0b3">-</div>
+  </div>
+</div>
+
+<!-- ==================== 5. WALLET VIEW (ONLY DEPOSIT IS RED) ==================== -->
+<div id="walletView" style="display:none">
+  <div class="top">
+    <div class="logo">INFINITY <span style="font-size:12px;color:#e53935">WALLET</span></div>
+    <button class="top-icon-btn" onclick="openRealScanner()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+    </button>
+  </div>
+
+  <div class="card">
+    <div style="font-size:13px;color:#c8c8c8" id="walletTotLabel">Total Assets Value</div>
+    <div class="balance" id="walletBalanceVal">$0</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px">
+      <button class="deposit-btn" style="padding:12px;font-size:13px" onclick="openDeposit()" id="wDepBtn">Deposit</button>
+      <button class="swap-btn" style="padding:12px;font-size:13px" onclick="openWithdrawModal()" id="wWithBtn">Withdraw</button>
+      <button class="swap-btn" style="padding:12px;font-size:13px" onclick="openSwap()" id="wSwapBtn">Swap</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:13px;font-weight:800;margin-bottom:8px">Portfolio Breakdown</div>
+    <div class="coin" style="cursor:default">
+      <div><b>Spot</b><small>Spot wallet</small></div>
+      <div class="coin-price"><b id="wSpotAmt">$0.00</b></div>
+    </div>
+    <div class="coin" style="cursor:default">
+      <div><b>Futures</b><small>Margin wallet</small></div>
+      <div class="coin-price"><b id="wFutAmt">$0.00</b></div>
+    </div>
+    <div class="coin" style="border:0;cursor:default">
+      <div><b>Earn</b><small>Staking balance</small></div>
+      <div class="coin-price"><b id="wEarnAmt">$0.00</b></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== BOTTOM NAVIGATION ==================== -->
+<div class="bottom">
+  <div class="active" id="btnHome" onclick="showTab('home')">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>
+    <span id="homeNav">Home</span>
+  </div>
+  <div id="btnMarkets" onclick="showTab('markets')">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="7" width="3" height="11"/><rect x="17" y="10" width="3" height="8"/></svg></span>
+    <span id="marketsNav">Markets</span>
+  </div>
+  <div id="btnSpot" onclick="showTab('spot')">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10l5-6 5 6"/><path d="M17 14l-5 6-5-6"/></svg></span>
+    <span id="spotNav">Spot</span>
+  </div>
+  <div id="btnFutures" onclick="showTab('futures')">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span>
+    <span id="futuresNav">Futures</span>
+  </div>
+  <div id="btnWallet" onclick="showTab('wallet')">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="16" y1="12" x2="16.01" y2="12"/></svg></span>
+    <span id="walletNav">Wallet</span>
+  </div>
+</div>
+<!-- ==================== GOOGLE ONE-TAP CONFIRM & ACCOUNT PROFILE MODALS ==================== -->
+
+<!-- Instant Google Account Confirmation Modal (No typing needed) -->
+<div class="overlay" id="googleSignInModal" onclick="if(event.target==this)closeGoogleSignIn()">
+  <div class="center-card sheet">
+    <div class="handle" onclick="closeGoogleSignIn()"></div>
+    <div style="display:flex;align-items:center;gap:8px;justify-content:center;margin:6px 0">
+      <svg width="22" height="22" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
+      <h3 style="margin:0" id="gSignTitle">Google</h3>
+    </div>
+    <div class="g-confirm-box">
+      <img src="" id="gConfirmAvatar" class="profile-avatar-lg">
+      <div style="font-weight:800;font-size:15px" id="gConfirmName"></div>
+      <div style="font-size:12px;color:#aeb0b3;margin-top:3px" id="gConfirmEmail">.infinity@gmail.com</div>
+    </div>
+    <button class="confirm" onclick="completeGoogleSignIn()" id="gConfirmSignBtn">Continue with Google</button>
+    <button class="close" onclick="closeGoogleSignIn()" id="gCloseSignBtn">Close</button>
+  </div>
+</div>
+
+<!-- User Account Profile Modal (Save button outside card) -->
+<div class="overlay" id="userProfileModal" onclick="if(event.target==this)closeUserProfile()">
+  <div class="center-card sheet">
+    <div class="handle" onclick="closeUserProfile()"></div>
+    <h3 style="text-align:center;margin-bottom:8px" id="profTitle">Mon Compte</h3>
+    <div class="scroll-list">
+      <div style="text-align:center;margin-bottom:10px">
+        <img id="profAvatarImg" class="profile-avatar-lg" src="">
+        <input type="file" id="profAvatarFile" accept="image/*" style="display:none" onchange="changeProfileAvatar(this)">
+        <button class="pos-mini-btn" onclick="document.getElementById('profAvatarFile').click()" id="changePhotoBtn">Changer photo</button>
+      </div>
+
+      <div class="profile-row">
+        <span style="color:#aeb0b3" id="profStatusLbl">Statut</span>
+        <span class="verified-pill" id="profStatusVal">✓ Vérifié</span>
+      </div>
+      <div class="profile-row">
+        <span style="color:#aeb0b3">UID</span>
+        <b id="profUidVal">INF-849201</b>
+      </div>
+      <div class="profile-row">
+        <span style="color:#aeb0b3" id="profNameLbl">Nom</span>
+        <b id="profNameVal">-</b>
+      </div>
+      <div class="profile-row">
+        <span style="color:#aeb0b3">Google</span>
+        <b id="profEmailVal" style="font-size:12px">-</b>
+      </div>
+      <div class="profile-row">
+        <span style="color:#aeb0b3" id="profPhoneLbl">Téléphone</span>
+        <b id="profPhoneVal">-</b>
+      </div>
+      <!-- Phone input + Save button standing clearly outside the card -->
+      <div class="phone-save-outside">
+        <input id="editPhoneInp" type="tel" placeholder="+1 550 00 00 00">
+        <button class="save-btn-outside" onclick="saveProfilePhone()" id="savePhoneBtn">Enregistrer</button>
+      </div>
+      <button class="close" style="background:#3a1c1c;color:#ff8a80" onclick="logoutGoogleAccount()" id="logoutBtn">Déconnexion</button>
+    </div>
+    <button class="close" onclick="closeUserProfile()" id="closeProfBtn">Fermer</button>
+  </div>
+</div>
+
+<!-- ==================== OTHER MODALS ==================== -->
+<div class="overlay" id="depositModal" onclick="if(event.target==this)closeDeposit()">
+  <div class="center-card sheet">
+    <div class="handle" onclick="closeDeposit()"></div>
+    <h3 id="depositTitle">Deposit</h3>
+    <input id="depositSearch" placeholder="Search..." oninput="renderDeposit()">
+    <div class="scroll-list" id="depositList"></div>
+    <button class="close" onclick="closeDeposit()" id="closeDepositBtn">Close</button>
+  </div>
+</div>
+
+<div class="overlay" id="withdrawModal" onclick="if(event.target==this)closeWithdrawModal()">
+  <div class="center-card sheet">
+    <div class="handle" onclick="closeWithdrawModal()"></div>
+    <h3 id="withdrawTitle">Withdraw</h3>
+    <div id="withdrawStep1">
+      <input id="withdrawSearch" placeholder="Search..." oninput="renderWithdrawList()">
+      <div class="scroll-list" style="max-height:55vh" id="withdrawList"></div>
+    </div>
+    <div id="withdrawStep2" style="display:none">
+      <div id="withdrawCoinHeader" style="margin-bottom:8px"></div>
+      <div id="withdrawNetList" style="margin-bottom:10px"></div>
+      <div id="withdrawFormBox" style="display:none">
+        <input class="inp-dark" id="withdrawAddrInput" placeholder="Address">
+        <input class="inp-dark" id="withdrawAmtInput" type="number" placeholder="Amount ($)">
+        <button class="confirm" onclick="confirmWithdraw()" id="confirmWithdrawBtn">Confirm</button>
+      </div>
+      <button class="close" onclick="backToWithdrawList()">←</button>
+    </div>
+    <button class="close" onclick="closeWithdrawModal()" id="closeWithdrawBtn">Close</button>
+  </div>
+</div>
+
+<div class="overlay" id="networkModal" onclick="if(event.target==this)closeNetworks()">
+  <div class="center-card">
+    <div class="handle" onclick="closeNetworks()"></div>
+    <h3 id="netTitle">Network</h3>
+    <p id="netSub" style="color:#c8c8c8;font-size:12px"></p>
+    <div class="scroll-list">
+      <div id="netList"></div>
+      <div id="addrBox" style="display:none"></div>
+    </div>
+    <button class="close" onclick="closeNetworks()" id="closeNetBtn">Close</button>
+  </div>
+</div>
+
+<div class="overlay" id="servicesPopupModal" onclick="if(event.target==this)closeServicesPopup()">
+  <div class="center-card sheet">
+    <div class="handle" onclick="closeServicesPopup()"></div>
+    <h3 id="allServicesTitle">Services</h3>
+    <div class="srv-grid-popup">
+      <div class="srv-pop-card" onclick="closeServicesPopup();openServiceAction('stake')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        <span id="popStake">Staking</span>
+      </div>
+      <div class="srv-pop-card" onclick="closeServicesPopup();openSwap()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+        <span id="popSwap">Swap</span>
+  </div>
+        <div class="srv-pop-card" onclick="closeServicesPopup();openRewardsModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>
+        <span id="popRewards">Rewards</span>
+      </div>
+      <div class="srv-pop-card" onclick="closeServicesPopup();openCommunityFS()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span id="popCommunity">Community</span>
+      </div>
+      <div class="srv-pop-card" onclick="closeServicesPopup();openServiceAction('copyTrade')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span id="popCopy">Copy</span>
+      </div>
+      <div class="srv-pop-card" onclick="closeServicesPopup();openServiceAction('p2p')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        <span id="popP2p">P2P</span>
+      </div>
+    </div>
+    <button class="close" onclick="closeServicesPopup()" id="closePopServicesBtn">Close</button>
+  </div>
+</div>
+
+<!-- Rewards Modal -->
+<div class="overlay" id="rewardsModal" onclick="if(event.target==this)closeRewardsModal()">
+  <div class="center-card sheet">
+    <div class="handle" onclick="closeRewardsModal()"></div>
+    <h3 id="rewardsTitle">Rewards</h3>
+    <div class="reward-banner">
+      <div style="font-size:12px;color:#e53935;font-weight:800">INFINITY</div>
+      <div class="reward-amount">+$150</div>
+      <p style="font-size:13px;color:#f2f2f2;margin:6px 0" id="rewardOfferTxt"></p>
+      <div style="background:#1e2124;padding:10px;border-radius:10px;font-size:12px;color:#aeb0b3;margin-top:8px" id="rewardCondTxt"></div>
+      <button class="confirm" onclick="claimPromoReward()" id="claimRewardBtn">Claim</button>
+    </div>
+    <button class="close" onclick="closeRewardsModal()" id="closeRewardsBtn">Close</button>
+  </div>
+</div>
+
+<div class="overlay" id="leverageModal" onclick="if(event.target==this)closeLeverageModal()">
+  <div class="center-card sheet">
+    <div class="handle" onclick="closeLeverageModal()"></div>
+    <h3 id="levModalTitle">Leverage</h3>
+    <div style="text-align:center;font-size:28px;font-weight:900;color:#e53935;margin:10px 0" id="levModalVal">20x</div>
+    <input type="range" min="1" max="125" value="20" id="levRange" style="width:100%;accent-color:#e53935" oninput="document.getElementById('levModalVal').textContent=this.value+'x'">
+    <button class="confirm" onclick="applyLeverage()" id="applyLevBtn">Confirm</button>
+  </div>
+</div>
+
+<div class="overlay" id="posAdjustModal" onclick="if(event.target==this)closePosAdjustModal()">
+  <div class="center-card sheet">
+    <div class="handle" onclick="closePosAdjustModal()"></div>
+    <h3 id="posAdjTitle">Manage Position</h3>
+    <div id="posAdjContent"></div>
+    <button class="close" onclick="closePosAdjustModal()" id="closePosAdjBtn">Close</button>
+  </div>
+</div>
+
+<div class="overlay" id="rechargeModal" onclick="if(event.target==this)closeRecharge()">
+  <div class="center-card sheet">
+    <div class="handle" onclick="closeRecharge()"></div>
+    <h3 id="rechargeTitle">Admin Recharge</h3>
+    <input id="rechargeSearch" placeholder="Search..." oninput="renderRecharge()">
+    <div class="scroll-list" id="rechargeList"></div>
+    <div id="rechargeForm" style="display:none;border-top:1px solid #444;padding-top:10px;margin-top:6px">
+      <div id="rechargeCoinInfo"></div>
+      <input id="rechargeAmount" type="number" placeholder="Amount ($)">
+      <div id="rechargePreview" style="font-size:13px;color:#aaa"></div>
+      <button class="confirm" onclick="confirmRecharge()" id="rechargeConfirm">Add</button>
+      <button class="close" onclick="resetBalance()" id="resetBtn">Reset $0</button>
+    </div>
+    <button class="close" onclick="closeRecharge()" id="closeRechargeBtn">Close</button>
+  </div>
+</div>
+
+<div class="swap-full" id="swapModal">
+  <div class="swap-scroll">
+    <div class="swap-head"><button onclick="closeSwap()">...</button><b id="swapTitle">Swap</b><button onclick="closeSwap()">✕</button></div>
+    <div class="swap-label" id="fromLabel">From</div>
+    <div class="swap-line"><button class="swap-coin-btn" onclick="openPicker('from')"><span class="coin-img-wrap" id="fromWrap"></span><b id="fromSym">BTC</b></button><input class="swap-amount" id="swapAmount" type="number" placeholder="0.00" oninput="calcSwap()"></div>
+    <div class="swap-balance-line"><span id="fromBalanceText">Balance: 0</span><span class="all" onclick="setMax()" id="allBtn">Max</span></div>
+    <div class="swap-divider"><hr><button class="swap-flip" onclick="flipSwap()">↑↓</button><hr></div>
+    <div class="swap-label" id="toLabel">To</div>
+    <div class="swap-line"><button class="swap-coin-btn" onclick="openPicker('to')"><span class="coin-img-wrap" id="toWrap"></span><b id="toSym">USDT</b></button><input class="swap-amount" id="swapResult" readonly placeholder="0"></div>
+    <div class="swap-rate" id="swapRate">1 BTC = 50000 USDT</div>
+  </div>
+  <div class="swap-bottom"><button class="swap-preview" id="swapConfirm" onclick="doSwap()">Swap</button></div>
+</div>
+
+<div class="picker-sheet" id="pickerModal">
+  <div class="handle" onclick="closePicker()"></div>
+  <h3 style="margin:6px 0"><span id="pickerTitle">Select coin</span> - <span id="pickerCount">0</span></h3>
+  <input id="pickerSearch" placeholder="Search..." oninput="renderPicker()" style="width:100%;padding:12px;border-radius:10px;border:0;background:#1e2124;color:#fff;margin:8px 0">
+  <div class="picker-list" id="pickerList"></div>
+  <button class="close" onclick="closePicker()" id="closePickerBtn">Close</button>
+</div>
+<!-- ==================== FULLSCREEN COMMUNITY MODAL (POST CARD AT BOTTOM) ==================== -->
+<div class="fullscreen-modal" id="communityFSModal">
+  <div class="fs-header">
+    <b style="font-size:16px" id="commHeaderTitle">Community</b>
+    <button class="fs-close" onclick="closeCommunityFS()">✕</button>
+  </div>
+  <div class="scroll-list" style="padding:14px 16px" id="communityFeedList"></div>
+  <div class="comm-bottom-composer">
+    <img id="commImgPreview" style="max-height:90px;border-radius:8px;margin-bottom:8px;display:none">
+    <div style="display:flex;gap:8px;align-items:center">
+      <input type="file" id="commImgInput" accept="image/*" style="display:none" onchange="previewCommImg(this)">
+      <button class="img-upload-btn" onclick="document.getElementById('commImgInput').click()" title="+ Photo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      </button>
+      <input type="text" id="commPostInput" placeholder="..." style="flex:1;background:#1e2124;border:1px solid #34383d;color:#fff;border-radius:10px;padding:10px 12px;font-size:13px;outline:none" onkeydown="if(event.key==='Enter')publishCommPost()">
+      <button class="confirm" style="width:auto;margin:0;padding:10px 16px;font-size:13px" onclick="publishCommPost()" id="commPublishBtn">Post</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== FULLSCREEN REAL CHART MODAL ==================== -->
+<div class="fullscreen-modal" id="realChartModal">
+  <div class="fs-header">
+    <div>
+      <b id="chartModalPair" style="font-size:17px">BTC/USDT</b>
+      <span id="chartModalPrice" class="up" style="font-size:13px;margin-left:8px">$0.00</span>
+    </div>
+    <button class="fs-close" onclick="closeRealChart()">✕</button>
+  </div>
+  <div id="tvChartContainer" style="flex:1;width:100%;background:#131722"></div>
+</div>
+
+<!-- ==================== FULLSCREEN CUSTOMER SUPPORT MODAL ==================== -->
+<div class="fullscreen-modal" id="supportFSModal">
+  <div class="fs-header">
+    <b style="font-size:16px" id="supHeaderTitle">Customer Support</b>
+    <button class="fs-close" onclick="closeSupportFS()">✕</button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="msg-bubble msg-bot">INFINITY Support 24/7</div>
+  </div>
+  <div class="chat-input-bar">
+    <input type="file" id="supportImgFile" accept="image/*" style="display:none" onchange="handleSupportImage(this)">
+    <button class="img-upload-btn" onclick="document.getElementById('supportImgFile').click()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+    </button>
+    <input type="text" id="supportMsgInput" placeholder="..." onkeydown="if(event.key==='Enter')sendSupportMessage()">
+    <button class="chat-send-btn" onclick="sendSupportMessage()" id="supSendBtn">Send</button>
+  </div>
+</div>
+<!-- ==================== FULLSCREEN REAL QR SCANNER (CAMERA + GALLERY) ==================== -->
+<div class="fullscreen-modal" id="scannerFSModal">
+  <div class="fs-header">
+    <b style="font-size:16px" id="scanHeaderTitle">QR Scanner</b>
+    <button class="fs-close" onclick="closeRealScanner()">✕</button>
+  </div>
+  <div class="scanner-wrap">
+    <div id="qrReaderBox"></div>
+    <div id="qrResultCard">
+      <div style="color:#22c55e;font-weight:800;margin-bottom:4px">✓ QR</div>
+      <div id="qrDecodedText"></div>
+      <button class="confirm" style="padding:8px;font-size:12px;margin-top:8px" onclick="copyQrDecoded()">Copy</button>
+    </div>
+  </div>
+  <div style="padding:14px 16px;background:#262a2f;display:flex;gap:10px">
+    <input type="file" id="qrGalleryInput" accept="image/*" style="display:none" onchange="scanQrFromGallery(this)">
+    <button class="confirm" style="margin:0;flex:1" onclick="document.getElementById('qrGalleryInput').click()" id="scanGalleryBtn">Gallery QR</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">OK</div>
+
+<script>
+// ==================== 1. ONE-TAP GOOGLE CONFIRM & USER PROFILE ====================
+var defaultAvatarSVG = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" rx="50" fill="#e53935"/><circle cx="50" cy="38" r="18" fill="#fff"/><path d="M20 86c0-16 13-28 30-28s30 12 30 28" fill="#fff"/></svg>');
+var defaultGoogleAccount = {
+  uid: "INF-849201",
+  name: "",
+  email: "infinity@gmail.com",
+  phone: "+1 550 00 00 00",
+  avatar: defaultAvatarSVG,
+  verified: true
+};
+var userProfile = JSON.parse(localStorage.getItem("inf_user_profile_v1") || "null");
+
+function syncGoogleHeaderUI(){
+  var btn = document.getElementById("googleLoginBtn");
+  var txt = document.getElementById("googleBtnTxt");
+  var ic = document.getElementById("googleBtnIcon");
+  if(userProfile && userProfile.email){
+    btn.classList.add("logged");
+    ic.innerHTML = '<img class="nav-avatar" src="'+(userProfile.avatar || defaultAvatarSVG)+'">';
+    txt.textContent = userProfile.name || userProfile.email.split("@")[0];
+  } else {
+    btn.classList.remove("logged");
+    ic.innerHTML = '<svg viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>';
+    txt.textContent = "Google";
+  }
+}
+
+function handleGoogleTopClick(){
+  if(userProfile && userProfile.email){
+    openUserProfile();
+  } else {
+    document.getElementById("gConfirmAvatar").src = defaultGoogleAccount.avatar;
+    document.getElementById("gConfirmName").textContent = defaultGoogleAccount.name;
+    document.getElementById("gConfirmEmail").textContent = defaultGoogleAccount.email;
+    document.getElementById("googleSignInModal").classList.add("open");
+  }
+}
+function closeGoogleSignIn(){document.getElementById("googleSignInModal").classList.remove("open");}
+
+function completeGoogleSignIn(){
+  userProfile = Object.assign({}, defaultGoogleAccount, {
+    uid: "INF-" + Math.floor(100000 + Math.random()*900000)
+  });
+  localStorage.setItem("inf_user_profile_v1", JSON.stringify(userProfile));
+  syncGoogleHeaderUI();
+  closeGoogleSignIn();
+  showToast(" " + userProfile.email);
+}
+
+function openUserProfile(){
+  if(!userProfile) return;
+  document.getElementById("profAvatarImg").src = userProfile.avatar || defaultAvatarSVG;
+  document.getElementById("profUidVal").textContent = userProfile.uid;
+  document.getElementById("profNameVal").textContent = userProfile.name;
+  document.getElementById("profEmailVal").textContent = userProfile.email;
+  document.getElementById("profPhoneVal").textContent = userProfile.phone || "-";
+  document.getElementById("editPhoneInp").value = userProfile.phone || "";
+  document.getElementById("userProfileModal").classList.add("open");
+}
+function closeUserProfile(){document.getElementById("userProfileModal").classList.remove("open");}
+
+function changeProfileAvatar(inp){
+  if(!inp.files || !inp.files[0] || !userProfile) return;
+  var r = new FileReader();
+  r.onload = function(e){
+    userProfile.avatar = e.target.result;
+    localStorage.setItem("inf_user_profile_v1", JSON.stringify(userProfile));
+    document.getElementById("profAvatarImg").src = userProfile.avatar;
+    syncGoogleHeaderUI();
+    showToast("");
+  };
+  r.readAsDataURL(inp.files[0]);
+}
+
+function saveProfilePhone(){
+  if(!userProfile) return;
+  var ph = document.getElementById("editPhoneInp").value.trim();
+  if(!ph) return;
+  userProfile.phone = ph;
+  localStorage.setItem("inf_user_profile_v1", JSON.stringify(userProfile));
+  document.getElementById("profPhoneVal").textContent = ph;
+  showToast(" " + ph);
+}
+
+function logoutGoogleAccount(){
+  userProfile = null;
+  localStorage.removeItem("inf_user_profile_v1");
+  syncGoogleHeaderUI();
+  closeUserProfile();
+}
+// ==================== 2. WALLETS & TRANSLATIONS ====================
+var MY_WALLETS={"BTC":"bc1qx6u9587jf4umeg42f393q5nkrph98h0jdkckn8","ETH":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","USDT_TRC20":"TDxgQ31JQyQvCYsHwQnuZ4UvLnFDd7sHcx","USDT_ERC20":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","USDT_BEP20":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","USDT_POLYGON":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","USDC_ERC20":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","USDC_SOLANA":"3ZhoqGhQCfcZaFSqW7rJL7jicpZPzJGTSJPkbdDUpLZQ","USDC_BEP20":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","USDC_POLYGON":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","SOL":"3ZhoqGhQCfcZaFSqW7rJL7jicpZPzJGTSJPkbdDUpLZQ","BNB":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","XRP":"rHDeLWgREHUbgZsy9vqhkiLU1KPT3WvCFw","ADA":"addr1q8l4amdj3x5fltyml2ug8t4f09yp96gzz0dxw5vduvlqv86em7tjdrapdg85wsx6gq72qrme823txrs42qav2rzzyhuq0y9tzx","DOGE":"DR5uPitCjbaFU4HKbasjF9DqgVFQdSJmQi","TRX":"TDxgQ31JQyQvCYsHwQnuZ4UvLnFDd7sHcx","MATIC_POLYGON":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","LTC":"ltc1qtqkjhlqq9rz9dpe2wzn4ykuema6z54p0ry98z3","AVAX":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","LINK":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","DOT":"1MJ7FFFLdYAyMVsZbLCZG1f7xME79gkF3NiRjSBT1SjyUep","TON":"UQAxkQCmSrXpNn_VkryONd23KkcGE64nMR_mZaS1NITB-s4V","SHIB":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","UNI":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","ATOM":"cosmos176uyefa2ksgpxnl04atqsjpj3juuz5fvnef8yx","APT":"0x4844cebd75cb6cd42f002eea7e316103cb6a89d5d6bb8a62b900d6d2a41bd7a5","ARB":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","OP":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","NEAR":"c2183739298f41cfc16d75c24adc923ab88970643cdfcb8b65542d8c38b1f0e1","FIL":"f1obf64n57bynoaamd5gufm625wk7jo2b3bts44ny","ICP":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","ZEC":"t1Yrvep6ekc4HCwZZDDZawqn2zzVpPNKRxS","XMR":"89k1yWdKvScZZeV7nscicwfAa8SBm3tFT2hgd45QFNhx2ioz3wDTtWyY6ZSufzmAwUC3k7to9ZRuiAoeMgVgLJFTVsxaY4S","AAVE":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","ALGO":"OICW4LFDP5TKC2H422GXVGI7E67IVU3YW7G5LJMC2OAS67PM252OW6BGXU","PEPE":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","NEO":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","EGLD":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466"};
+
+function walletAddress(sym,net){
+  sym=(sym||"").toUpperCase();net=(net||"").toUpperCase();var c="";
+  if(net.indexOf("TRC")>-1)c="TRC20";else if(net.indexOf("ERC")>-1)c="ERC20";else if(net.indexOf("BEP")>-1)c="BEP20";else if(net.indexOf("POLYGON")>-1||net.indexOf("MATIC")>-1)c="POLYGON";else if(net.indexOf("SOLANA")>-1||net.indexOf("(SOL)")>-1)c="SOLANA";else if(net.indexOf("CARDANO")>-1||net.indexOf("(ADA)")>-1)c="CARDANO";else if(net.indexOf("XRP")>-1)c="XRP";
+  if(c&&MY_WALLETS[sym+"_"+c])return{addr:MY_WALLETS[sym+"_"+c],real:true};
+  if(MY_WALLETS[sym])return{addr:MY_WALLETS[sym],real:true};
+  return{addr:"INFINITY-"+sym+"-"+Math.random().toString(36).slice(2,10).toUpperCase(),real:false};
+}
+
+var T={
+  fr:{sec:"Dépôt sur chaîne",deposit:"Depot",swap:"Swap",balance:"Solde Total",search:"Rech.",home:"Home",markets:"Markets",spot:"Spot",futures:"Futures",wallet:"Wallet",pair:"PAIRE",price:"PRIX",searchPh:"Rechercher une crypto",searchPhM:"Rechercher dans Markets",choose:"Choisir une crypto pour deposer",close:"Fermer",mTitle:"Markets",mSub:"Prix et tendances en temps réel",cryptos:"Cryptos",gain:"Top Gagnant",loss:"Top Perdant",all:"Toutes",gainers:"Gagnants",losers:"Perdants",netTitle:"Choisir le réseau",netSub:"Envoyez uniquement sur le réseau sélectionné.",addr:"Adresse de dépôt",copy:"Copier",scan:"Scannez ce QR",recharge:"Recharger - Admin",confirm:"Ajouter au solde",reset:"Remettre à $0",from:"De",to:"Vers",swapTitle:"Swap",preview:"Aperçu",allBtn:"Max",picker:"Choisir une crypto",copied:"Copié !",swapDone:"Swap réussi !",rechargeDone:"Solde ajouté !",balanceNow:"Solde actuel",stake:"Staking",rewards:"Récompenses",community:"Communauté",more:"Plus",copyTrade:"Copy Trading",p2p:"P2P",rewardOffer:"Déposez $40 -> Gagnez $150 retirables",rewardCond:"Condition : Garder la crypto pendant 3 jours sans retrait.",claimBtn:"Réclamer $150",condNotMet:"Vous n'avez pas rempli les conditions requises",tpBtn:"TP (Gain)",slBtn:"SL (Stop)",addMarginBtn:"+ ",closePosBtn:"Fermer position",histBtn:"Historique",histTitle:"Historique des transactions",followTxt:"Suivre",followingTxt:"Suivi",profTitle:"Mon Compte",changePhoto:"Changer photo",statusLbl:"Statut",verified:" Vérifié",nameLbl:"Nom",phoneLbl:"Téléphone",saveTxt:"Enregistrer",logoutTxt:"Déconnexion",gContinue:"Continuer avec Google"},
+    en:{sec:"Deposit on chain",deposit:"Deposit",swap:"Swap",balance:"Total Balance",search:"Search",home:"Home",markets:"Markets",spot:"Spot",futures:"Futures",wallet:"Wallet",pair:"PAIR",price:"PRICE",searchPh:"Search a crypto",searchPhM:"Search in Markets",choose:"Choose a crypto to deposit",close:"Close",mTitle:"Markets",mSub:"Live prices and trends",cryptos:"Cryptos",gain:"Top Gainer",loss:"Top Loser",all:"All",gainers:"Gainers",losers:"Losers",netTitle:"Choose network",netSub:"Send only on the selected network.",addr:"Deposit address",copy:"Copy",scan:"Scan this QR",recharge:"Admin Recharge",confirm:"Add balance",reset:"Reset to $0",from:"From",to:"To",swapTitle:"Swap",preview:"Swap",allBtn:"Max",picker:"Choose a crypto",copied:"Copied!",swapDone:"Swap success!",rechargeDone:"Balance added!",balanceNow:"Current balance",stake:"Staking",rewards:"Rewards",community:"Community",more:"More",copyTrade:"Copy Trading",p2p:"P2P",rewardOffer:"Deposit $40 -> Win $150 withdrawable",rewardCond:"Condition: Hold the coin for 3 days without withdrawal.",claimBtn:"Claim $150",condNotMet:"You have not met the required conditions",tpBtn:"TP (Profit)",slBtn:"SL (Stop)",addMarginBtn:"+ Margin",closePosBtn:"Close position",histBtn:"Trade History",histTitle:"Trade History",followTxt:"Follow",followingTxt:"Following",profTitle:"My Account",changePhoto:"Change Photo",statusLbl:"Status",verified:"✓ Verified",nameLbl:"Name",phoneLbl:"Phone",saveTxt:"Save",logoutTxt:"Logout",gContinue:"Continue with Google"},
+  es:{sec:"Depósito en cadena",deposit:"Depósito",swap:"Swap",balance:"Saldo Total",search:"Buscar",home:"Inicio",markets:"Mercados",spot:"Spot",futures:"Futuros",wallet:"Billetera",pair:"PAR",price:"PRECIO",searchPh:"Buscar cripto",searchPhM:"Buscar en Mercados",choose:"Elegir cripto para depositar",close:"Cerrar",mTitle:"Mercados",mSub:"Precios en vivo",cryptos:"Criptos",gain:"Mayor Ganancia",loss:"Mayor Pérdida",all:"Todas",gainers:"Ganadores",losers:"Perdedores",netTitle:"Elegir red",netSub:"Envíe solo en esta red.",addr:"Dirección de depósito",copy:"Copiar",scan:"Escanear QR",recharge:"Recargar - Admin",confirm:"Añadir saldo",reset:"Reiniciar a $0",from:"Desde",to:"Hasta",swapTitle:"Swap",preview:"Swap",allBtn:"Máx",picker:"Elegir cripto",copied:"¡Copiado!",swapDone:"¡Swap exitoso!",rechargeDone:"¡Saldo añadido!",balanceNow:"Saldo actual",stake:"Staking",rewards:"Recompensas",community:"Comunidad",more:"Más",copyTrade:"Copy Trading",p2p:"P2P",rewardOffer:"Deposita $40 -> Gana $150 retirables",rewardCond:"Condición: Mantener la moneda 3 días sin retirar.",claimBtn:"Reclamar $150",condNotMet:"No has cumplido con los requisitos",tpBtn:"TP (Ganancia)",slBtn:"SL (Stop)",addMarginBtn:"+ Margen",closePosBtn:"Cerrar posición",histBtn:"Historial",histTitle:"Historial de operaciones",followTxt:"Seguir",followingTxt:"Siguiendo",profTitle:"Mi Cuenta",changePhoto:"Cambiar foto",statusLbl:"Estado",verified:"✓ Verificado",nameLbl:"Nombre",phoneLbl:"Teléfono",saveTxt:"Guardar",logoutTxt:"Cerrar sesión",gContinue:"Continuar con Google"},
+  de:{sec:"Einzahlung",deposit:"Einzahlen",swap:"Swap",balance:"Gesamtsaldo",search:"Suche",home:"Start",markets:"Märkte",spot:"Spot",futures:"Futures",wallet:"Wallet",pair:"PAAR",price:"PREIS",searchPh:"Krypto suchen",searchPhM:"In Märkten suchen",choose:"Krypto wählen",close:"Schließen",mTitle:"Märkte",mSub:"Live-Kurse",cryptos:"Kriptos",gain:"Top Gewinner",loss:"Top Verlierer",all:"Alle",gainers:"Gewinner",losers:"Verlierer",netTitle:"Netzwerk wählen",netSub:"Nur über dieses Netzwerk senden.",addr:"Einzahlungsadresse",copy:"Kopieren",scan:"QR scannen",recharge:"Admin Aufladen",confirm:"Hinzufügen",reset:"Auf $0 setzen",from:"Von",to:"Nach",swapTitle:"Swap",preview:"Swap",allBtn:"Max",picker:"Krypto wählen",copied:"Kopiert!",swapDone:"Swap erfolgreich!",rechargeDone:"Guthaben erhöht!",balanceNow:"Aktueller Saldo",stake:"Staking",rewards:"Prämien",community:"Community",more:"Mehr",copyTrade:"Copy Trading",p2p:"P2P",rewardOffer:"$40 einzahlen -> $150 auszahlbar gewinnen",rewardCond:"Bedingung: Coin 3 Tage ohne Auszahlung halten.",claimBtn:"$150 sichern",condNotMet:"Sie haben die Bedingungen noch nicht erfüllt",tpBtn:"TP (Gewinn)",slBtn:"SL (Stop)",addMarginBtn:"+ Margin",closePosBtn:"Position schließen",histBtn:"Verlauf",histTitle:"Handelsverlauf",followTxt:"Folgen",followingTxt:"Folgst du",profTitle:"Mein Konto",changePhoto:"Foto ändern",statusLbl:"Status",verified:"✓ Verifiziert",nameLbl:"Name",phoneLbl:"Telefon",saveTxt:"Speichern",logoutTxt:"Abmelden",gContinue:"Weiter mit Google"},
+  tr:{sec:"Zincir Yatırma",deposit:"Yatır",swap:"Swap",balance:"Toplam Bakiye",search:"Ara",home:"Ana Sayfa",markets:"Piyasalar",spot:"Spot",futures:"Vadeli",wallet:"Cüzdan",pair:"ÇİFT",price:"FİYAT",searchPh:"Kripto ara",searchPhM:"Piyasalarda ara",choose:"Yatırılacak kripto seç",close:"Kapat",mTitle:"Piyasalar",mSub:"Canlı fiyatlar",cryptos:"Kriptolar",gain:"En Çok Kazanan",loss:"En Çok Kaybeden",all:"Tümü",gainers:"Kazananlar",losers:"Kaybedenler",netTitle:"Ağ seç",netSub:"Yalnızca bu ağ üzerinden gönderin.",addr:"Yatırma adresi",copy:"Kopyala",scan:"QR tara",recharge:"Admin Yükle",confirm:"Ekle",reset:"$0 Sıfırla",from:"Kimden",to:"Kime",swapTitle:"Swap",preview:"Swap",allBtn:"Tümü",picker:"Kripto seç",copied:"Kopyalandı!",swapDone:"Swap başarılı!",rechargeDone:"Bakiye eklendi!",balanceNow:"Mevcut bakiye",stake:"Staking",rewards:"Ödüller",community:"Topluluk",more:"Daha Fazla",copyTrade:"Copy Trading",p2p:"P2P",rewardOffer:"$40 Yatır -> $150 Çekilebilir Kazan",rewardCond:"Şart: Çekim yapmadan 3 gün coin tutmak.",claimBtn:"$150 Al",condNotMet:"Gerekli koşulları henüz sağlamadınız",tpBtn:"TP (Kâr)",slBtn:"SL (Stop)",addMarginBtn:"+ Marjin",closePosBtn:"Pozisyonu kapat",histBtn:"İşlem Geçmişi",histTitle:"İşlem Geçmişi",followTxt:"Takip Et",followingTxt:"Takip Ediliyor",profTitle:"Hesabım",changePhoto:"Fotoğraf Değiştir",statusLbl:"Durum",verified:"✓ Onaylı",nameLbl:"Ad",phoneLbl:"Telefon",saveTxt:"Kaydet",logoutTxt:"Çıkış Yap",gContinue:"Google ile Devam Et"},
+  ar:{sec:"الإيداع على السلسلة",deposit:"إيداع",swap:"سواب",balance:"الرصيد الإجمالي",search:"بحث",home:"الرئيسية",markets:"الأسواق",spot:"الفوري",futures:"الآجلة",wallet:"المحفظة",pair:"الزوج",price:"السعر",searchPh:"ابحث عن عملة",searchPhM:"ابحث في الأسواق",choose:"اختر عملة للإيداع",close:"إغلاق",mTitle:"الأسواق",mSub:"أسعار واتجاهات فورية",cryptos:"عملة",gain:"أعلى رابح",loss:"أعلى خاسر",all:"الكل",gainers:"الرابحون",losers:"الخاسرون",netTitle:"اختر الشبكة",netSub:"أرسل عبر الشبكة المحددة فقط.",addr:"عنوان الإيداع",copy:"نسخ",scan:"امسح رمز QR",recharge:"شحن الأدمن",confirm:"إضافة للرصيد",reset:"تصفير إلى $0",from:"من",to:"إلى",swapTitle:"سواب",preview:"سواب",allBtn:"الكل",picker:"اختر عملة",copied:"تم النسخ!",swapDone:"تم السواب بنجاح!",rechargeDone:"تمت الإضافة!",balanceNow:"الرصيد الحالي",stake:"التخزين",rewards:"المكافآت",community:"المجتمع",more:"المزيد",copyTrade:"نسخ التداول",p2p:"تداول P2P",rewardOffer:"إيداع $40 ← تربح $150 قابلة للسحب",rewardCond:"الشرط: الاحتفاظ بالعملة لمدة 3 أيام دون سحب.",claimBtn:"المطالبة بـ $150",condNotMet:"لم تستوفي الشروط المطلوبة بعد",tpBtn:"جني الربح TP",slBtn:"وقف الخسارة SL",addMarginBtn:"+ إضافة هامش",closePosBtn:"إغلاق الصفقة",histBtn:"سجل الصفقات",histTitle:"سجل الصفقات",followTxt:"متابعة",followingTxt:"متابَع",profTitle:"بيانات الحساب",changePhoto:"تغيير الصورة",statusLbl:"حالة الحساب",verified:"✓ حساب موثق",nameLbl:"الاسم",phoneLbl:"رقم الهاتف",saveTxt:"حفظ",logoutTxt:"تسجيل الخروج",gContinue:"تأكيد الحساب عبر Google"}
+};
+
+var curLang="fr";
+
+var CURATED_COINS=[
+  {sym:"BTC",name:"Bitcoin",col:"#f7931a"},{sym:"ETH",name:"Ethereum",col:"#627eea"},{sym:"USDT",name:"Tether",col:"#26a17b"},
+  {sym:"BNB",name:"BNB",col:"#f3ba2f"},{sym:"SOL",name:"Solana",col:"#14f195"},{sym:"XRP",name:"XRP",col:"#23292f"},
+  {sym:"USDC",name:"USD Coin",col:"#2775ca"},{sym:"ADA",name:"Cardano",col:"#0033ad"},{sym:"DOGE",name:"Dogecoin",col:"#c2a633"},
+  {sym:"TRX",name:"Tron",col:"#eb001f"},{sym:"AVAX",name:"Avalanche",col:"#e84142"},{sym:"LINK",name:"Chainlink",col:"#2a5ada"},
+  {sym:"DOT",name:"Polkadot",col:"#e6007a"},{sym:"TON",name:"Toncoin",col:"#0088cc"},{sym:"SHIB",name:"Shiba Inu",col:"#ffa409"},
+  {sym:"LTC",name:"Litecoin",col:"#345d9d"},{sym:"UNI",name:"Uniswap",col:"#ff007a"},{sym:"ATOM",name:"Cosmos",col:"#2e3148"},
+  {sym:"APT",name:"Aptos",col:"#22c55e"},{sym:"ARB",name:"Arbitrum",col:"#28a0f0"},{sym:"OP",name:"Optimism",col:"#ff0420"},
+  {sym:"NEAR",name:"Near Protocol",col:"#00ec97"},{sym:"FIL",name:"Filecoin",col:"#0090ff"},{sym:"ICP",name:"Internet Computer",col:"#29abe2"},
+  {sym:"AAVE",name:"Aave",col:"#b6509e"},{sym:"ALGO",name:"Algorand",col:"#000000"},{sym:"SUI",name:"Sui",col:"#4da2ff"},
+  {sym:"PEPE",name:"Pepe",col:"#4c9a2a"},{sym:"XLM",name:"Stellar",col:"#14b6e7"},{sym:"BCH",name:"Bitcoin Cash",col:"#8dc351"},
+  {sym:"ETC",name:"Ethereum Classic",col:"#328332"},{sym:"ZEC",name:"Zcash",col:"#ecb244"},{sym:"XMR",name:"Monero",col:"#ff6600"},
+  {sym:"DAI",name:"Dai",col:"#f5ac37"},{sym:"WBTC",name:"Wrapped Bitcoin",col:"#f09242"},{sym:"NEO",name:"Neo",col:"#00e599"},
+  {sym:"EGLD",name:"MultiversX",col:"#1b46ff"}
+];
+
+function hashCode(s){var h=0;for(var i=0;i<s.length;i++){h=((h<<5)-h)+s.charCodeAt(i);h|=0;}return Math.abs(h);}
+function seededRandom(seed){var x=Math.sin(seed)*10000;return x-Math.floor(x);}
+
+var IMG_MAP={};
+function coinBadgeSVG(c, size){
+  var sz = size || 32;
+  var real = IMG_MAP[c.sym];
+  if(real){
+    return '<span class="coin-img-wrap" style="width:'+sz+'px;height:'+sz+'px"><img class="coin-img" style="width:'+sz+'px;height:'+sz+'px" src="'+real+'" loading="lazy" onerror="this.parentElement.innerHTML=fallbackBadge(\''+c.sym+'\',\''+c.col+'\','+sz+')"></span>';
+  }
+  return fallbackBadge(c.sym, c.col, sz);
+}
+
+function fallbackBadge(sym, col, sz){
+  return '<span class="coin-img-wrap" style="width:'+sz+'px;height:'+sz+'px;background:'+col+'28;border:1px solid '+col+'66"><svg width="'+(sz*0.62)+'" height="'+(sz*0.62)+'" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="'+col+'" stroke-width="2.2"/><text x="12" y="15.5" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="900">'+sym.slice(0,3)+'</text></svg></span>';
+}
+
+function loadRealImages(){
+  fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=false")
+    .then(function(r){return r.json();})
+    .then(function(list){
+      if(!Array.isArray(list)) return;
+      list.forEach(function(it){
+        var sym=(it.symbol||"").toUpperCase();
+        if(sym && it.image) IMG_MAP[sym]=it.image;
+      });
+      renderHomeList();renderMarketsList();updateSwapUI();updateTradeHeaders();
+    }).catch(function(){});
+}
+
+function fmtPrice(p){if(!isFinite(p))return "0";if(p>=1000)return p.toLocaleString('en-US',{maximumFractionDigits:2});if(p>=100)return p.toLocaleString('en-US',{maximumFractionDigits:2});if(p>=1)return p.toLocaleString('en-US',{maximumFractionDigits:4});return p.toLocaleString('en-US',{maximumFractionDigits:6});}
+
+var coins = CURATED_COINS.map(function(item, idx){
+  return {id:item.sym.toLowerCase()+"-"+idx,sym:item.sym,symbol:item.sym,name:item.name,col:item.col,price:1,chg:0,seed:hashCode(item.sym),live:false};
+});
+
+var NETWORKS={BTC:["Bitcoin (BTC)"],ETH:["ERC20 (Ethereum)","Arbitrum","Optimism"],USDT:["TRC20 (Tron)","ERC20 (Ethereum)","BEP20 (BSC)","Polygon"],USDC:["ERC20 (Ethereum)","Solana","BEP20 (BSC)","Polygon"],SOL:["Solana (SOL)"],BNB:["BEP20 (BSC)"],XRP:["XRP Ledger"],ADA:["Cardano (ADA)"],DOGE:["Dogecoin (DOGE)"],TRX:["TRC20 (Tron)"],LTC:["Litecoin (LTC)"],AVAX:["C-Chain (AVAX)"],LINK:["ERC20 (Ethereum)"],DOT:["Polkadot (DOT)"],TON:["TON"],SHIB:["ERC20 (Ethereum)"],UNI:["ERC20 (Ethereum)"],ATOM:["Cosmos (ATOM)"],APT:["Aptos (APT)"],ARB:["Arbitrum (ARB)"],OP:["Optimism (OP)"],NEAR:["Near Protocol"],FIL:["Filecoin"],ICP:["Internet Computer"],AAVE:["ERC20 (Ethereum)"],ALGO:["Algorand"],SUI:["Sui"],PEPE:["ERC20 (Ethereum)"],XLM:["Stellar"],BCH:["Bitcoin Cash"],ETC:["Ethereum Classic"],ZEC:["Zcash"],XMR:["Monero"],DAI:["ERC20 (Ethereum)"],WBTC:["ERC20 (Ethereum)"],NEO:["Neo N3"],EGLD:["MultiversX"]};
+
+function sparkSVG(c){
+  var pts=[];var v=50;var seed=c.seed||1;
+  for(var i=0;i<28;i++){var r=(seededRandom(seed+i*7.3)-0.5)*9;v+=r+(c.chg/30);if(v<10)v=10;if(v>90)v=90;pts.push(v);}
+  var min=Math.min.apply(null,pts),max=Math.max.apply(null,pts),range=(max-min)||1;
+  var line="";pts.forEach(function(val,i){var x=(i*(84/27)).toFixed(1);var y=(28-((val-min)/range)*24-2).toFixed(1);line+=x+","+y+" ";});
+  var col=c.chg>=0?"#22c55e":"#ef4444";
+  return '<svg width="86" height="30" viewBox="0 0 86 30"><polyline points="'+line+'" fill="none" stroke="'+col+'" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+}
+
+function coinHTML(c){
+  return '<div class="coin" onclick="openRealChart(\''+c.sym+'\')"><div class="coin-left">'+coinBadgeSVG(c,32)+'<div><b>'+c.sym+'/USDT</b><small>'+c.name+'</small></div></div><div class="coin-price"><b>$'+fmtPrice(c.price)+'</b><br><span class="'+(c.chg>=0?'up':'down')+'">'+(c.chg>=0?'+':'')+c.chg.toFixed(2)+'%</span></div><div>'+sparkSVG(c)+'</div></div>';
+}
+
+function renderHomeList(){document.getElementById("homeList").innerHTML=coins.map(coinHTML).join("");}
+function renderMarketsList(){
+  var listToShow = coins.slice();
+  if(marketTab === 'gainers'){
+    listToShow = listToShow.filter(function(c){ return c.chg > 0; }).sort(function(a,b){ return b.chg - a.chg; });
+  } else if(marketTab === 'losers'){
+    listToShow = listToShow.filter(function(c){ return c.chg < 0; }).sort(function(a,b){ return a.chg - b.chg; });
+  } else {
+    listToShow.sort(function(a,b){ return b.chg - a.chg; });
+  }
+  document.getElementById("marketList").innerHTML = listToShow.map(coinHTML).join("");
+  var s = coins.slice().sort(function(a,b){return b.chg-a.chg;});
+  document.getElementById("statGain").textContent = s[0].sym+" "+s[0].chg.toFixed(1)+"%";
+  document.getElementById("statLoss").textContent = s[s.length-1].sym+" "+s[s.length-1].chg.toFixed(1)+"%";
+  }
+  var marketTab="all";var rechargeCoin=null;var pickerSide="from";var swapFrom="btc-0";var swapTo="usdt-2";
+var balance=parseFloat(localStorage.getItem("inf_balance_v2")||"0");
+var ADMIN_SECRET="Btcbtcbtcbnb123@";
+
+async function loadBalance(){try{let r=await fetch("/api/get-balance");let d=await r.json();if(d.balance!==undefined){balance=Number(d.balance||0);updateBalanceUI();updateSwapUI();}}catch(e){}}
+async function saveBalance(){localStorage.setItem("inf_balance_v2",String(balance));try{await fetch('/api/balance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:ADMIN_SECRET,balance:balance})});}catch(e){}}
+loadBalance();
+setInterval(loadBalance, 5000);
+
+var orderLangs=["fr","en","es","de","tr","ar"];
+var langNames={fr:"Francais",en:"English",es:"Espanol",de:"Deutsch",tr:"Turkce",ar:"العربية"};
+function findCoin(id){return coins.find(function(x){return x.id==id;});}
+function findCoinBySym(sym){return coins.find(function(x){return x.sym===sym;})||coins[0];}
+function showToast(m){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none";},2400);}
+
+function updateBalanceUI(){
+  var fmt="$"+balance.toLocaleString('en-US',{maximumFractionDigits:2});
+  document.getElementById("balanceVal").textContent=fmt;
+  document.getElementById("balanceSub").textContent="Spot $"+(balance*0.7).toFixed(2)+" - Futures $"+(balance*0.3).toFixed(2);
+  document.getElementById("walletBalanceVal").textContent=fmt;
+  document.getElementById("wSpotAmt").textContent="$"+(balance*0.7).toFixed(2);
+  document.getElementById("wFutAmt").textContent="$"+(balance*0.3).toFixed(2);
+  document.getElementById("spotAvailBal").textContent="$"+(balance*0.7).toFixed(2);
+  document.getElementById("futAvailBal").textContent="$"+(balance*0.3).toFixed(2);
+}
+
+function filterStatic(){var q=(document.getElementById("mainSearch").value||"").toLowerCase();document.querySelectorAll("#homeList .coin").forEach(function(el){el.style.display=el.textContent.toLowerCase().indexOf(q)>-1?"flex":"none";});}
+function filterStatic2(){var q=(document.getElementById("marketSearch").value||"").toLowerCase();document.querySelectorAll("#marketList .coin").forEach(function(el){el.style.display=el.textContent.toLowerCase().indexOf(q)>-1?"flex":"none";});}
+function setMarketTab(t,el){marketTab=t;document.querySelectorAll("#marketTabs button").forEach(function(b){b.classList.remove("active");});if(el)el.classList.add("active");var ms=document.getElementById("marketSearch");if(ms)ms.value="";renderMarketsList();}
+
+function buildLangs(){
+  var html=orderLangs.map(function(k){return '<button class="'+(k==curLang?'active':'')+'" onclick="setLang(\''+k+'\')">'+langNames[k]+'</button>';}).join("");
+  document.getElementById("langs").innerHTML=html;
+  document.getElementById("langs2").innerHTML=html;
+}
+
+function setLang(k){
+  curLang=k;var t=T[k];
+  document.documentElement.lang=k;
+  document.documentElement.dir=(k==="ar"?"rtl":"ltr");
+  document.getElementById("secText").textContent=t.sec;
+  document.getElementById("depositBtn").textContent=t.deposit;
+  document.getElementById("swapBtn").textContent=t.swap;
+  document.getElementById("balanceLabel").textContent=t.balance;
+  document.getElementById("searchLabel").textContent=t.search;
+  document.getElementById("searchLabel2").textContent=t.search;
+  document.getElementById("pairLabel").textContent=t.pair;
+  document.getElementById("priceLabel").textContent=t.price;
+  document.getElementById("mainSearch").placeholder=t.searchPh;
+  document.getElementById("marketSearch").placeholder=t.searchPhM;
+  document.getElementById("homeNav").textContent=t.home;
+  document.getElementById("marketsNav").textContent=t.markets;
+  document.getElementById("spotNav").textContent=t.spot;
+  document.getElementById("futuresNav").textContent=t.futures;
+  document.getElementById("walletNav").textContent=t.wallet;
+  document.getElementById("marketsTitle").textContent=t.mTitle;
+  document.getElementById("marketsSub").textContent=t.mSub;
+  document.getElementById("cryptosLabel").textContent=t.cryptos;
+  document.getElementById("gainLabel").textContent=t.gain;
+  document.getElementById("lossLabel").textContent=t.loss;
+  document.getElementById("tabAll").textContent=t.all;
+  document.getElementById("tabGain").textContent=t.gainers;
+  document.getElementById("tabLoss").textContent=t.losers;
+  document.getElementById("depositTitle").textContent=t.choose;
+  document.getElementById("closeDepositBtn").textContent=t.close;
+  document.getElementById("closeNetBtn").textContent=t.close;
+  document.getElementById("rechargeTitle").textContent=t.recharge;
+  document.getElementById("rechargeConfirm").textContent=t.confirm;
+  document.getElementById("resetBtn").textContent=t.reset;
+  document.getElementById("closeRechargeBtn").textContent=t.close;
+  document.getElementById("fromLabel").textContent=t.from;
+  document.getElementById("toLabel").textContent=t.to;
+  document.getElementById("swapTitle").textContent=t.swapTitle;
+  document.getElementById("swapConfirm").textContent=t.preview;
+  document.getElementById("allBtn").textContent=t.allBtn;
+  document.getElementById("pickerTitle").textContent=t.picker;
+  document.getElementById("closePickerBtn").textContent=t.close;
+
+  document.getElementById("srvStake").textContent=t.stake;
+  document.getElementById("srvReward").textContent=t.rewards;
+  document.getElementById("srvCommunity").textContent=t.community;
+  document.getElementById("srvFut").textContent=t.futures;
+  document.getElementById("srvMore").textContent=t.more;
+  document.getElementById("allServicesTitle").textContent=t.more;
+  document.getElementById("popStake").textContent=t.stake;
+  document.getElementById("popSwap").textContent=t.swap;
+  document.getElementById("popRewards").textContent=t.rewards;
+  document.getElementById("popCommunity").textContent=t.community;
+  document.getElementById("popCopy").textContent=t.copyTrade;
+  document.getElementById("popP2p").textContent=t.p2p;
+  document.getElementById("closePopServicesBtn").textContent=t.close;
+
+  document.getElementById("rewardsTitle").textContent=t.rewards;
+  document.getElementById("rewardOfferTxt").textContent=t.rewardOffer;
+  document.getElementById("rewardCondTxt").textContent=t.rewardCond;
+  document.getElementById("claimRewardBtn").textContent=t.claimBtn;
+  document.getElementById("closeRewardsBtn").textContent=t.close;
+
+  document.getElementById("spotHistBtn").textContent=t.histBtn;
+  document.getElementById("spotHistoryTitle").textContent=t.histTitle;
+  document.getElementById("commHeaderTitle").textContent=t.community;
+
+  document.getElementById("gConfirmSignBtn").textContent=t.gContinue;
+  document.getElementById("gCloseSignBtn").textContent=t.close;
+  document.getElementById("profTitle").textContent=t.profTitle;
+  document.getElementById("changePhotoBtn").textContent=t.changePhoto;
+  document.getElementById("profStatusLbl").textContent=t.statusLbl;
+  document.getElementById("profStatusVal").textContent=t.verified;
+  document.getElementById("profNameLbl").textContent=t.nameLbl;
+  document.getElementById("profPhoneLbl").textContent=t.phoneLbl;
+  document.getElementById("savePhoneBtn").textContent=t.saveTxt;
+  document.getElementById("logoutBtn").textContent=t.logoutTxt;
+  document.getElementById("closeProfBtn").textContent=t.close;
+
+  buildLangs();
+  updateSwapUI();
+  renderFutPositions();
+  if(document.getElementById("communityFSModal").classList.contains("open")) renderCommunityFeed();
+}
+// ==================== 3. DEPOSIT & WITHDRAW ====================
+function renderDeposit(){document.getElementById("depositList").innerHTML=coins.map(function(c){return '<div class="coin" onclick="openNetworks(\''+c.id+'\')"><div class="coin-left">'+coinBadgeSVG(c,32)+'<div><b>'+c.sym+'</b><small>'+c.name+'</small></div></div><div class="coin-price"><b>$'+fmtPrice(c.price)+'</b></div><div>›</div></div>';}).join("");var inp=document.getElementById("depositSearch");inp.oninput=function(){var q=inp.value.toLowerCase();document.querySelectorAll("#depositList .coin").forEach(function(el){el.style.display=el.textContent.toLowerCase().indexOf(q)>-1?"flex":"none";});};}
+function openDeposit(){document.getElementById("depositModal").classList.add("open");renderDeposit();}
+function closeDeposit(){document.getElementById("depositModal").classList.remove("open");}
+function openNetworks(id){var c=findCoin(id);if(!c)return;closeDeposit();var nets=NETWORKS[c.sym]||["Mainnet ("+c.sym+")"];document.getElementById("netTitle").textContent=T[curLang].netTitle+" - "+c.sym;document.getElementById("netSub").textContent=T[curLang].netSub;document.getElementById("netList").innerHTML=nets.map(function(n){return '<div class="net" onclick="selectNet(this,\''+c.sym+'\',\''+n+'\')"><span>'+n+'</span><span>›</span></div>';}).join("");document.getElementById("addrBox").style.display="none";document.getElementById("networkModal").classList.add("open");}
+function selectNet(el,sym,net){document.querySelectorAll(".net").forEach(function(e){e.classList.remove("active");});el.classList.add("active");var w=walletAddress(sym,net);var addr=w.addr;var qr="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data="+encodeURIComponent(addr);var b=document.getElementById("addrBox");b.style.display="block";b.innerHTML='<div class="qr-box"><img src="'+qr+'"><p style="color:#111;font-size:13px;margin:8px 0 0">'+T[curLang].scan+'</p></div><div style="background:#1e2124;padding:12px;border-radius:10px;margin-top:12px;word-break:break-all;font-size:13px"><b>'+T[curLang].addr+' - '+net+'</b><br><br><span id="addrText">'+addr+'</span><br><span onclick="copyAddr()" style="color:#e53935;cursor:pointer;font-weight:700">'+T[curLang].copy+'</span></div>';}
+async function copyAddr(){var t=document.getElementById("addrText").textContent;try{await navigator.clipboard.writeText(t);}catch(e){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}showToast(T[curLang].copied);}
+function closeNetworks(){document.getElementById("networkModal").classList.remove("open");}
+
+var selectedWithdrawCoin=null;
+function openWithdrawModal(){document.getElementById("withdrawModal").classList.add("open");backToWithdrawList();renderWithdrawList();}
+function closeWithdrawModal(){document.getElementById("withdrawModal").classList.remove("open");}
+function backToWithdrawList(){document.getElementById("withdrawStep1").style.display="block";document.getElementById("withdrawStep2").style.display="none";document.getElementById("withdrawFormBox").style.display="none";}
+function renderWithdrawList(){var q=(document.getElementById("withdrawSearch").value||"").toLowerCase();var filtered=coins.filter(function(c){return c.sym.toLowerCase().indexOf(q)>-1||c.name.toLowerCase().indexOf(q)>-1;});document.getElementById("withdrawList").innerHTML=filtered.map(function(c){return '<div class="coin" onclick="selectWithdrawCoin(\''+c.id+'\')"><div class="coin-left">'+coinBadgeSVG(c,32)+'<div><b>'+c.sym+'</b><small>'+c.name+'</small></div></div><div class="coin-price"><b>$'+fmtPrice(c.price)+'</b></div><div>›</div></div>';}).join("");}
+function selectWithdrawCoin(id){selectedWithdrawCoin=findCoin(id);document.getElementById("withdrawStep1").style.display="none";document.getElementById("withdrawStep2").style.display="block";document.getElementById("withdrawCoinHeader").innerHTML='<div style="display:flex;align-items:center;gap:10px;background:#1e2124;padding:10px;border-radius:10px">'+coinBadgeSVG(selectedWithdrawCoin,28)+'<b>'+selectedWithdrawCoin.name+' ('+selectedWithdrawCoin.sym+')</b></div>';var nets=NETWORKS[selectedWithdrawCoin.sym]||["Mainnet ("+selectedWithdrawCoin.sym+")"];document.getElementById("withdrawNetList").innerHTML=nets.map(function(n){return '<div class="net" onclick="selectWithdrawNet(this,\''+n+'\')"><span>'+n+'</span><span>›</span></div>';}).join("");}
+  function selectWithdrawNet(el,net){document.querySelectorAll("#withdrawNetList .net").forEach(function(x){x.classList.remove("active");});el.classList.add("active");document.getElementById("withdrawFormBox").style.display="block";}
+function confirmWithdraw(){var addr=document.getElementById("withdrawAddrInput").value.trim();var amt=parseFloat(document.getElementById("withdrawAmtInput").value||"0");if(!addr){showToast("Address required");return;}if(amt<=0||amt>balance){showToast("Invalid amount");return;}balance-=amt;saveBalance();updateBalanceUI();closeWithdrawModal();showToast("-$"+amt+" "+selectedWithdrawCoin.sym);}
+
+// ==================== 4. REWARDS ====================
+function openRewardsModal(){document.getElementById("rewardsModal").classList.add("open");}
+function closeRewardsModal(){document.getElementById("rewardsModal").classList.remove("open");}
+function claimPromoReward(){showToast(T[curLang].condNotMet);}
+
+// ==================== 5. ADMIN RECHARGE & SWAP ====================
+function openRecharge(){document.getElementById("rechargeModal").classList.add("open");document.getElementById("rechargeForm").style.display="none";rechargeCoin=null;renderRecharge();}
+function closeRecharge(){document.getElementById("rechargeModal").classList.remove("open");}
+function renderRecharge(){document.getElementById("rechargeList").innerHTML=coins.map(function(c){return '<div class="coin" onclick="selectRechargeCoin(\''+c.id+'\')"><div class="coin-left">'+coinBadgeSVG(c,32)+'<div><b>'+c.sym+'</b><small>'+c.name+'</small></div></div><div class="coin-price"><b>$'+fmtPrice(c.price)+'</b></div><div>›</div></div>';}).join("");var inp=document.getElementById("rechargeSearch");inp.oninput=function(){var q=inp.value.toLowerCase();document.querySelectorAll("#rechargeList .coin").forEach(function(el){el.style.display=el.textContent.toLowerCase().indexOf(q)>-1?"flex":"none";});};}
+function selectRechargeCoin(id){rechargeCoin=findCoin(id);document.getElementById("rechargeForm").style.display="block";document.getElementById("rechargeCoinInfo").innerHTML='<div style="display:flex;align-items:center;gap:10px;background:#1e2124;padding:10px;border-radius:10px">'+coinBadgeSVG(rechargeCoin,28)+'<b>'+rechargeCoin.name+' ('+rechargeCoin.sym+')</b><span>$'+fmtPrice(rechargeCoin.price)+'</span></div>';updateRechargePreview();document.getElementById("rechargeAmount").oninput=updateRechargePreview;}
+function updateRechargePreview(){var v=parseFloat(document.getElementById("rechargeAmount").value||"0");document.getElementById("rechargePreview").textContent=T[curLang].balanceNow+": $"+balance.toLocaleString()+" -> $"+(balance+v).toLocaleString();}
+function confirmRecharge(){var amt=parseFloat(document.getElementById("rechargeAmount").value);if(!rechargeCoin||!amt||amt<=0){showToast("0");return;}balance+=amt;saveBalance();updateBalanceUI();updateSwapUI();showToast(T[curLang].rechargeDone+" +$"+amt);document.getElementById("rechargeAmount").value="";closeRecharge();}
+function resetBalance(){balance=0;saveBalance();updateBalanceUI();updateSwapUI();showToast("$0");}
+
+function openSwap(){document.getElementById("swapModal").classList.add("open");updateSwapUI();calcSwap();}
+function closeSwap(){document.getElementById("swapModal").classList.remove("open");}
+function updateSwapUI(){
+  var f=findCoin(swapFrom)||coins[0];var t=findCoin(swapTo)||coins[2];
+  document.getElementById("fromWrap").innerHTML=coinBadgeSVG(f,28);
+  document.getElementById("toWrap").innerHTML=coinBadgeSVG(t,28);
+  document.getElementById("fromSym").textContent=f.sym;
+  document.getElementById("toSym").textContent=t.sym;
+  var balCoin=balance>0?(balance/f.price):0;
+  document.getElementById("fromBalanceText").textContent=T[curLang].balanceNow+": "+balCoin.toFixed(6)+" "+f.sym;
+  calcSwap();
+}
+function calcSwap(){var f=findCoin(swapFrom);var t=findCoin(swapTo);var amt=parseFloat(document.getElementById("swapAmount").value||"0");if(!f||!t)return;var res=amt>0?(amt*f.price/t.price):0;document.getElementById("swapResult").value=res>0?res.toFixed(4):"";document.getElementById("swapRate").textContent="1 "+f.sym+" = "+(f.price/t.price).toFixed(6)+" "+t.sym;document.getElementById("swapConfirm").disabled=!(amt>0);}
+function setMax(){var f=findCoin(swapFrom);if(!f||balance<=0)return;document.getElementById("swapAmount").value=(balance/f.price).toFixed(6);calcSwap();}
+function flipSwap(){var tmp=swapFrom;swapFrom=swapTo;swapTo=tmp;updateSwapUI();}
+function doSwap(){var amt=parseFloat(document.getElementById("swapAmount").value||"0");if(!amt||amt<=0){showToast("0");return;}showToast(T[curLang].swapDone);closeSwap();}
+
+// ==================== 6. SHARED COIN PICKER ====================
+var pickerMode="swap";var spotCoinSym="BTC";var futCoinSym="BTC";
+function openPicker(side){pickerMode="swap";pickerSide=side;document.getElementById("pickerSearch").value="";renderPicker();document.getElementById("pickerCount").textContent=coins.length;document.getElementById("pickerModal").classList.add("open");}
+function openTradeCoinPicker(mode){pickerMode=mode;document.getElementById("pickerSearch").value="";renderPicker();document.getElementById("pickerCount").textContent=coins.length;document.getElementById("pickerModal").classList.add("open");}
+function closePicker(){document.getElementById("pickerModal").classList.remove("open");}
+function renderPicker(){var q=(document.getElementById("pickerSearch").value||"").toLowerCase();var f=coins.filter(function(c){return c.name.toLowerCase().indexOf(q)>-1||c.sym.toLowerCase().indexOf(q)>-1;});document.getElementById("pickerList").innerHTML=f.map(function(c){return '<div class="coin-picker" onclick="selectPicker(\''+c.id+'\',\''+c.sym+'\')">'+coinBadgeSVG(c,32)+'<div style="flex:1"><b>'+c.sym+'/USDT</b><br><small style="color:#aaa">'+c.name+'</small></div><span>$'+fmtPrice(c.price)+'</span></div>';}).join("");}
+function selectPicker(id,sym){if(pickerMode==="swap"){if(pickerSide=="from")swapFrom=id;else swapTo=id;updateSwapUI();}else if(pickerMode==="spot"){spotCoinSym=sym;updateTradeHeaders(true);}else if(pickerMode==="futures"){futCoinSym=sym;updateTradeHeaders(true);}closePicker();}
+
+// ==================== 7. REAL-TIME SPOT & FUTURES ====================
+var spotSide="buy";var spotOrders=[];var futLeverage=20;var futMarginMode="Cross";var futPositions=[];
+
+function updateTradeHeaders(forcePriceUpdate){
+  var sc=findCoinBySym(spotCoinSym);
+  document.getElementById("spotPairWrap").innerHTML=coinBadgeSVG(sc,24);
+  document.getElementById("spotPairName").textContent=sc.sym+"/USDT";
+  document.getElementById("spotPairChg").textContent=(sc.chg>=0?"+":"")+sc.chg.toFixed(2)+"%";
+  document.getElementById("spotPairChg").className=sc.chg>=0?"up":"down";
+  var spInp=document.getElementById("spotPriceInput");
+  if(forcePriceUpdate || !spInp.value || document.activeElement!==spInp){
+    spInp.value=sc.price;
+  }
+  document.getElementById("spotAmtLabel").textContent="Amount ("+sc.sym+")";
+  document.getElementById("spotExecBtn").textContent=(spotSide==="buy"?"Buy ":"Sell ")+sc.sym;
+  document.getElementById("spotMidPrice").textContent="$"+fmtPrice(sc.price);
+  renderOrderBook("spot",sc.price);
+
+  var fc=findCoinBySym(futCoinSym);
+  document.getElementById("futPairWrap").innerHTML=coinBadgeSVG(fc,24);
+  document.getElementById("futPairName").textContent=fc.sym+"USDT Perp";
+  document.getElementById("futPairChg").textContent=(fc.chg>=0?"+":"")+fc.chg.toFixed(2)+"%";
+  document.getElementById("futPairChg").className=fc.chg>=0?"up":"down";
+  var fpInp=document.getElementById("futPriceInput");
+  if(forcePriceUpdate || !fpInp.value || document.activeElement!==fpInp){
+    fpInp.value=fc.price;
+  }
+  document.getElementById("futMidPrice").textContent="$"+fmtPrice(fc.price);
+  renderOrderBook("fut",fc.price);
+}
+
+function renderOrderBook(prefix,basePrice){
+  var asksHtml="",bidsHtml="";
+  for(var i=4;i>=1;i--){var p=basePrice*(1+i*0.0004);var q=(seededRandom(p+i)*2.4+0.1).toFixed(3);asksHtml+='<div class="ob-row"><span class="down">'+fmtPrice(p)+'</span><span>'+q+'</span></div>';}
+  for(var j=1;j<=4;j++){var p2=basePrice*(1-j*0.0004);var q2=(seededRandom(p2+j)*2.4+0.1).toFixed(3);bidsHtml+='<div class="ob-row"><span class="up">'+fmtPrice(p2)+'</span><span>'+q2+'</span></div>';}
+  document.getElementById(prefix+"ObAsks").innerHTML=asksHtml;
+  document.getElementById(prefix+"ObBids").innerHTML=bidsHtml;
+}
+
+function applySpotSlider(val){document.getElementById("spotSliderVal").textContent=val+"%";setSpotPct(Number(val)/100);}
+function setSpotPct(pct){
+  document.getElementById("spotSlider").value=Math.round(pct*100);
+  document.getElementById("spotSliderVal").textContent=Math.round(pct*100)+"%";
+  var sc=findCoinBySym(spotCoinSym);var avail=balance*0.7;
+  if(avail<=0||sc.price<=0)return;
+  document.getElementById("spotAmtInput").value=((avail*pct)/sc.price).toFixed(5);
+}
+function syncSpotSliderFromAmt(){
+  var sc=findCoinBySym(spotCoinSym);var avail=balance*0.7;
+  var amt=parseFloat(document.getElementById("spotAmtInput").value||"0");
+  if(avail>0&&sc.price>0){
+    var p=Math.min(100,Math.round(((amt*sc.price)/avail)*100));
+    document.getElementById("spotSlider").value=p;document.getElementById("spotSliderVal").textContent=p+"%";
+  }
+}
+
+function setSpotSide(side){
+  spotSide=side;
+  document.getElementById("spotBuyTab").className=side==="buy"?"buy-act":"";
+  document.getElementById("spotSellTab").className=side==="sell"?"sell-act":"";
+  var btn=document.getElementById("spotExecBtn");
+  btn.style.background=side==="buy"?"#22c55e":"#e53935";
+  btn.style.color=side==="buy"?"#000":"#fff";
+  btn.textContent=(side==="buy"?"Buy ":"Sell ")+spotCoinSym;
+}
+function executeSpotOrder(){
+  var sc=findCoinBySym(spotCoinSym);
+  var amt=parseFloat(document.getElementById("spotAmtInput").value||"0");
+  var price=parseFloat(document.getElementById("spotPriceInput").value||sc.price);
+  if(amt<=0){showToast("0");return;}
+  spotOrders.unshift({pair:spotCoinSym+"/USDT",side:spotSide.toUpperCase(),price:price,amt:amt,time:new Date().toLocaleTimeString()});
+  renderSpotOrders();
+  showToast(spotSide.toUpperCase()+" "+spotCoinSym);
+}
+
+function renderSpotOrders(){
+  if(spotOrders.length===0){document.getElementById("spotOrdersList").textContent="-";return;}
+  document.getElementById("spotOrdersList").innerHTML=spotOrders.map(function(o){
+    return '<div class="coin"><div><b class="'+(o.side==='BUY'?'up':'down')+'">'+o.side+' '+o.pair+'</b><small>'+o.time+' · $'+fmtPrice(o.price)+'</small></div><div><b>'+o.amt+'</b></div></div>';
+  }).join("");
+}
+
+function toggleSpotHistory(){var card=document.getElementById("spotHistoryCard");card.style.display=card.style.display==="none"?"block":"none";}
+
+function toggleMarginMode(){futMarginMode=futMarginMode==="Cross"?"Isolated":"Cross";document.getElementById("marginModeBtn").textContent=futMarginMode;}
+function openLeverageModal(){document.getElementById("leverageModal").classList.add("open");}
+function closeLeverageModal(){document.getElementById("leverageModal").classList.remove("open");}
+function applyLeverage(){futLeverage=parseInt(document.getElementById("levRange").value||"20");document.getElementById("levBtn").textContent=futLeverage+"x";closeLeverageModal();}
+
+function applyFutSlider(val){document.getElementById("futSliderVal").textContent=val+"%";setFutPct(Number(val)/100);}
+function setFutPct(pct){
+  document.getElementById("futSlider").value=Math.round(pct*100);
+  document.getElementById("futSliderVal").textContent=Math.round(pct*100)+"%";
+  var avail=balance*0.3;
+  document.getElementById("futSizeInput").value=Math.max(0,(avail*pct)).toFixed(2);
+}
+
+function openFuturePos(dir){
+  var margin=parseFloat(document.getElementById("futSizeInput").value||"0");
+  var fc=findCoinBySym(futCoinSym);
+  var entryP=parseFloat(document.getElementById("futPriceInput").value||fc.price);
+  if(margin<=0){showToast("0");return;}
+  futPositions.unshift({sym:fc.sym,dir:dir,lev:futLeverage,marginMode:futMarginMode,margin:margin,entry:entryP,tp:null,sl:null});
+  renderFutPositions();
+  showToast(dir+" "+fc.sym+" "+futLeverage+"x");
+}
+
+function closeFuturePos(idx){
+  var p=futPositions[idx];
+  if(!p)return;
+  var fc=findCoinBySym(p.sym);
+  var diff=(fc.price-p.entry)/p.entry;
+  if(p.dir==="SHORT")diff=-diff;
+  var pnl=p.margin*p.lev*diff;
+  balance=Math.max(0,balance+pnl);
+  saveBalance();updateBalanceUI();
+  futPositions.splice(idx,1);
+  renderFutPositions();
+  showToast((pnl>=0?"+":"")+pnl.toFixed(2)+"$");
+}
+
+function openPosManage(idx,type){
+  var p=futPositions[idx];if(!p)return;var t=T[curLang];
+  var modal=document.getElementById("posAdjustModal");var title=document.getElementById("posAdjTitle");var box=document.getElementById("posAdjContent");
+  if(type==="margin"){
+    title.textContent=t.addMarginBtn+" ("+p.sym+"USDT)";
+    box.innerHTML='<input class="inp-dark" id="addMarginVal" type="number" placeholder="+$ USDT"><button class="confirm" onclick="savePosMargin('+idx+')">'+t.confirm+'</button>';
+  }else if(type==="tp"){
+    title.textContent=t.tpBtn+" ("+p.sym+"USDT)";
+    box.innerHTML='<input class="inp-dark" id="tpPriceVal" type="number" step="any" value="'+(p.tp||(p.entry*1.05).toFixed(4))+'"><button class="confirm" onclick="savePosTPSL('+idx+',\'tp\')">'+t.confirm+'</button>';
+  }else if(type==="sl"){
+    title.textContent=t.slBtn+" ("+p.sym+"USDT)";
+    box.innerHTML='<input class="inp-dark" id="slPriceVal" type="number" step="any" value="'+(p.sl||(p.entry*0.95).toFixed(4))+'"><button class="confirm" onclick="savePosTPSL('+idx+',\'sl\')">'+t.confirm+'</button>';
+  }
+  modal.classList.add("open");
+}
+function closePosAdjustModal(){document.getElementById("posAdjustModal").classList.remove("open");}
+function savePosMargin(idx){var add=parseFloat(document.getElementById("addMarginVal").value||"0");if(add>0){futPositions[idx].margin+=add;renderFutPositions();showToast("+$"+add);}closePosAdjustModal();}
+function savePosTPSL(idx,kind){if(kind==="tp"){futPositions[idx].tp=parseFloat(document.getElementById("tpPriceVal").value||"0");}else{futPositions[idx].sl=parseFloat(document.getElementById("slPriceVal").value||"0");}renderFutPositions();closePosAdjustModal();showToast("✓");}
+
+function renderFutPositions(){
+  document.getElementById("posCount").textContent=futPositions.length;
+  var t=T[curLang];
+  if(futPositions.length===0){document.getElementById("futPositionsList").textContent="-";return;}
+  document.getElementById("futPositionsList").innerHTML=futPositions.map(function(p,idx){
+    var fc=findCoinBySym(p.sym);
+    var diff=(fc.price-p.entry)/p.entry;
+    if(p.dir==="SHORT")diff=-diff;
+    var pnl=p.margin*p.lev*diff;
+    var roe=diff*p.lev*100;
+    var liqPrice=p.dir==="LONG"?(p.entry*(1-(0.9/p.lev))):(p.entry*(1+(0.9/p.lev)));
+    return '<div class="pos-item-box">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center">' +
+        '<div><span class="'+(p.dir==='LONG'?'up':'down')+'">'+p.dir+'</span> <b>'+p.sym+'USDT</b> <span class="count-badge">'+p.lev+'x</span> <small style="color:#aaa">'+p.marginMode+'</small></div>' +
+        '<button class="close-pos-btn" onclick="closeFuturePos('+idx+')">'+t.closePosBtn+'</button>' +
+      '</div>' +
+      '<div class="pos-details-grid">' +
+        '<div>Margin: <b>$'+p.margin.toFixed(2)+'</b></div>' +
+        '<div>PNL: <b class="'+(pnl>=0?'up':'down')+'">'+(pnl>=0?'+':'')+pnl.toFixed(2)+'$ ('+(roe>=0?'+':'')+roe.toFixed(1)+'%)</b></div>' +
+        '<div>Entry: <b>$'+fmtPrice(p.entry)+'</b></div>' +
+        '<div>Mark: <b>$'+fmtPrice(fc.price)+'</b></div>' +
+        '<div>Liq.: <b>$'+fmtPrice(Math.max(0,liqPrice))+'</b></div>' +
+        '<div>Size: <b>$'+fmtPrice(p.margin*p.lev)+'</b></div>' +
+      '</div>' +
+      ((p.tp||p.sl)?'<div style="font-size:11px;color:#aeb0b3;margin-top:6px">'+(p.tp?'TP: $'+fmtPrice(p.tp)+' ':'')+(p.sl?'SL: $'+fmtPrice(p.sl):'')+'</div>':'') +
+      '<div class="pos-action-row">' +
+        '<button class="pos-mini-btn plus-btn" onclick="openPosManage('+idx+',\'margin\')">'+t.addMarginBtn+'</button>' +
+        '<button class="pos-mini-btn" onclick="openPosManage('+idx+',\'tp\')">'+t.tpBtn+'</button>' +
+        '<button class="pos-mini-btn" onclick="openPosManage('+idx+',\'sl\')">'+t.slBtn+'</button>' +
+      '</div></div>';
+  }).join("");
+}
+
+// ==================== 8. COMMUNITY FEED ====================
+var luxuryAd1 = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="220" viewBox="0 0 600 220"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#141416"/><stop offset="50%" stop-color="#2a1114"/><stop offset="100%" stop-color="#111215"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f5d076"/><stop offset="100%" stop-color="#d49b35"/></linearGradient></defs><rect width="600" height="220" rx="16" fill="url(#g1)"/><circle cx="510" cy="110" r="85" fill="#e53935" opacity="0.14"/><circle cx="510" cy="110" r="55" stroke="url(#gold)" stroke-width="2" fill="none"/><text x="510" y="118" text-anchor="middle" fill="#f5d076" font-size="26" font-weight="900" font-family="sans-serif">VIP</text><rect x="28" y="28" width="94" height="24" rx="12" fill="#e53935"/><text x="75" y="44" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="sans-serif">INFINITY ELITE</text><text x="28" y="92" fill="#ffffff" font-size="26" font-weight="900" font-family="sans-serif">ZERO FEE TRADING</text><text x="28" y="124" fill="#d1d5db" font-size="14" font-family="sans-serif">Instant Execution • 125x Institutional Liquidity</text><rect x="28" y="152" width="150" height="36" rx="10" fill="url(#gold)"/><text x="103" y="175" text-anchor="middle" fill="#111" font-size="13" font-weight="900" font-family="sans-serif">JOIN INFINITY PRO</text></svg>');
+
+var luxuryAd2 = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="220" viewBox="0 0 600 220"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e1b2e"/></linearGradient><linearGradient id="redg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e53935"/><stop offset="100%" stop-color="#ff6f61"/></linearGradient></defs><rect width="600" height="220" rx="16" fill="url(#g2)"/><polygon points="460,25 560,110 460,195 360,110" fill="none" stroke="#e53935" stroke-width="2" opacity="0.5"/><text x="460" y="117" text-anchor="middle" fill="#fff" font-size="22" font-weight="900" font-family="sans-serif">$150</text><text x="28" y="48" fill="#38bdf8" font-size="12" font-weight="800" font-family="sans-serif">GLOBAL REWARDS PROGRAM</text><text x="28" y="92" fill="#ffffff" font-size="25" font-weight="900" font-family="sans-serif">INFINITY METAL CARD</text><text x="28" y="124" fill="#cbd5e1" font-size="14" font-family="sans-serif">Spend Crypto Worldwide with 5% Instant Cashback</text><rect x="28" y="152" width="145" height="36" rx="10" fill="url(#redg)"/><text x="100" y="175" text-anchor="middle" fill="#fff" font-size="13" font-weight="800" font-family="sans-serif">CLAIM REWARD</text></svg>');
+
+var commPosts = [
+  {id:1, author:"INFINITY Official", following:false, text:"INFINITY Elite VIP • Zero Maker Fees", img:luxuryAd1, likes:148, liked:false, comments:[]},
+  {id:2, author:"INFINITY Rewards", following:false, text:"INFINITY Metal Card & Welcome Bonus", img:luxuryAd2, likes:92, liked:false, comments:[]}
+];
+var tempCommImg = "";
+
+function openCommunityFS(){document.getElementById("communityFSModal").classList.add("open");renderCommunityFeed();}
+function closeCommunityFS(){document.getElementById("communityFSModal").classList.remove("open");}
+
+function previewCommImg(inp){
+  if(!inp.files||!inp.files[0])return;
+  var r=new FileReader();
+  r.onload=function(e){tempCommImg=e.target.result;var pv=document.getElementById("commImgPreview");pv.src=tempCommImg;pv.style.display="block";};
+  r.readAsDataURL(inp.files[0]);
+}
+
+function publishCommPost(){
+  var txt=document.getElementById("commPostInput").value.trim();
+  if(!txt&&!tempCommImg)return;
+  var authorName = (userProfile && userProfile.name) ? userProfile.name : "Member";
+  commPosts.unshift({id:Date.now(),author:authorName,following:false,text:txt,img:tempCommImg,likes:0,liked:false,comments:[]});
+  document.getElementById("commPostInput").value="";
+  tempCommImg="";
+  document.getElementById("commImgPreview").style.display="none";
+  renderCommunityFeed();
+}
+
+function toggleFollow(id){var p=commPosts.find(function(x){return x.id===id;});if(p){p.following=!p.following;renderCommunityFeed();}}
+function toggleLike(id){var p=commPosts.find(function(x){return x.id===id;});if(p){p.liked=!p.liked;p.likes+=p.liked?1:-1;renderCommunityFeed();}}
+function addComment(id){
+  var cInput=prompt("");
+  if(!cInput||!cInput.trim())return;
+  var p=commPosts.find(function(x){return x.id===id;});
+  if(p){p.comments.push(cInput.trim());renderCommunityFeed();}
+}
+
+function renderCommunityFeed(){
+  var t=T[curLang];
+  document.getElementById("communityFeedList").innerHTML=commPosts.map(function(p){
+    var fLabel = p.following ? t.followingTxt : t.followTxt;
+    return '<div class="post-box">' +
+      '<div class="post-top"><b>'+p.author+'</b><button class="follow-btn '+(p.following?'following':'')+'" onclick="toggleFollow('+p.id+')">'+fLabel+'</button></div>' +
+      (p.text?'<div style="font-size:13px">'+p.text+'</div>':'') +
+      (p.img?'<img src="'+p.img+'" style="width:100%;border-radius:10px;margin-top:8px;display:block">':'') +
+      (p.comments.length?'<div style="margin-top:8px;background:#1e2124;padding:8px;border-radius:8px;font-size:11px;color:#ccc">'+p.comments.map(function(c){return '<div>• '+c+'</div>';}).join("")+'</div>':'') +
+      '<div class="post-actions">' +
+        '<button onclick="toggleLike('+p.id+')" style="color:'+(p.liked?'#e53935':'#aeb0b3')+'">J aime '+p.likes+'</button>' +
+        '<button onclick="addComment('+p.id+')">Commenter '+p.comments.length+'</button>' +
+      '</div></div>';
+  }).join("");
+}
+
+// ==================== 9. REAL CHART, SUPPORT + IMAGE, REAL QR SCANNER ====================
+function openRealChart(sym){
+  var c=findCoinBySym(sym);
+  document.getElementById("chartModalPair").textContent=c.sym+"/USDT";
+  document.getElementById("chartModalPrice").textContent="$"+fmtPrice(c.price)+" ("+(c.chg>=0?"+":"")+c.chg.toFixed(2)+"%)";
+  document.getElementById("chartModalPrice").className=c.chg>=0?"up":"down";
+  document.getElementById("realChartModal").classList.add("open");
+  var tvSym=(c.sym==="USDT"||c.sym==="USDC")?"BINANCE:BTCUSDT":"BINANCE:"+c.sym+"USDT";
+  var src="https://s.tradingview.com/widgetembed/?symbol="+encodeURIComponent(tvSym)+"&interval=15&hidesidetoolbar=1&symboledit=1&saveimage=0&toolbarbg=1e2124&studies=[]&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&locale="+curLang;
+  document.getElementById("tvChartContainer").innerHTML='<iframe src="'+src+'" style="width:100%;height:100%;border:0" allowtransparency="true" scrolling="no"></iframe>';
+}
+function closeRealChart(){document.getElementById("realChartModal").classList.remove("open");document.getElementById("tvChartContainer").innerHTML="";}
+
+function openSupportFS(){document.getElementById("supportFSModal").classList.add("open");}
+function closeSupportFS(){document.getElementById("supportFSModal").classList.remove("open");}
+function sendSupportMessage(){
+  var inp=document.getElementById("supportMsgInput");var txt=inp.value.trim();if(!txt)return;
+  var box=document.getElementById("chatMessages");
+  box.innerHTML+='<div class="msg-bubble msg-user">'+txt+'</div>';
+  inp.value="";box.scrollTop=box.scrollHeight;
+}
+function handleSupportImage(input){
+  if(!input.files||!input.files[0])return;
+  var r=new FileReader();
+  r.onload=function(e){
+    var box=document.getElementById("chatMessages");
+    box.innerHTML+='<div class="msg-bubble msg-user"><img class="msg-img" src="'+e.target.result+'"></div>';
+    box.scrollTop=box.scrollHeight;
+  };
+  r.readAsDataURL(input.files[0]);input.value="";
+}
+
+var html5QrScanner = null;
+function openRealScanner(){
+  document.getElementById("scannerFSModal").classList.add("open");
+  document.getElementById("qrResultCard").style.display="none";
+  if(typeof Html5Qrcode === "undefined") return;
+  try{
+    html5QrScanner = new Html5Qrcode("qrReaderBox");
+    html5QrScanner.start(
+      { facingMode: "environment" },
+      { fps: 15, qrbox: { width: 230, height: 230 } },
+      function(decodedText){onQrSuccess(decodedText);},
+      function(){}
+    ).catch(function(){});
+  }catch(e){}
+}
+
+function closeRealScanner(){
+  document.getElementById("scannerFSModal").classList.remove("open");
+  if(html5QrScanner){
+    try{html5QrScanner.stop().then(function(){html5QrScanner.clear();}).catch(function(){});}catch(e){}
+    html5QrScanner = null;
+  }
+}
+
+function scanQrFromGallery(input){
+  if(!input.files || !input.files[0]) return;
+  var file = input.files[0];
+  if(typeof Html5Qrcode === "undefined"){input.value="";return;}
+  var fileScanner = new Html5Qrcode("qrReaderBox");
+  fileScanner.scanFile(file, true)
+    .then(function(decodedText){onQrSuccess(decodedText);})
+    .catch(function(){showToast("QR not found");});
+  input.value="";
+}
+
+function onQrSuccess(text){
+  document.getElementById("qrResultCard").style.display="block";
+  document.getElementById("qrDecodedText").textContent=text;
+  showToast("✓ QR");
+}
+
+async function copyQrDecoded(){
+  var t = document.getElementById("qrDecodedText").textContent;
+  try{await navigator.clipboard.writeText(t);}catch(e){}
+  showToast(T[curLang].copied);
+}
+function openServicesPopup(){document.getElementById("servicesPopupModal").classList.add("open");}
+function closeServicesPopup(){document.getElementById("servicesPopupModal").classList.remove("open");}
+function openServiceAction(key){showToast(T[curLang][key]||key);}
+
+// ==================== 10. TABS & LIVE BINANCE WEBSOCKET ====================
+function showTab(tab){
+  ["homeView","marketsView","spotView","futuresView","walletView"].forEach(function(v){document.getElementById(v).style.display="none";});
+  ["btnHome","btnMarkets","btnSpot","btnFutures","btnWallet"].forEach(function(b){document.getElementById(b).classList.remove("active");});
+  if(tab==="markets"){document.getElementById("marketsView").style.display="block";document.getElementById("btnMarkets").classList.add("active");}
+  else if(tab==="spot"){document.getElementById("spotView").style.display="block";document.getElementById("btnSpot").classList.add("active");updateTradeHeaders(true);}
+  else if(tab==="futures"){document.getElementById("futuresView").style.display="block";document.getElementById("btnFutures").classList.add("active");updateTradeHeaders(true);}
+  else if(tab==="wallet"){document.getElementById("walletView").style.display="block";document.getElementById("btnWallet").classList.add("active");updateBalanceUI();}
+  else{document.getElementById("homeView").style.display="block";document.getElementById("btnHome").classList.add("active");}
+  window.scrollTo({top:0});
+}
+
+document.getElementById("countHome").textContent=coins.length;
+document.getElementById("statCount").textContent=coins.length;
+syncGoogleHeaderUI();
+buildLangs();setLang("fr");renderHomeList();renderMarketsList();updateBalanceUI();updateSwapUI();updateTradeHeaders(true);loadRealImages();
+
+var lastRender=0;
+function applyLivePrice(sym,price,chg){var c=coins.find(function(x){return x.sym===sym;});if(!c)return;c.price=price;c.chg=chg;c.live=true;}
+function refreshLiveUI(){
+  var now=Date.now();if(now-lastRender<800)return;lastRender=now;
+  try{renderHomeList();renderMarketsList();}catch(e){}
+  try{
+    var btc=coins.find(function(x){return x.sym==='BTC';});
+    if(btc){
+      var t='BTC $'+fmtPrice(btc.price)+' '+(btc.chg>=0?'+':'')+btc.chg.toFixed(2)+'%';
+      document.querySelectorAll('.top-price').forEach(function(x){if(x.textContent.indexOf('BTC')>-1)x.textContent=t;});
+    }
+    calcSwap();
+    updateTradeHeaders(false);
+    renderFutPositions();
+  }catch(e){}
+}
+
+fetch('https://api.binance.com/api/v3/ticker/24hr').then(function(r){return r.json();}).then(function(list){
+  list.forEach(function(it){if(!it.symbol.endsWith('USDT'))return;var sym=it.symbol.replace('USDT','');var p=parseFloat(it.lastPrice);var chg=parseFloat(it.priceChangePercent);if(p>0&&isFinite(chg))applyLivePrice(sym,p,chg);});
+  ['USDT','USDC','DAI'].forEach(function(s){applyLivePrice(s,1,0.01);});
+  refreshLiveUI();updateTradeHeaders(true);
+}).catch(function(){});
+
+function connectLive(){
+  try{
+    var ws=new WebSocket('wss://stream.binance.com:9443/ws/!miniTicker@arr');
+    ws.onmessage=function(ev){
+      try{
+        var arr=JSON.parse(ev.data);if(!Array.isArray(arr))return;
+        arr.forEach(function(it){var s=it.s||'';if(!s.endsWith('USDT'))return;var sym=s.replace('USDT','');var p=parseFloat(it.c);var o=parseFloat(it.o);var chg=0;if(o>0)chg=((p-o)/o)*100;if(p>0&&isFinite(chg))applyLivePrice(sym,p,chg);});
+        refreshLiveUI();
+      }catch(e){}
+    };
+    ws.onclose=function(){setTimeout(connectLive,2000);};
+    ws.onerror=function(){try{ws.close();}catch(e){}};
+  }catch(e){setTimeout(connectLive,2000);}
+}
+connectLive();
+</script>
+</body>
+</html>
