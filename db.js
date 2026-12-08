@@ -7,9 +7,23 @@ async function saveCoinsToDB(){
 async function loadCoinsFromDB(){
   const saved = await dbGet("infinity2_coins");
   if(saved && saved.length > 0){
-    coins = saved;
+    // دمج: العملات الأصلية + العملات المضافة من الادمن
+    // باش ما يروح حتى واحد
+    const all = [...coins];
+    saved.forEach(function(c){
+      const exists = all.find(x => x.sym === c.sym);
+      if(!exists) all.push(c);
+    });
+    coins = all;
+    console.log("تم دمج العملات:", coins.length);
   }
   return coins;
+}
+
+async function saveCoinsToDB(){
+  // حفظ كل العملات، الأصلية + المضافة
+  await dbSet("infinity2_coins", coins);
+  console.log("تم حفظ كل العملات:", coins.length);
 }
 
 // حفظ الرصيد - هاذي هي اللي كانت ناقصة
