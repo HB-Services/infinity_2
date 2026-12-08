@@ -3068,5 +3068,34 @@ coins.push = function(){
   return r;
 };
 </script>
+  <!-- PATCH BALANCE - حفظ الرصيد في Upstash -->
+<script>
+window.addEventListener("load", async function(){
+  try{
+    // 1. جيب الرصيد من Upstash
+    const bal = await loadBalanceFromDB();
+    if(bal !== null && bal !== undefined){
+      console.log("Upstash balance:", bal);
+    }
+    // 2. جيب العملات من Upstash
+    const savedCoins = await loadCoinsFromDB();
+    if(savedCoins && savedCoins.length > 0 && typeof renderCoins === "function"){
+      renderCoins();
+    }
+  }catch(e){ console.log("Upstash load error", e); }
+});
+
+// 3. كل 10 ثواني، احفظ الرصيد الحالي في Upstash
+setInterval(async function(){
+  try{
+    // حوس على متغير الرصيد عندك
+    let b = null;
+    if(typeof balance !== "undefined") b = balance;
+    else if(typeof globalBalance !== "undefined") b = globalBalance;
+    else if(typeof userBalance !== "undefined") b = userBalance;
+    if(b !== null) await saveBalanceToDB(b);
+  }catch(e){}
+}, 10000);
+</script>
 </body>
 </html>
