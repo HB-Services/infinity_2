@@ -3167,33 +3167,30 @@ setInterval(async function(){
 }, 10000);
 </script>
 <script>
-// باتش الصفقات - متوافق مع db.js - يستعمل دوال db.js نفسهم
+// باتش الصفقات - من الشاشة .log-row-card - متوافق مع db.js
 setInterval(async function(){
   try{
-    if(typeof tradeLogs !== "undefined" && tradeLogs.length > 0){
-      let spot = tradeLogs.filter(function(t){
-        let ty = String(t.type || "").toLowerCase();
-        return ty.includes("spot");
+    let cards = document.querySelectorAll('.log-row-card');
+    if(cards.length > 0){
+      let all = [];
+      cards.forEach(function(card){
+        let t = card.innerText ? card.innerText.trim() : "";
+        if(t && t.length > 2){
+          all.push({ type: t, pair: t, result: t, text: t, date: new Date().toISOString() });
+        }
       });
-      let fut = tradeLogs.filter(function(t){
-        let ty = String(t.type || "").toLowerCase();
-        return ty.includes("fut");
-      });
-      // إذا النوع ماشي واضح، نحفظو الكل في الاثنين باش ما نضيعو والو
-      if(spot.length === 0 && fut.length === 0){
-        spot = tradeLogs;
-        fut = tradeLogs;
-      }
-      // نستعمل دوال db.js نفسهم، ماشي dbSet مباشرة
-      if(spot.length > 0 && typeof saveSpotTradesToDB === "function"){
-        await saveSpotTradesToDB(spot);
-      }
-      if(fut.length > 0 && typeof saveFuturesTradesToDB === "function"){
-        await saveFuturesTradesToDB(fut);
+      if(all.length > 0){
+        // نحفظو الكل في الفوري والآجلة باش ما نضيعو والو
+        if(typeof saveSpotTradesToDB === "function"){
+          await saveSpotTradesToDB(all);
+        }
+        if(typeof saveFuturesTradesToDB === "function"){
+          await saveFuturesTradesToDB(all);
+        }
       }
     }
   }catch(e){}
 }, 10000);
-            </script>
+</script>
 </body>
 </html>
