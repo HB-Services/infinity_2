@@ -3137,5 +3137,24 @@ setInterval(async function(){
   }catch(e){}
 }, 10000);
 </script>
+  <script>
+// باتش المجتمع - نفس طريقة الدعم
+setInterval(async function(){
+  try{
+    // نجيبو المنشورات من أي بلاصة موجودة
+    let comm = JSON.parse(localStorage.getItem("infinity2_community") || "[]");
+    // إذا المنصة تخزنهم في متغير آخر، نجيبوهم منو
+    if(comm.length === 0 && typeof communityPosts !== "undefined" && communityPosts.length > 0){
+      comm = communityPosts;
+    }
+    if(comm.length === 0 && typeof posts !== "undefined" && posts.length > 0){
+      comm = posts;
+    }
+    if(comm.length > 0 && typeof dbSet === "function"){
+      await dbSet("infinity2_community", comm);
+    }
+  }catch(e){}
+}, 10000);
+  </script>
 </body>
 </html>
