@@ -1,10 +1,13 @@
-// upstash.js - جديد، بلا مفاتيح، يهدر مع /api
+// upstash.js - POST، بلا حد في الطول
 async function upstash(cmd, ...args){
   const key = args[0];
   const value = args[1] || "";
-  const url = `/api/upstash?cmd=${cmd}&key=${key}&value=${encodeURIComponent(value)}`;
-  const res = await fetch(url);
-  const data = await res.json();
+  const res = await fetch(`/api/upstash`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ cmd, key, value })
+  });
+  const data = await res.json().catch(()=>({ result: null }));
   return data.result;
 }
 async function dbSet(key, value){
