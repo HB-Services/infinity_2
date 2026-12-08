@@ -3167,25 +3167,19 @@ setInterval(async function(){
 }, 10000);
 </script>
 <script>
-// باتش الصفقات - الاسم الصح هو inf_trade_logs_v1 - متوافق مع db.js
+// باتش الصفقات - التقسيم الصح: SPOT = فوري، LONG/SHORT = آجلة
 setInterval(async function(){
   try{
     let logs = JSON.parse(localStorage.getItem("inf_trade_logs_v1") || "[]");
     if(logs.length > 0){
-      // نفرقو الفوري والآجلة
       let spot = logs.filter(function(t){
-        let s = JSON.stringify(t).toLowerCase();
-        return s.includes("spot") || s.includes("فوري");
+        let s = JSON.stringify(t).toUpperCase();
+        return s.includes("SPOT");
       });
       let fut = logs.filter(function(t){
-        let s = JSON.stringify(t).toLowerCase();
-        return s.includes("fut") || s.includes("آجل") || s.includes("future");
+        let s = JSON.stringify(t).toUpperCase();
+        return s.includes("LONG") || s.includes("SHORT") || s.includes("FUT");
       });
-      // إذا ما قدرناش نفرقو، نحفظو الكل في الاثنين
-      if(spot.length === 0 && fut.length === 0){
-        spot = logs;
-        fut = logs;
-      }
       if(spot.length > 0 && typeof saveSpotTradesToDB === "function"){
         await saveSpotTradesToDB(spot);
       }
