@@ -61,3 +61,25 @@ async function sendSupportMessage(user, text){
   await saveSupportToDB(msgs);
   return msgs;
 }
+// المجتمع - Community
+async function saveCommunityToDB(posts){
+  await dbSet("infinity2_community", posts);
+}
+async function loadCommunityFromDB(){
+  return await dbGet("infinity2_community") || [];
+}
+async function addCommunityPost(user, text){
+  let posts = await loadCommunityFromDB();
+  posts.push({ id: Date.now(), user: user, text: text, comments: [], likes: 0, date: new Date().toISOString() });
+  await saveCommunityToDB(posts);
+  return posts;
+}
+async function addCommunityComment(postId, user, comment){
+  let posts = await loadCommunityFromDB();
+  let p = posts.find(x => x.id === postId);
+  if(p){
+    p.comments.push({ user: user, text: comment, date: new Date().toISOString() });
+    await saveCommunityToDB(posts);
+  }
+  return posts;
+}
