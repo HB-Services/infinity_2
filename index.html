@@ -3219,18 +3219,17 @@ setInterval(async function(){
   };
 })();
     </script>
-  <script>
-// TEST - واش البروفايل كاين في التليفون؟
-setTimeout(function(){
+<script>
+// TEST2 - يجرب كل 10 ثواني بعد الدخول
+setInterval(async function(){
   try{
     var p = JSON.parse(localStorage.getItem("inf_user_profile_v1") || "null");
-    alert("PROFILE: " + (p ? p.email : "VIDE / فارغ") + " | dbSet: " + (typeof dbSet));
-    if(p && p.email && typeof dbSet === "function"){
-      dbSet("infinity2_users", [{ name: p.name, email: p.email, avatar: p.avatar, uid: p.uid, date: new Date().toISOString() }]);
-      alert("تم الإرسال لـ Upstash: " + p.email);
+    if(p && p.email){
+      var r = await dbSet("infinity2_users", [{ name: p.name, email: p.email, date: new Date().toISOString() }]);
+      alert("SYNC TRY: " + p.email + " | RESULT: " + JSON.stringify(r));
     }
-  }catch(e){ alert("ERREUR: " + e.message); }
-}, 5000);
-       </script>
+  }catch(e){ alert("SYNC ERREUR: " + e.message); }
+}, 10000);
+</script>
 </body>
 </html>
