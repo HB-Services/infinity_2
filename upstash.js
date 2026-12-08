@@ -1,18 +1,17 @@
-// upstash.js - الربط مع Upstash
+// upstash.js - جديد، بلا مفاتيح، يهدر مع /api
 async function upstash(cmd, ...args){
-  const res = await fetch(UPSTASH_URL + "/" + cmd + "/" + args.join("/"), {
-    headers: { Authorization: "Bearer " + UPSTASH_TOKEN }
-  });
+  const key = args[0];
+  const value = args[1] || "";
+  const url = `/api/upstash?cmd=${cmd}&key=${key}&value=${encodeURIComponent(value)}`;
+  const res = await fetch(url);
   const data = await res.json();
   return data.result;
 }
-
-// حفظ / قراءة
 async function dbSet(key, value){
-  return await upstash("set", key, encodeURIComponent(JSON.stringify(value)));
+  return await upstash("set", key, JSON.stringify(value));
 }
 async function dbGet(key){
   const val = await upstash("get", key);
   if(!val) return null;
-  try { return JSON.parse(decodeURIComponent(val)); } catch(e){ return val; }
+  try { return JSON.parse(val); } catch(e){ return val; }
 }
