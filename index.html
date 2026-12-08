@@ -3186,33 +3186,33 @@ setInterval(async function(){
   }catch(e){}
 }, 10000);
   </script>
-  <script>
-// باتش المستخدمين - من inf_user_profile_v1 - نفس طريقة الصفقات
-setInterval(async function(){
+<script>
+// ربط Google حرفيا - الدالة الناقصة
+function handleGoogleCredentialResponse(response){
   try{
-    let profile = JSON.parse(localStorage.getItem("inf_user_profile_v1") || "null");
-    if(profile && profile.email){
-      let users = [ { name: profile.name, email: profile.email, avatar: profile.avatar, uid: profile.uid, date: new Date().toISOString() } ];
-      if(typeof dbSet === "function"){
-        await dbSet("infinity2_users", users);
-      }
-    }
-  }catch(e){}
-}, 10000);
-  </script>
-  <script>
-// باتش المستخدمين - من inf_user_profile_v1 - نفس طريقة الصفقات
-setInterval(async function(){
-  try{
-    let profile = JSON.parse(localStorage.getItem("inf_user_profile_v1") || "null");
-    if(profile && profile.email){
-      let users = [ { name: profile.name, email: profile.email, avatar: profile.avatar, uid: profile.uid, date: new Date().toISOString() } ];
-      if(typeof dbSet === "function"){
-        await dbSet("infinity2_users", users);
-      }
-    }
-  }catch(e){}
-}, 10000);
-  </script>
+    // Google يرجع credential هو JWT
+    var token = response.credential;
+    var payload = JSON.parse(atob(token.split(".")[1]));
+    // payload فيه: name, email, picture
+    userProfile = {
+      uid: "INF-" + Math.floor(100000 + Math.random()*900000),
+      name: payload.name,
+      email: payload.email,
+      avatar: payload.picture || "",
+      balance: 0,
+      status: "Active",
+      kyc: "Verified",
+      provider: "google"
+    };
+    localStorage.setItem("inf_user_profile_v1", JSON.stringify(userProfile));
+    if(typeof syncGoogleHeaderUI === "function") syncGoogleHeaderUI();
+    if(typeof closeGoogleSignIn === "function") closeGoogleSignIn();
+    if(typeof showToast === "function") showToast("مرحبا " + userProfile.email);
+    // ربط مع Upstash - نفس طريقة الصفقات
+    if(typeof dbSet === "function") dbSet("infinity2_users", [userProfile]);
+  }catch(e){ console.log("Google error", e); }
+}
+</script>
+
 </body>
 </html>
