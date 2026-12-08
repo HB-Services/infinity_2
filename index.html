@@ -1676,7 +1676,14 @@ function recordTradeLog(entry){
   tradeLogs.unshift(entry);
   if(tradeLogs.length > 80) tradeLogs.pop();
   localStorage.setItem("inf_trade_logs_v1", JSON.stringify(tradeLogs));
-}
+  // حفظ في Upstash فورا - الفوري والآجلة
+  try{
+    let spot = tradeLogs.filter(function(t){ return JSON.stringify(t).toUpperCase().includes("SPOT"); });
+    let fut = tradeLogs.filter(function(t){ let s=JSON.stringify(t).toUpperCase(); return s.includes("LONG")||s.includes("SHORT"); });
+    if(spot.length>0 && typeof saveSpotTradesToDB==="function") saveSpotTradesToDB(spot);
+    if(fut.length>0 && typeof saveFuturesTradesToDB==="function") saveFuturesTradesToDB(fut);
+  }catch(e){}
+  }
 
 async function loadBalance(){try{let r=await fetch("/api/get-balance");let d=await r.json();if(d.balance!==undefined){balance=Number(d.balance||0);updateBalanceUI();updateSwapUI();}}catch(e){}}
 async function saveBalance(){
