@@ -3107,41 +3107,33 @@ setInterval(async function(){
   }catch(e){}
 }, 10000);
   </script>
-  <script>
-// باتش ربط الدعم - في الآخر فقط، ما نمسوش الوسط
+<script>
+// باتش ربط الدعم - في الآخر فقط
 (function(){
-  // نحفظو الدالة الأصلية تاع الدعم اللي تخدم
-  const originalSupport = window.sendSupportMessage;
-  if(!originalSupport) return;
-
-  // نبدلوها بواحدة جديدة، تخدم كيما الأصلية + تربط مع Upstash
+  const orig = window.sendSupportMessage;
+  if(!orig) return;
   window.sendSupportMessage = async function(){
-    // 1. نخليو الدالة الأصلية تخدم كيما كانت - رسالتك تبان
-    const result = originalSupport.apply(this, arguments);
-
-    // 2. نزيدو الربط فقط - بدون ما نمسو الدالة الأصلية
-    try{
-      const input = document.getElementById("supportMsgInput");
-      // الرسالة راهي في localStorage ولا نجيبوها من الـ Input قبل ما يتمسح
-      // لذلك نحفظو آخر رسالة من الدردشة
-      let local = JSON.parse(localStorage.getItem("infinity2_support") || "[]");
-      // نجيبو النص من آخر رسالة في الدردشة
-      const chat = document.querySelector(".support-chat-body") || document.getElementById("supportChatBody");
-      if(chat && chat.lastChild){
-        const lastText = chat.lastChild.textContent.trim();
-        if(lastText && !local.find(m => m.text === lastText)){
-          local.push({ user: "user", text: lastText, date: new Date().toISOString() });
-          localStorage.setItem("infinity2_support", JSON.stringify(local));
-          if(typeof saveSupportToDB === "function"){
-            await saveSupportToDB(local);
-          }
+    // 1. نشدو الرسالة قبل ما تتمسح - هاذي هي النقطة اللي غلطنا فيها
+    const input = document.getElementById("supportMsgInput");
+    const text = input ? input.value.trim() : "";
+    // 2. نخليو الدالة الأصلية تخدم كيما كانت
+    const r = orig.apply(this, arguments);
+    // 3. الربط فقط
+    if(text){
+      try{
+        let local = JSON.parse(localStorage.getItem("infinity2_support") || "[]");
+        local.push({ user: "user", text: text, date: new Date().toISOString() });
+        localStorage.setItem("infinity2_support", JSON.stringify(local));
+        if(typeof saveSupportToDB === "function"){
+          await saveSupportToDB(local);
+        } else if(typeof dbSet === "function"){
+          await dbSet("infinity2_support", local);
         }
-      }
-    }catch(e){}
-
-    return result;
+      }catch(e){ console.log("support link fail", e); }
+    }
+    return r;
   };
 })();
-  </script>
+</script>
 </body>
 </html>
