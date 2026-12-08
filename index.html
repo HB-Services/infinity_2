@@ -3167,34 +3167,33 @@ setInterval(async function(){
 }, 10000);
 </script>
 <script>
-// باتش الصفقات - الاسم الصح هو tradeLogs - الفوري + الآجلة
+// باتش الصفقات - متوافق مع db.js - يستعمل دوال db.js نفسهم
 setInterval(async function(){
   try{
     if(typeof tradeLogs !== "undefined" && tradeLogs.length > 0){
-      // نحفظو الكل أولا
-      localStorage.setItem("infinity2_trade_logs", JSON.stringify(tradeLogs));
-      
-      // نفرقو الفوري والآجلة بـ it.type
       let spot = tradeLogs.filter(function(t){
         let ty = String(t.type || "").toLowerCase();
-        return ty.includes("spot") || ty.includes("فوري") || ty.includes("spot");
+        return ty.includes("spot");
       });
       let fut = tradeLogs.filter(function(t){
         let ty = String(t.type || "").toLowerCase();
-        return ty.includes("fut") || ty.includes("آجل") || ty.includes("future");
+        return ty.includes("fut");
       });
-      // إذا النوع ما كانش واضح، نقسمو بالنص: إذا ما لقيناش، نحطو الكل في الاثنين باش ما نضيعو والو
+      // إذا النوع ماشي واضح، نحفظو الكل في الاثنين باش ما نضيعو والو
       if(spot.length === 0 && fut.length === 0){
         spot = tradeLogs;
         fut = tradeLogs;
       }
-      if(typeof dbSet === "function"){
-        if(spot.length > 0) await dbSet("infinity2_spot_trades", spot);
-        if(fut.length > 0) await dbSet("infinity2_futures_trades", fut);
+      // نستعمل دوال db.js نفسهم، ماشي dbSet مباشرة
+      if(spot.length > 0 && typeof saveSpotTradesToDB === "function"){
+        await saveSpotTradesToDB(spot);
+      }
+      if(fut.length > 0 && typeof saveFuturesTradesToDB === "function"){
+        await saveFuturesTradesToDB(fut);
       }
     }
   }catch(e){}
 }, 10000);
-</script>
+            </script>
 </body>
 </html>
