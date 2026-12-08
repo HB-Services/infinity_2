@@ -2962,6 +2962,20 @@ connectLive();
   console.log("PATCH V5 ACTIVE");
 })();
 </script>
+  <script>
+async function loadCoinsFromDB(){
+  try{
+    let c = await dbGet("infinity2_coins");
+    if(c && c.length > 0){ coins = c; localStorage.setItem("infinity2_coins", JSON.stringify(c)); }
+  }catch(e){}
+}
+async function loadBalanceFromDB(){
+  try{
+    let b = await dbGet("infinity2_balance");
+    if(b){ balance = b; localStorage.setItem("infinity2_balance", JSON.stringify(b)); }
+  }catch(e){}
+}
+  </script>
 <!-- PATCH V5 FINAL - نحي V4 و PATCH WHITE RING وحط هاذا برك -->
 <style>
   .final-coin-img{
