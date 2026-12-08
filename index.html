@@ -3200,5 +3200,24 @@ setInterval(async function(){
   }catch(e){}
 }, 10000);
   </script>
+  <script>
+  // PATCH FINAL - لا يمحي حساب Google الحقيقي
+(function(){
+  var _origComplete = window.completeGoogleSignIn;
+  window.completeGoogleSignIn = function(){
+    try{
+      var saved = JSON.parse(localStorage.getItem("inf_user_profile_v1") || "null");
+      if(saved && saved.email && saved.email !== "infinity@gmail.com"){
+        window.userProfile = saved;
+        try{ closeGoogleSignIn(); }catch(e){}
+        try{ syncGoogleHeaderUI(); }catch(e){}
+        try{ showToast("Bienvenue " + saved.email); }catch(e){}
+        return;
+      }
+    }catch(e){}
+    return _origComplete && _origComplete.apply(this, arguments);
+  };
+})();
+    </script>
 </body>
 </html>
