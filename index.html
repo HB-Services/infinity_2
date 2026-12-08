@@ -2703,7 +2703,7 @@ function renderCommunityFeed(){
       (p.comments.length?'<div style="margin-top:8px;background:#1e2124;padding:8px;border-radius:8px;font-size:11px;color:#ccc">'+p.comments.map(function(c){return '<div>• '+c+'</div>';}).join("")+'</div>':'') +
       '<div class="post-actions">' +
         '<button onclick="toggleLike('+p.id+')" style="color:'+(p.liked?'#e53935':'#aeb0b3')+'">J aime '+p.likes+'</button>' +
-        '<button onclick="addComment('+p.id+')">comment💬 '+p.comments.length+'</button>' +
+        '<button onclick="addComment('+p.id+')">comment '+p.comments.length+'</button>' +
       '</div></div>';
   }).join("");
 }
@@ -3138,20 +3138,25 @@ setInterval(async function(){
 }, 10000);
 </script>
 <script>
-// باتش المجتمع - يقرا من الشاشة، لأن المجتمع ما يحفظش في localStorage
+// باتش المجتمع - الاسم الصح هو .post-box
 setInterval(async function(){
   try{
-    // 1. نجيبو كل المنشورات والتعليقات من الشاشة
     let posts = [];
-    document.querySelectorAll('[class*="post"], [class*="comment"], [id*="post"], [id*="comment"]').forEach(function(el){
-      const t = el.innerText ? el.innerText.trim() : "";
-      if(t && t.length > 2 && t.length < 500){
-        if(!posts.find(p => p.text === t)){
-          posts.push({ user: "user", text: t, date: new Date().toISOString() });
+    // نجيبو كل المنشورات بالاسم الصح
+    document.querySelectorAll('.post-box').forEach(function(box){
+      const t = box.innerText ? box.innerText.trim() : "";
+      if(t && t.length > 2){
+        // نحيو زر المتابعة والأزرار من النص باش يبقى غير المنشور
+        let clean = t.split('\n').filter(line => 
+          !line.includes('Follow') && 
+          !line.includes('متابعة') &&
+          line.trim().length > 0
+        ).join(' ').trim();
+        if(clean && !posts.find(p => p.text === clean)){
+          posts.push({ user: "user", text: clean, date: new Date().toISOString() });
         }
       }
     });
-    // 2. إذا لقينا منشورات في الشاشة، نحفظوهم
     if(posts.length > 0){
       localStorage.setItem("infinity2_community", JSON.stringify(posts));
       if(typeof dbSet === "function"){
