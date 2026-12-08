@@ -26,3 +26,25 @@ async function loadBalanceFromDB(){
 async function saveUsersToDB(users){
   await dbSet("infinity2_users", users);
 }
+// حفظ المستخدمين
+async function saveUsersToDB(users){
+  await dbSet("infinity2_users", users);
+}
+async function loadUsersFromDB(){
+  return await dbGet("infinity2_users");
+}
+
+// حفظ الصفقات - Spot
+async function saveSpotTradesToDB(trades){
+  await dbSet("infinity2_spot_trades", trades);
+}
+// حفظ الصفقات - Futures
+async function saveFuturesTradesToDB(trades){
+  await dbSet("infinity2_futures_trades", trades);
+}
+// حفظ كل الصفقات مع بعض
+async function saveAllTradesToDB(){
+  if(typeof spotTrades !== "undefined") await saveSpotTradesToDB(spotTrades);
+  if(typeof futuresTrades !== "undefined") await saveFuturesTradesToDB(futuresTrades);
+  if(typeof trades !== "undefined") await dbSet("infinity2_trades", trades);
+}
