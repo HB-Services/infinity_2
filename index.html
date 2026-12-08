@@ -3097,5 +3097,15 @@ setInterval(async function(){
   }catch(e){}
 }, 10000);
 </script>
+  <script>
+// كل 10 ثواني، احفظ كلش في Upstash
+setInterval(async function(){
+  try{
+    if(typeof coins !== "undefined") await saveCoinsToDB();
+    if(typeof users !== "undefined") await saveUsersToDB(users);
+    await saveAllTradesToDB();
+  }catch(e){}
+}, 10000);
+  </script>
 </body>
 </html>
