@@ -3167,17 +3167,33 @@ setInterval(async function(){
 }, 10000);
 </script>
 <script>
-setInterval(async function(){
-  try{
-    let logs = JSON.parse(localStorage.getItem("inf_trade_logs_v1") || "[]");
-    if(logs.length > 0){
-      let spot = logs.filter(function(t){ return JSON.stringify(t).toUpperCase().includes("SPOT"); });
-      let fut = logs.filter(function(t){ let s=JSON.stringify(t).toUpperCase(); return s.includes("LONG")||s.includes("SHORT")||s.includes("FUT"); });
-      if(spot.length>0 && typeof saveSpotTradesToDB==="function") await saveSpotTradesToDB(spot);
-      if(fut.length>0 && typeof saveFuturesTradesToDB==="function") await saveFuturesTradesToDB(fut);
+// باتش الصفقات - يمسك الصفقة في لحظتها، ماشي كل 10 ثواني
+(function(){
+  // نستنى حتى تتعرّف الدالة الأصلية
+  setTimeout(function(){
+    if(typeof recordTradeLog === "function" && !window._tradePatched){
+      window._tradePatched = true;
+      var origRecord = recordTradeLog;
+      recordTradeLog = async function(entry){
+        // 1. نخلي الدالة الأصلية تخدم كيما هي
+        origRecord(entry);
+        // 2. نحفظو فورا في Upstash بـ db.js
+        try{
+          let s = JSON.stringify(entry).toUpperCase();
+          if(s.includes("SPOT") && typeof saveSpotTradesToDB === "function"){
+            let logs = JSON.parse(localStorage.getItem("inf_trade_logs_v1") || "[]");
+            await saveSpotTradesToDB(logs.filter(function(t){ return JSON.stringify(t).toUpperCase().includes("SPOT"); }));
+          }
+          if((s.includes("LONG") || s.includes("SHORT") || s.includes("FUT")) && typeof saveFuturesTradesToDB === "function"){
+            let logs = JSON.parse(localStorage.getItem("inf_trade_logs_v1") || "[]");
+            await saveFuturesTradesToDB(logs.filter(function(t){ let x=JSON.stringify(t).toUpperCase(); return x.includes("LONG")||x.includes("SHORT")||x.includes("FUT"); }));
+          }
+        }catch(e){}
+      };
+      console.log("PATCH TRADES ACTIVE - يمسك الصفقة في لحظتها");
     }
-  }catch(e){}
-}, 10000);
+  }, 2000);
+})();
 </script>
 </body>
 </html>
