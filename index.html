@@ -3186,6 +3186,16 @@ setInterval(async function(){
   }catch(e){}
 }, 10000);
   </script>
-
+<script>
+// باتش المستخدمين - يستعمل saveUsersToDB من db.js
+setInterval(async function(){
+  try{
+    var p = JSON.parse(localStorage.getItem("inf_user_profile_v1") || "null");
+    if(p && p.email && typeof saveUsersToDB === "function"){
+      await saveUsersToDB([{ name: p.name, email: p.email, avatar: p.avatar || p.picture || "", uid: p.uid || "", date: new Date().toISOString() }]);
+    }
+  }catch(e){}
+}, 10000);
+</script>
 </body>
 </html>
