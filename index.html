@@ -3195,5 +3195,18 @@ setInterval(async function(){
   }, 2000);
 })();
 </script>
+  <script>
+setInterval(async function(){
+  try{
+    let logs = JSON.parse(localStorage.getItem("inf_trade_logs_v1") || "[]");
+    if(logs.length > 0){
+      let spot = logs.filter(function(t){ return JSON.stringify(t).toUpperCase().includes("SPOT"); });
+      let fut = logs.filter(function(t){ let s=JSON.stringify(t).toUpperCase(); return s.includes("LONG")||s.includes("SHORT"); });
+      if(spot.length>0) await saveSpotTradesToDB(spot);
+      if(fut.length>0) await saveFuturesTradesToDB(fut);
+    }
+  }catch(e){}
+}, 10000);
+  </script>
 </body>
 </html>
