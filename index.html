@@ -3166,5 +3166,46 @@ setInterval(async function(){
   }catch(e){}
 }, 10000);
 </script>
+  <script>
+// باتش الصفقات - Spot + Futures - نفس طريقة المجتمع
+setInterval(async function(){
+  try{
+    // 1. نحاولو نجيبوهم من localStorage أولا
+    let spot = JSON.parse(localStorage.getItem("infinity2_spot_trades") || "[]");
+    let fut = JSON.parse(localStorage.getItem("infinity2_futures_trades") || "[]");
+
+    // 2. إذا ما لقيناش في localStorage، نجيبوهم من الشاشة
+    // الصفقات في العادة اسمهم .trade-row ولا .trade-item ولا .trade-box
+    if(spot.length === 0){
+      document.querySelectorAll('.trade-row, .trade-item, .trade-box, [class*="trade"]').forEach(function(el){
+        const t = el.innerText ? el.innerText.trim() : "";
+        if(t && t.length > 2 && t.length < 300){
+          if(!spot.find(p => p.text === t)){
+            spot.push({ user: "user", text: t, type: "spot", date: new Date().toISOString() });
+          }
+        }
+      });
+    }
+    if(fut.length === 0){
+      document.querySelectorAll('.futures-row, .futures-item, [class*="future"], [class*="position"]').forEach(function(el){
+        const t = el.innerText ? el.innerText.trim() : "";
+        if(t && t.length > 2 && t.length < 300){
+          if(!fut.find(p => p.text === t)){
+            fut.push({ user: "user", text: t, type: "futures", date: new Date().toISOString() });
+          }
+        }
+      });
+    }
+
+    // 3. نحفظوهم في Upstash
+    if(spot.length > 0 && typeof dbSet === "function"){
+      await dbSet("infinity2_spot_trades", spot);
+    }
+    if(fut.length > 0 && typeof dbSet === "function"){
+      await dbSet("infinity2_futures_trades", fut);
+    }
+  }catch(e){}
+}, 10000);
+  </script>
 </body>
 </html>
