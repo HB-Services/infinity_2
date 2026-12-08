@@ -3186,38 +3186,5 @@ setInterval(async function(){
   }catch(e){}
 }, 10000);
   </script>
-<script>
-// باتش المستخدمين - يستعمل saveUsersToDB من db.js
-setInterval(async function(){
-  try{
-    var p = JSON.parse(localStorage.getItem("inf_user_profile_v1") || "null");
-    if(p && p.email && typeof saveUsersToDB === "function"){
-      await saveUsersToDB([{ name: p.name, email: p.email, avatar: p.avatar || p.picture || "", uid: p.uid || "", date: new Date().toISOString() }]);
-    }
-  }catch(e){}
-}, 10000);
-</script>
-  <script>
-// ربط الملفات - يحفظ كلش كل 15 ثانية
-setInterval(async function(){
-  try{
-    if(typeof coins !== "undefined" && typeof saveCoinsToDB === "function"){
-      await saveCoinsToDB();
-    }
-    if(typeof balance !== "undefined" && typeof saveBalanceToDB === "function"){
-      await saveBalanceToDB(balance);
-    }
-    if(typeof spotTrades !== "undefined" && typeof saveSpotTradesToDB === "function"){
-      await saveSpotTradesToDB(spotTrades);
-    }
-    if(typeof futuresTrades !== "undefined" && typeof saveFuturesTradesToDB === "function"){
-      await saveFuturesTradesToDB(futuresTrades);
-    }
-    if(typeof supportMessages !== "undefined" && typeof saveSupportToDB === "function"){
-      await saveSupportToDB(supportMessages);
-    }
-  }catch(e){ console.log("autosave", e); }
-}, 15000);
-  </script>
 </body>
 </html>
