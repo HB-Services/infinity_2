@@ -3140,14 +3140,7 @@ setInterval(async function(){
     }
     // 3. المستخدمين - من localStorage
 let users = JSON.parse(localStorage.getItem("infinity2_users") || "[]");
-if(users.length > 0){
-  let oldUsers = await dbGet("infinity2_users") || [];
-  let allUsers = [...oldUsers];
-  users.forEach(function(u){
-    if(u && u.email && !allUsers.find(x => x.email === u.email)) allUsers.push(u);
-  });
-  await dbSet("infinity2_users", allUsers);
-}
+if(users.length > 0) await dbSet("infinity2_users", users);
     // 4. المجتمع - من localStorage
     let comm = JSON.parse(localStorage.getItem("infinity2_community") || "[]");
     if(comm.length > 0) await dbSet("infinity2_community", comm);
