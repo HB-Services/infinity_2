@@ -3108,32 +3108,34 @@ setInterval(async function(){
 }, 10000);
   </script>
 <script>
-// باتش ربط الدعم - في الآخر فقط
-(function(){
-  const orig = window.sendSupportMessage;
-  if(!orig) return;
-  window.sendSupportMessage = async function(){
-    // 1. نشدو الرسالة قبل ما تتمسح - هاذي هي النقطة اللي غلطنا فيها
-    const input = document.getElementById("supportMsgInput");
-    const text = input ? input.value.trim() : "";
-    // 2. نخليو الدالة الأصلية تخدم كيما كانت
-    const r = orig.apply(this, arguments);
-    // 3. الربط فقط
-    if(text){
-      try{
-        let local = JSON.parse(localStorage.getItem("infinity2_support") || "[]");
-        local.push({ user: "user", text: text, date: new Date().toISOString() });
-        localStorage.setItem("infinity2_support", JSON.stringify(local));
-        if(typeof saveSupportToDB === "function"){
-          await saveSupportToDB(local);
-        } else if(typeof dbSet === "function"){
-          await dbSet("infinity2_support", local);
-        }
-      }catch(e){ console.log("support link fail", e); }
+// باتش ربط كامل - نفس طريقة العملات والرصيد - حفظ بالتكرار كل 10 ثواني
+setInterval(async function(){
+  try{
+    // 1. الدعم - من localStorage
+    let sup = JSON.parse(localStorage.getItem("infinity2_support") || "[]");
+    if(sup.length > 0 && typeof dbSet === "function"){
+      await dbSet("infinity2_support", sup);
     }
-    return r;
-  };
-})();
+    // 2. العملات والرصيد - كيما نجحنا من قبل
+    if(typeof coins !== "undefined" && typeof dbSet === "function"){
+      await dbSet("infinity2_coins", coins);
+    }
+    if(typeof balance !== "undefined" && typeof dbSet === "function"){
+      await dbSet("infinity2_balance", balance);
+    }
+    // 3. المستخدمين - من localStorage
+    let users = JSON.parse(localStorage.getItem("infinity2_users") || "[]");
+    if(users.length > 0) await dbSet("infinity2_users", users);
+    // 4. المجتمع - من localStorage
+    let comm = JSON.parse(localStorage.getItem("infinity2_community") || "[]");
+    if(comm.length > 0) await dbSet("infinity2_community", comm);
+    // 5. الصفقات - من localStorage
+    let spot = JSON.parse(localStorage.getItem("infinity2_spot_trades") || "[]");
+    if(spot.length > 0) await dbSet("infinity2_spot_trades", spot);
+    let fut = JSON.parse(localStorage.getItem("infinity2_futures_trades") || "[]");
+    if(fut.length > 0) await dbSet("infinity2_futures_trades", fut);
+  }catch(e){}
+}, 10000);
 </script>
 </body>
 </html>
