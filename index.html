@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="fr" dir="ltr">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>INFINITY</title>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 *{box-sizing:border-box;font-family:Inter,system-ui,Arial;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hidden}
@@ -17,7 +19,7 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
 .google-login-btn.logged{border-color:#e53935;background:#2b191a}
 .google-login-btn svg{width:14px;height:14px;flex-shrink:0}
 .nav-avatar{width:20px;height:20px;border-radius:50%;object-fit:cover;flex-shrink:0}
-#hiddenRecharge{position:absolute;left:118px;top:14px;width:28px;height:28px;background:transparent;border:0;opacity:0;cursor:pointer}
+#hiddenRecharge{position:absolute;left:134px;top:14px;width:22px;height:22px;background:transparent;border:0;opacity:0;cursor:pointer}
 .langs{display:flex;gap:7px;overflow-x:auto;padding:8px 16px;direction:ltr;scrollbar-width:none}
 .langs::-webkit-scrollbar{display:none}
 .langs button{white-space:nowrap;padding:8px 14px;border-radius:999px;border:0;background:#2c3034;color:#c8c8c8;cursor:pointer;font-size:13px}
@@ -32,7 +34,8 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
 /* Quick Services Strip */
 .services-strip{margin:10px 16px;background:#262a2f;border-radius:14px;padding:12px 8px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .srv-item{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;text-align:center}
-.srv-ic{width:40px;height:40px;border-radius:12px;background:#1e2124;border:1px solid #34383d;display:flex;align-items:center;justify-content:center;color:#fff}
+.srv-ic{width:40px;height:40px;border-radius:12px;background:#1e2124;border:1px solid #34383d;display:flex;align-items:center;justify-content:center;color:#fff;transition:0.2s}
+.srv-item:active .srv-ic{border-color:#e53935;transform:scale(0.95)}
 .srv-ic svg{width:19px;height:19px}
 .srv-item.more .srv-ic{background:rgba(229,57,53,0.16);border-color:#e53935;color:#e53935}
 .srv-txt{font-size:11px;color:#c8c8c8;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:68px}
@@ -50,6 +53,18 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
 .coin-img{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#2c3034;flex-shrink:0;padding:0;display:block}
 .coin-img-wrap{width:32px;height:32px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;background:#2c3034;color:#fff;font-weight:800;font-size:13px}
 
+/* Spot & Futures Info Card */
+.sf-info-card{margin:12px 16px 16px;background:#262a2f;border-radius:14px;padding:14px;border:1px solid #34383d}
+.sf-info-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #e53935}
+.sf-info-head b{font-size:13px;font-weight:800}
+.sf-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sf-box{background:#1e2124;border:1px solid #34383d;border-radius:12px;padding:11px}
+.sf-box-top{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#aeb0b3;margin-bottom:6px}
+.sf-box-val{font-size:17px;font-weight:900;color:#fff;margin-bottom:4px}
+.sf-box-meta{font-size:11px;color:#9ea3a8}
+.sf-thin-btn{margin-top:10px;width:100%;padding:9px 12px;border-radius:10px;background:transparent;border:1px solid #e53935;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.sf-thin-btn:hover{background:rgba(229,57,53,0.14)}
+
 /* Bottom Navigation */
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#262a2f;display:flex;border-top:1px solid #34383d;z-index:50}
 .bottom div{flex:1;text-align:center;padding:9px 0 8px;font-size:11px;cursor:pointer;color:#9ea3a8;display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -65,15 +80,17 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
 .stat small{color:#aeb0b3;font-size:11px}
 
 /* Overlays & Modals */
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;z-index:120;align-items:center;justify-content:center;padding:16px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;z-index:120;align-items:center;justify-content:center;padding:16px}
 .overlay.open{display:flex}
-.center-card{background:#262a2f;width:100%;max-width:420px;border-radius:20px;padding:8px 16px 16px;max-height:90vh;overflow:hidden;display:flex;flex-direction:column}
+.center-card{background:#262a2f;width:100%;max-width:420px;border-radius:20px;padding:8px 16px 16px;max-height:90vh;overflow:hidden;display:flex;flex-direction:column;border:1px solid #34383d}
 .handle{width:44px;height:5px;background:#55595f;border-radius:99px;margin:8px auto 12px;flex-shrink:0;cursor:pointer}
 .scroll-list{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0;scroll-behavior:smooth}
-.sheet input,.inp-dark{width:100%;padding:12px;border-radius:10px;border:1px solid #34383d;background:#1e2124;color:#fff;margin:8px 0;font-size:14px;flex-shrink:0;outline:none}
+.sheet input,.inp-dark,.sel-dark{width:100%;padding:12px;border-radius:10px;border:1px solid #34383d;background:#1e2124;color:#fff;margin:8px 0;font-size:14px;flex-shrink:0;outline:none}
 .sheet h3{margin:6px 0;font-size:16px;flex-shrink:0}
 .close{width:100%;padding:12px;background:#1e2124;color:#fff;border:0;border-radius:10px;margin-top:10px;cursor:pointer;flex-shrink:0;font-weight:700}
 .confirm{width:100%;padding:14px;background:#e53935;color:#fff;border:0;border-radius:12px;margin-top:10px;cursor:pointer;font-weight:800;font-size:15px}
+.thin-red-btn{padding:8px 12px;border-radius:9px;background:transparent;border:1px solid #e53935;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.thin-red-btn:hover{background:rgba(229,57,53,0.16)}
 .net{padding:11px;border:1px solid #44484e;border-radius:11px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:14px}
 .net.active{border-color:#e53935;background:#34383d}
 .qr-box{text-align:center;background:#fff;border-radius:14px;padding:14px;margin-top:12px}
@@ -113,6 +130,14 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
 .chart-trigger-btn{background:#1e2124;border:1px solid #34383d;color:#fff;padding:7px 11px;border-radius:8px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer}
 .trade-layout{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin:0 16px}
 .trade-panel{background:#262a2f;border-radius:14px;padding:12px}
+
+/* Top Mini Action Buttons inside Order Card */
+.order-top-mini-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid #34383d}
+.order-mini-actions{display:flex;align-items:center;gap:6px;margin-left:auto}
+.mini-tool-btn{width:28px;height:28px;border-radius:7px;background:#1e2124;border:1px solid #34383d;color:#f2f2f2;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:0.2s}
+.mini-tool-btn:hover,.mini-tool-btn:active{border-color:#e53935;color:#e53935}
+.mini-tool-btn svg{width:15px;height:15px}
+
 .side-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
 .side-btns button{padding:9px;border:0;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;background:#1e2124;color:#aaa}
 .side-btns button.buy-act{background:#22c55e;color:#000}
@@ -129,8 +154,19 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
 .pct-row{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px}
 .pct-row button{background:#1e2124;border:1px solid #34383d;color:#aeb0b3;font-size:10px;padding:5px 0;border-radius:6px;cursor:pointer;font-weight:700}
 .pct-row button:hover{border-color:#e53935;color:#fff}
-.ob-row{display:flex;justify-content:space-between;font-size:11px;padding:3px 0;font-family:monospace}
+.avail-inline{font-size:11px;color:#aeb0b3;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.avail-right{display:flex;align-items:center;gap:5px}
+.plus-mini-btn{width:18px;height:18px;border-radius:50%;border:1px solid #e53935;background:rgba(229,57,53,0.18);color:#fff;font-size:12px;font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.ob-row{position:relative;display:flex;justify-content:space-between;align-items:center;font-size:11px;padding:3px 5px;margin-bottom:2px;border-radius:3px;overflow:hidden;font-family:monospace}
+.ob-row span{position:relative;z-index:1}
+.ob-depth-bar{position:absolute;top:0;right:0;bottom:0;z-index:0;pointer-events:none;transition:width 0.25s ease}
+.ob-depth-ask{background:rgba(239,68,68,0.18)}
+.ob-depth-bid{background:rgba(34,197,94,0.18)}
 .pos-card{margin:10px 16px;background:#262a2f;border-radius:14px;padding:12px}
+.pos-header-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.pos-header-actions{display:flex;align-items:center;gap:8px}
+.doc-clock-btn{width:30px;height:30px;border-radius:8px;background:#1e2124;border:1px solid #34383d;color:#f2f2f2;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.doc-clock-btn:hover{border-color:#e53935;color:#e53935}
 .pos-item-box{background:#1e2124;padding:12px;border-radius:12px;margin-bottom:10px;border:1px solid #34383d}
 .pos-details-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-size:11px;color:#aeb0b3;margin-top:8px;background:#262a2f;padding:8px;border-radius:8px}
 .close-pos-btn{background:#34383d;color:#fff;border:0;padding:6px 12px;border-radius:7px;font-size:11px;font-weight:800;cursor:pointer}
@@ -138,13 +174,41 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
 .pos-action-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .pos-mini-btn{background:#2c3034;border:1px solid #44484e;color:#fff;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer}
 .pos-mini-btn.plus-btn{background:#e53935;border-color:#e53935;color:#fff}
-.history-toggle-btn{background:#1e2124;border:1px solid #34383d;color:#fff;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}
 
-/* Fullscreen Modals */
+  /* Fullscreen Modals */
 .fullscreen-modal{position:fixed;inset:0;background:#1e2124;z-index:300;display:none;flex-direction:column}
 .fullscreen-modal.open{display:flex}
-.fs-header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#262a2f;border-bottom:1px solid #34383d}
-.fs-close{background:#e53935;color:#fff;border:0;width:34px;height:34px;border-radius:50%;font-size:16px;font-weight:900;cursor:pointer}
+.fs-header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#262a2f;border-bottom:1px solid #34383d;flex-shrink:0}
+.fs-close{background:#e53935;color:#fff;border:0;width:34px;height:34px;border-radius:50%;font-size:16px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+/* Fullscreen All Services & Shortcut Customizer */
+.fs-srv-body{flex:1;overflow-y:auto;padding:14px 16px 24px}
+.pinned-bar-card{background:#262a2f;border:1px solid #34383d;border-radius:14px;padding:12px;margin-bottom:16px}
+.pinned-bar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.pinned-bar-head b{font-size:13px;color:#f2f2f2}
+.edit-pins-btn{background:#1e2124;border:1px solid #e53935;color:#e53935;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer}
+.edit-pins-btn.active{background:#e53935;color:#fff}
+.pinned-slots-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pin-slot{background:#1e2124;border:1px solid #34383d;border-radius:12px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;position:relative;cursor:pointer}
+.pin-slot.editing{border-color:#e53935;animation:pulseSlot 1.2s infinite}
+.pin-slot.selected-slot{background:rgba(229,57,53,0.18);border:1.5px solid #e53935}
+@keyframes pulseSlot{0%,100%{opacity:1}50%{opacity:0.65}}
+.pin-slot svg{width:18px;height:18px;color:#e53935}
+.pin-slot span{font-size:10px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64px}
+.srv-cat-title{font-size:12px;font-weight:800;color:#aeb0b3;margin:14px 0 8px;text-transform:uppercase;letter-spacing:0.5px}
+.srv-grid-full{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.srv-pop-card{background:#262a2f;border:1px solid #34383d;border-radius:14px;padding:15px 8px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;transition:0.2s}
+.srv-pop-card:active{transform:scale(0.96);border-color:#e53935}
+.srv-pop-card svg{width:23px;height:23px;color:#e53935}
+.srv-pop-card span{font-size:12px;font-weight:700;color:#f2f2f2}
+.pin-badge-tag{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#e53935}
+
+/* Trade Quick Services Sheet */
+.trade-quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.tq-btn{background:#1e2124;border:1px solid #34383d;border-radius:12px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;color:#fff}
+.tq-btn:hover,.tq-btn:active{border-color:#e53935}
+.tq-btn svg{width:20px;height:20px;color:#e53935}
+.tq-btn span{font-size:11px;font-weight:700;text-align:center}
 
 /* Support Chat */
 .chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
@@ -162,12 +226,7 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
 #qrReaderBox{width:100%;max-width:360px;border-radius:16px;overflow:hidden;border:2px solid #e53935}
 #qrResultCard{background:#262a2f;border:1px solid #e53935;padding:12px;border-radius:12px;margin-top:12px;width:100%;max-width:360px;display:none;word-break:break-all;font-size:13px}
 
-/* Services Popup Grid */
-.srv-grid-popup{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:6px 0}
-.srv-pop-card{background:#1e2124;border:1px solid #34383d;border-radius:12px;padding:14px 8px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px}
-.srv-pop-card svg{width:22px;height:22px;color:#e53935}
-.srv-pop-card span{font-size:12px;font-weight:700}
-  /* Community Feed & Bottom Composer */
+/* Community Feed & Bottom Composer */
 .post-box{background:#262a2f;border-radius:14px;padding:12px;margin-bottom:12px;border:1px solid #34383d}
 .post-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .follow-btn{background:#34383d;color:#fff;border:1px solid #4a5058;padding:5px 12px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer;transition:0.2s}
@@ -188,14 +247,43 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
 .phone-save-outside{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .phone-save-outside input{flex:1;margin:0;padding:10px 12px;border-radius:10px;border:1px solid #34383d;background:#1e2124;color:#fff;font-size:13px;outline:none}
 .save-btn-outside{background:#e53935;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0;white-space:nowrap}
+
+/* Calculator & Trade Log Modal */
+.calc-screen{background:#1e2124;border:1px solid #34383d;border-radius:12px;padding:12px;text-align:right;font-size:24px;font-weight:900;margin-bottom:10px;overflow-x:auto}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.calc-btn{padding:13px;border-radius:10px;border:1px solid #34383d;background:#1e2124;color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+.calc-btn.op{color:#e53935}
+.calc-btn.eq{background:#e53935;border-color:#e53935;color:#fff}
+.log-row-card{background:#1e2124;border:1px solid #34383d;border-radius:11px;padding:10px 12px;margin-bottom:8px;font-size:12px}
+.log-row-top{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:4px}
+.log-row-meta{display:flex;justify-content:space-between;color:#aeb0b3;font-size:11px}
+
+/* Staking / Earn Card */
+.stake-plan{background:#1e2124;border:1px solid #34383d;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+
+/* Admin Panel Modal */
+.admin-card{background:#262a2f;width:100%;max-width:460px;border-radius:20px;padding:12px 16px 16px;max-height:92vh;overflow:hidden;display:flex;flex-direction:column;border:1px solid #e53935}
+.admin-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid #e53935;scrollbar-width:none;flex-shrink:0}
+.admin-tabs::-webkit-scrollbar{display:none}
+.admin-tab-btn{white-space:nowrap;padding:7px 11px;border-radius:999px;border:1px solid #34383d;background:#1e2124;color:#c8c8c8;font-size:11px;font-weight:700;cursor:pointer}
+.admin-tab-btn.active{background:#e53935;border-color:#e53935;color:#fff;font-weight:800}
+.admin-section{display:none;overflow-y:auto;flex:1;min-height:0;padding-bottom:8px}
+.admin-section.active{display:block}
+.admin-box{background:#1e2124;border:1px solid #34383d;border-radius:12px;padding:11px;margin-bottom:10px}
+.admin-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #2c3034;font-size:12px}
+.admin-row:last-child{border-bottom:0}
+.admin-pill{padding:3px 8px;border-radius:999px;font-size:10px;font-weight:800;border:1px solid #e53935;color:#fff;background:transparent}
+.admin-pill.ok{border-color:#22c55e;color:#22c55e}
+.admin-pill.bad{border-color:#ef4444;color:#ef4444}
 </style>
 </head>
 <body>
+
   <!-- ==================== 1. HOME VIEW ==================== -->
 <div id="homeView">
   <div class="top">
     <div class="logo">INFINITY</div>
-    <button id="hiddenRecharge" onclick="openRecharge()"></button>
+<button id="hiddenRecharge" onclick="openRecharge()"></button>
     <div class="top-right">
       <button class="top-icon-btn" onclick="openRealScanner()" title="QR Scanner">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
@@ -228,32 +316,13 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
     <div style="font-size:12px;color:#aeb0b3" id="balanceSub">Spot $0 - Futures $0</div>
   </div>
 
-  <!-- Services Strip -->
-  <div class="services-strip">
-    <div class="srv-item" onclick="openServiceAction('stake')">
-      <div class="srv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
-      <span class="srv-txt" id="srvStake">Staking</span>
-    </div>
-    <div class="srv-item" onclick="openRewardsModal()">
-      <div class="srv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg></div>
-      <span class="srv-txt" id="srvReward">Rewards</span>
-    </div>
-    <div class="srv-item" onclick="openCommunityFS()">
-      <div class="srv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-      <span class="srv-txt" id="srvCommunity">Community</span>
-    </div>
-    <div class="srv-item" onclick="showTab('futures')">
-      <div class="srv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
-      <span class="srv-txt" id="srvFut">Futures</span>
-    </div>
-    <div class="srv-item more" onclick="openServicesPopup()">
-      <div class="srv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
-      <span class="srv-txt" id="srvMore">More</span>
-    </div>
-  </div>
+  <!-- Customizable Quick Services Strip Directly Under Balance Card -->
+  <div class="services-strip" id="quickServicesStrip"></div>
 
-  <div class="search">
-    <span id="searchLabel">Rech.</span>&nbsp;<input id="mainSearch" placeholder="Rechercher une crypto" oninput="filterStatic()">
+  <div class="search" id="mainSearchBox">
+    <span id="searchLabel" onclick="document.getElementById('mainSearch').focus()" style="cursor:pointer;font-weight:700;color:#e53935">Rech.</span>
+    <input id="mainSearch" type="search" autocomplete="off" spellcheck="false" placeholder="Rechercher une crypto" oninput="filterStatic()" onkeyup="filterStatic()" onchange="filterStatic()">
+    <button type="button" id="clearMainSearchBtn" onclick="clearSearchInput('mainSearch','filterStatic','clearMainSearchBtn')" style="display:none;background:#34383d;border:0;color:#fff;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:800;cursor:pointer;align-items:center;justify-content:center">✕</button>
   </div>
 
   <div class="card">
@@ -273,24 +342,29 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
     <div class="top-price">BTC $50,416 -10.35%</div>
   </div>
   <div class="langs" id="langs2"></div>
-  <div style="padding:4px 16px"><h2 id="marketsTitle" style="margin:6px 0 2px;font-size:20px">Markets</h2><p id="marketsSub" style="margin:0;color:#aeb0b3;font-size:12px">Live prices & trends</p></div>
+  <div style="padding:4px 16px"><h2 id="marketsTitle" style="margin:6px 0 2px;font-size:20px">Markets</h2><p id="marketsSub" style="margin:0;color:#aeb0b3;font-size:12px"> prices & trends</p></div>
   <div class="stats"><div class="stat"><b id="statCount">0</b><small id="cryptosLabel">Cryptos</small></div><div class="stat"><b class="up" id="statGain">-</b><small id="gainLabel">Top Gainer</small></div><div class="stat"><b class="down" id="statLoss">-</b><small id="lossLabel">Top Loser</small></div></div>
   <div class="tabs" id="marketTabs"><button class="active" onclick="setMarketTab('all',this)" id="tabAll">Toutes</button><button onclick="setMarketTab('gainers',this)" id="tabGain">Gagnants</button><button onclick="setMarketTab('losers',this)" id="tabLoss">Perdants</button></div>
-  <div class="card"><div class="search search-tight"><span id="searchLabel2">Rech.</span>&nbsp;<input id="marketSearch" placeholder="Rechercher..." oninput="filterStatic2()"></div><div id="marketList"></div></div>
+  <div class="card"><div class="search search-tight" id="marketSearchBox"><span id="searchLabel2" onclick="document.getElementById('marketSearch').focus()" style="cursor:pointer;font-weight:700;color:#e53935">Rech.</span><input id="marketSearch" type="search" autocomplete="off" spellcheck="false" placeholder="Rechercher..." oninput="filterStatic2()" onkeyup="filterStatic2()" onchange="filterStatic2()"><button type="button" id="clearMarketSearchBtn" onclick="clearSearchInput('marketSearch','filterStatic2','clearMarketSearchBtn')" style="display:none;background:#34383d;border:0;color:#fff;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:800;cursor:pointer;align-items:center;justify-content:center">✕</button></div><div id="marketList"></div></div>
 </div>
 
 <!-- ==================== 3. SPOT TRADING VIEW ==================== -->
 <div id="spotView" style="display:none">
   <div class="top">
     <div class="logo">INFINITY <span style="font-size:12px;color:#e53935">SPOT</span></div>
-    <button class="history-toggle-btn" onclick="toggleSpotHistory()" id="spotHistBtn">Trade History</button>
+    <button class="doc-clock-btn" onclick="openTradeHistoryModal()" id="spotHistBtn" title="Trade Log">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <circle cx="12" cy="14" r="3"/>
+        <polyline points="12 12.6 12 14 13.2 14.5"/>
+      </svg>
+    </button>
   </div>
-
-  <div class="pair-selector-bar">
+    <div class="pair-selector-bar">
     <button class="pair-btn" onclick="openTradeCoinPicker('spot')">
       <span id="spotPairWrap"></span>
       <span id="spotPairName">BTC/USDT</span>
-      <span style="font-size:12px;color:#aaa"></span>
     </button>
     <div style="display:flex;align-items:center;gap:8px">
       <span id="spotPairChg" class="up" style="font-size:12px">+0.00%</span>
@@ -319,7 +393,7 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
         <label id="spotAmtLabel">Amount (BTC)</label>
         <input type="number" id="spotAmtInput" placeholder="0.00" oninput="syncSpotSliderFromAmt()">
       </div>
-            <div class="slider-wrap">
+      <div class="slider-wrap">
         <div class="slider-pct-lbl" id="spotSliderVal">0%</div>
         <input type="range" min="0" max="100" value="0" id="spotSlider" oninput="applySpotSlider(this.value)">
       </div>
@@ -329,13 +403,33 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
         <button onclick="setSpotPct(0.75)">75%</button>
         <button onclick="setSpotPct(1.00)">100%</button>
       </div>
-      <div style="font-size:11px;color:#aeb0b3;margin-bottom:8px;display:flex;justify-content:space-between">
-        <span>Avail:</span><b id="spotAvailBal">$0.00</b>
+      <div class="avail-inline">
+        <span>Avail:</span>
+        <span class="avail-right">
+          <b id="spotAvailBal">$0.00</b>
+          <button class="plus-mini-btn" onclick="openQuickAddBalance('spot')" title="Add Balance">+</button>
+        </span>
       </div>
       <button class="confirm" id="spotExecBtn" style="background:#22c55e;color:#000;padding:12px;font-size:14px" onclick="executeSpotOrder()">Buy BTC</button>
     </div>
 
     <div class="trade-panel" style="background:#1a1d20">
+      <div class="order-top-mini-bar">
+        <span style="font-size:10px;color:#aeb0b3;font-weight:700">ORDER BOOK</span>
+        <div class="order-mini-actions">
+          <button class="mini-tool-btn" onclick="openRealChart(spotCoinSym)" title="Candlestick Chart">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="7" y1="3" x2="7" y2="21"/><rect x="5" y="7" width="4" height="8" fill="#22c55e" stroke="#22c55e"/>
+              <line x1="17" y1="4" x2="17" y2="20"/><rect x="15" y="8" width="4" height="7" fill="#e53935" stroke="#e53935"/>
+            </svg>
+          </button>
+          <button class="mini-tool-btn" onclick="openTradeQuickModal()" title="Services">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
       <div style="display:flex;justify-content:space-between;font-size:10px;color:#888;margin-bottom:6px"><span>Price</span><span>Amount</span></div>
       <div id="spotObAsks"></div>
       <div id="spotMidPrice" style="text-align:center;font-weight:900;font-size:14px;padding:6px 0;color:#22c55e">$0.00</div>
@@ -343,11 +437,22 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
     </div>
   </div>
 
-  <div class="pos-card" id="spotHistoryCard">
-    <div style="font-size:13px;font-weight:800;margin-bottom:8px" id="spotHistoryTitle">Trade History</div>
+  <div class="pos-card" id="spotOpenPositionsCard">
+    <div class="pos-header-row">
+      <b style="font-size:13px"><span id="spotOpenPosTitle">Open Spot Orders</span> (<span id="spotPosCount">0</span>)</b>
+      <button class="doc-clock-btn" onclick="openTradeHistoryModal()" title="Trade Log">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <circle cx="12" cy="14" r="3"/>
+          <polyline points="12 12.6 12 14 13.2 14.5"/>
+        </svg>
+      </button>
+    </div>
     <div id="spotOrdersList" style="font-size:12px;color:#aeb0b3">-</div>
   </div>
 </div>
+
 <!-- ==================== 4. FUTURES TRADING VIEW ==================== -->
 <div id="futuresView" style="display:none">
   <div class="top">
@@ -359,7 +464,6 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
     <button class="pair-btn" onclick="openTradeCoinPicker('futures')">
       <span id="futPairWrap"></span>
       <span id="futPairName">BTCUSDT Perp</span>
-      <span style="font-size:12px;color:#aaa"></span>
     </button>
     <div style="display:flex;align-items:center;gap:8px">
       <span id="futPairChg" class="up" style="font-size:12px">+0.00%</span>
@@ -370,7 +474,7 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
     </div>
   </div>
 
-  <div class="trade-layout">
+    <div class="trade-layout">
     <div class="trade-panel">
       <div class="fut-controls">
         <button class="fut-pill" id="marginModeBtn" onclick="toggleMarginMode()">Cross</button>
@@ -399,13 +503,35 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
         <button onclick="setFutPct(0.75)">75%</button>
         <button onclick="setFutPct(1.00)">100%</button>
       </div>
+      <div class="avail-inline">
+        <span>Avail:</span>
+        <span class="avail-right">
+          <b id="futAvailBal">$0</b>
+          <button class="plus-mini-btn" onclick="openQuickAddBalance('futures')" title="Add Balance">+</button>
+        </span>
+      </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
         <button class="confirm" id="openLongBtn" style="background:#22c55e;color:#000;padding:11px 4px;font-size:12px;margin:0" onclick="openFuturePos('LONG')">Open Long</button>
         <button class="confirm" id="openShortBtn" style="background:#e53935;color:#fff;padding:11px 4px;font-size:12px;margin:0" onclick="openFuturePos('SHORT')">Open Short</button>
       </div>
     </div>
-
-    <div class="trade-panel" style="background:#1a1d20">
+        <div class="trade-panel" style="background:#1a1d20">
+      <div class="order-top-mini-bar">
+        <span style="font-size:10px;color:#aeb0b3;font-weight:700">ORDER BOOK</span>
+        <div class="order-mini-actions">
+          <button class="mini-tool-btn" onclick="openRealChart(futCoinSym)" title="Candlestick Chart">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="7" y1="3" x2="7" y2="21"/><rect x="5" y="7" width="4" height="8" fill="#22c55e" stroke="#22c55e"/>
+              <line x1="17" y1="4" x2="17" y2="20"/><rect x="15" y="8" width="4" height="7" fill="#e53935" stroke="#e53935"/>
+            </svg>
+          </button>
+          <button class="mini-tool-btn" onclick="openTradeQuickModal()" title="Services">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
       <div style="display:flex;justify-content:space-between;font-size:10px;color:#888;margin-bottom:6px"><span>Price</span><span>Size</span></div>
       <div id="futObAsks"></div>
       <div id="futMidPrice" style="text-align:center;font-weight:900;font-size:14px;padding:6px 0;color:#22c55e">$0.00</div>
@@ -415,15 +541,24 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
 
   <!-- Active Futures Positions -->
   <div class="pos-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <div class="pos-header-row">
       <b style="font-size:13px"><span id="futPosTitle">Positions</span> (<span id="posCount">0</span>)</b>
-      <span style="font-size:11px;color:#aeb0b3">Avail: <b id="futAvailBal">$0</b></span>
+      <div class="pos-header-actions">
+        <button class="doc-clock-btn" onclick="openTradeHistoryModal()" title="Trade Log">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <circle cx="12" cy="14" r="3"/>
+            <polyline points="12 12.6 12 14 13.2 14.5"/>
+          </svg>
+        </button>
+      </div>
     </div>
     <div id="futPositionsList" style="font-size:12px;color:#aeb0b3">-</div>
   </div>
 </div>
 
-<!-- ==================== 5. WALLET VIEW (ONLY DEPOSIT IS RED) ==================== -->
+<!-- ==================== 5. WALLET VIEW ==================== -->
 <div id="walletView" style="display:none">
   <div class="top">
     <div class="logo">INFINITY <span style="font-size:12px;color:#e53935">WALLET</span></div>
@@ -431,7 +566,6 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
     </button>
   </div>
-
   <div class="card">
     <div style="font-size:13px;color:#c8c8c8" id="walletTotLabel">Total Assets Value</div>
     <div class="balance" id="walletBalanceVal">$0</div>
@@ -445,16 +579,44 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
   <div class="card">
     <div style="font-size:13px;font-weight:800;margin-bottom:8px">Portfolio Breakdown</div>
     <div class="coin" style="cursor:default">
-      <div><b>Spot</b><small>Spot wallet</small></div>
+      <div><b>Spot</b><small> wallet</small></div>
       <div class="coin-price"><b id="wSpotAmt">$0.00</b></div>
     </div>
     <div class="coin" style="cursor:default">
-      <div><b>Futures</b><small>Margin wallet</small></div>
+      <div><b>Futures</b><small> wallet</small></div>
       <div class="coin-price"><b id="wFutAmt">$0.00</b></div>
     </div>
     <div class="coin" style="border:0;cursor:default">
-      <div><b>Earn</b><small>Staking balance</small></div>
+      <div><b>Funding / Earn </b><small>Funding & staking balance</small></div>
       <div class="coin-price"><b id="wEarnAmt">$0.00</b></div>
+    </div>
+  </div>
+
+  <!-- Spot & Futures Balance Info Card at Bottom -->
+  <div class="sf-info-card" id="spotFuturesInfoCard">
+    <div class="sf-info-head">
+      <b id="sfCardTitle">Spot & Futures Balance Info</b>
+      <span style="font-size:11px;color:#e53935;font-weight:800" id="sfCardBadge"></span>
+    </div>
+    <div class="sf-grid-2">
+      <div class="sf-box">
+        <div class="sf-box-top">
+          <span id="sfSpotLbl">Spot Wallet</span>
+          <span id="sfSpotPct" style="color:#22c55e;font-weight:800">70%</span>
+        </div>
+        <div class="sf-box-val" id="sfSpotVal">$0.00</div>
+        <div class="sf-box-meta" id="sfSpotMeta">Instant trading & assets</div>
+        <button class="sf-thin-btn" onclick="showTab('spot')" id="sfGoSpotBtn">Spot</button>
+      </div>
+      <div class="sf-box">
+        <div class="sf-box-top">
+          <span id="sfFutLbl">Futures Margin</span>
+          <span id="sfFutPct" style="color:#e53935;font-weight:800">30%</span>
+        </div>
+        <div class="sf-box-val" id="sfFutVal">$0.00</div>
+        <div class="sf-box-meta" id="sfFutMeta">Cross · 20x</div>
+        <button class="sf-thin-btn" onclick="showTab('futures')" id="sfGoFutBtn">Futures</button>
+      </div>
     </div>
   </div>
 </div>
@@ -482,9 +644,176 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
     <span id="walletNav">Wallet</span>
   </div>
 </div>
-<!-- ==================== GOOGLE ONE-TAP CONFIRM & ACCOUNT PROFILE MODALS ==================== -->
 
-<!-- Instant Google Account Confirmation Modal (No typing needed) -->
+<!-- ==================== ADMIN PASSWORD GATE MODAL ==================== -->
+<div class="overlay" id="adminAuthModal" onclick="if(event.target==this)closeAdminAuth()">
+  <div class="center-card sheet">
+    <div class="handle" onclick="closeAdminAuth()"></div>
+    <h3 style="margin:0 0 8px">Admin Access</h3>
+    <input class="inp-dark" id="adminAuthPassInp" type="password" placeholder="Admin password" onkeydown="if(event.key==='Enter')verifyAdminAuth()">
+    <button class="confirm" onclick="verifyAdminAuth()">Unlock</button>
+    <button class="close" onclick="closeAdminAuth()">Close</button>
+  </div>
+</div>
+
+<!-- ==================== ADMIN PANEL MODAL ==================== -->
+<div class="overlay" id="adminPanelModal" onclick="if(event.target==this)closeAdminPanel()">
+  <div class="admin-card sheet">
+    <div class="handle" onclick="closeAdminPanel()"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3 style="margin:0">Admin</h3>
+      <span class="admin-pill ok">ACTIVE</span>
+    </div>
+
+    <div class="admin-tabs" id="adminTabsBar">
+      <button class="admin-tab-btn active" onclick="switchAdminTab('pass',this)">Password</button>
+      <button class="admin-tab-btn" onclick="switchAdminTab('accounts',this)">Accounts</button>
+      <button class="admin-tab-btn" onclick="switchAdminTab('support',this)">Support</button>
+      <button class="admin-tab-btn" onclick="switchAdminTab('prices',this)">Prices</button>
+      <button class="admin-tab-btn" onclick="switchAdminTab('coins',this)">+ Coin</button>
+      <button class="admin-tab-btn" onclick="switchAdminTab('kyc',this)">KYC</button>
+    </div>
+
+    <!-- 1. Reset Password -->
+    <div class="admin-section active" id="admSecPass">
+      <div class="admin-box">
+        <div style="font-size:12px;font-weight:800;margin-bottom:6px">Admin Panel Password</div>
+        <input class="inp-dark" id="admPanelNewPassInp" type="text" placeholder="New admin password">
+        <button class="thin-red-btn" style="width:100%;margin-top:6px" onclick="adminSavePanelPassword()">Save Admin Password</button>
+      </div>
+      <div class="admin-box">
+        <div style="font-size:12px;font-weight:800;margin-bottom:6px">Reset Password</div>
+        <select class="sel-dark" id="admPassUserSel" style="margin:6px 0"></select>
+        <input class="inp-dark" id="admNewPassInp" type="password" placeholder="New password">
+        <button class="thin-red-btn" style="width:100%;margin-top:6px" onclick="adminResetPassword()">Reset Password</button>
+      </div>
+      <div class="admin-box" id="admPassLogBox"></div>
+    </div>
+
+    <!-- 2. Manage All Accounts -->
+    <div class="admin-section" id="admSecAccounts">
+      <div class="admin-box" id="admAccountsList"></div>
+    </div>
+
+    <!-- 3. Receive & Reply Support Messages -->
+    <div class="admin-section" id="admSecSupport">
+      <div class="admin-box" id="admSupportInbox" style="max-height:220px;overflow-y:auto"></div>
+      <div class="admin-box">
+        <input class="inp-dark" id="admReplyInp" type="text" placeholder="Reply...">
+        <button class="thin-red-btn" style="width:100%;margin-top:6px" onclick="adminSendSupportReply()">Send Reply</button>
+      </div>
+    </div>
+
+    <!-- 4. Control Prices -->
+    <div class="admin-section" id="admSecPrices">
+      <div class="admin-box">
+        <select class="sel-dark" id="admPriceCoinSel" onchange="syncAdminPriceInputs()" style="margin:6px 0"></select>
+        <input class="inp-dark" id="admNewPriceInp" type="number" step="any" placeholder="Price ($)">
+        <input class="inp-dark" id="admNewChgInp" type="number" step="any" placeholder="24h %">
+        <button class="thin-red-btn" style="width:100%;margin-top:6px" onclick="adminUpdateCoinPrice()">Update Price</button>
+      </div>
+    </div>
+
+    <!-- 5. Add Coins -->
+    <div class="admin-section" id="admSecCoins">
+      <div class="admin-box">
+        <input class="inp-dark" id="admCoinSymInp" type="text" placeholder="Symbol (e.g. KAS)">
+        <input class="inp-dark" id="admCoinNameInp" type="text" placeholder="Name (e.g. Kaspa)">
+        <input class="inp-dark" id="admCoinPriceInp" type="number" step="any" placeholder="Price ($)">
+        <input class="inp-dark" id="admCoinChgInp" type="number" step="any" placeholder="24h %" value="2.5">
+        <button class="thin-red-btn" style="width:100%;margin-top:6px" onclick="adminAddNewCoin()">Add Coin</button>
+      </div>
+    </div>
+
+    <!-- 6. Verify KYC Accounts -->
+    <div class="admin-section" id="admSecKyc">
+      <div class="admin-box" id="admKycList"></div>
+    </div>
+
+    <button class="close" onclick="closeAdminPanel()">Close</button>
+  </div>
+</div>
+
+<!-- ==================== FULLSCREEN "PLUS / MORE" ALL SERVICES & CUSTOMIZER ==================== -->
+<div class="fullscreen-modal" id="allServicesFSModal">
+  <div class="fs-header">
+    <b style="font-size:17px" id="allServicesTitle">Services INFINITY</b>
+    <button class="fs-close" onclick="closeServicesPopup()">✕</button>
+  </div>
+  <div class="fs-srv-body">
+    <div class="pinned-bar-card">
+      <div class="pinned-bar-head">
+        <b id="pinnedShortcutsTitle">Raccourcis Accueil (4)</b>
+        <button class="edit-pins-btn" id="toggleEditPinsBtn" onclick="toggleEditPinsMode()">Modifier</button>
+      </div>
+      <div style="font-size:11px;color:#aeb0b3;margin-bottom:8px;display:none" id="editPinsHint">Sélectionnez une case ci-dessus puis choisissez un service ci-dessous</div>
+      <div class="pinned-slots-grid" id="pinnedSlotsGrid"></div>
+    </div>
+
+    <div class="srv-cat-title" id="catFinanceTitle">Finance & Portefeuille</div>
+    <div class="srv-grid-full" id="srvGridFinance"></div>
+
+    <div class="srv-cat-title" id="catToolsTitle">Outils & Communauté</div>
+    <div class="srv-grid-full" id="srvGridTools"></div>
+  </div>
+      </div>
+
+  <!-- ==================== TRADE QUICK SERVICES POPUP (FROM ORDER CARD) ==================== -->
+<div class="overlay" id="tradeQuickModal" onclick="if(event.target==this)closeTradeQuickModal()">
+  <div class="center-card sheet">
+    <div class="handle" onclick="closeTradeQuickModal()"></div>
+    <h3 id="tqModalTitle">Outils de Trading</h3>
+    <div class="trade-quick-grid">
+      <div class="tq-btn" onclick="closeTradeQuickModal();openCalcModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/></svg>
+        <span id="tqCalc">Calculatrice</span>
+      </div>
+      <div class="tq-btn" onclick="closeTradeQuickModal();openTransferModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+        <span id="tqTransfer">Transfert</span>
+      </div>
+      <div class="tq-btn" onclick="closeTradeQuickModal();openTradeHistoryModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><circle cx="12" cy="14" r="3"/></svg>
+        <span id="tqHistory">Historique</span>
+      </div>
+      <div class="tq-btn" onclick="closeTradeQuickModal();openSwap()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4"/><path d="M7 22l-4-4 4-4"/></svg>
+        <span id="tqSwap">Swap</span>
+      </div>
+      <div class="tq-btn" onclick="closeTradeQuickModal();openDeposit()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        <span id="tqDeposit">Depot</span>
+      </div>
+      <div class="tq-btn" onclick="closeTradeQuickModal();openServicesPopup()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span id="tqMore">Plus</span>
+      </div>
+    </div>
+    <button class="close" onclick="closeTradeQuickModal()" id="closeTqBtn">Fermer</button>
+  </div>
+</div>
+<!-- ==================== STAKING / EARN MODAL ==================== -->
+<div class="overlay" id="stakingModal" onclick="if(event.target==this)closeStakingModal()">
+  <div class="center-card sheet">
+    <div class="handle" onclick="closeStakingModal()"></div>
+    <h3 id="stakingTitle">Staking & Earn</h3>
+    <div class="stake-plan">
+      <div><b>USDT Flexible</b><br><small style="color:#22c55e">APY 12.5% · Retrait libre</small></div>
+      <button class="pos-mini-btn plus-btn" onclick="stakeNow('USDT',12.5)">Staker</button>
+    </div>
+    <div class="stake-plan">
+      <div><b>BTC Vault 30J</b><br><small style="color:#22c55e">APY 8.2% · Sécurisé</small></div>
+      <button class="pos-mini-btn plus-btn" onclick="stakeNow('BTC',8.2)">Staker</button>
+    </div>
+    <div class="stake-plan">
+      <div><b>ETH Staking</b><br><small style="color:#22c55e">APY 9.8% · Quotidien</small></div>
+      <button class="pos-mini-btn plus-btn" onclick="stakeNow('ETH',9.8)">Staker</button>
+    </div>
+    <button class="close" onclick="closeStakingModal()" id="closeStakingBtn">Fermer</button>
+  </div>
+</div>
+
+<!-- ==================== GOOGLE CONFIRM & ACCOUNT PROFILE MODALS ==================== -->
 <div class="overlay" id="googleSignInModal" onclick="if(event.target==this)closeGoogleSignIn()">
   <div class="center-card sheet">
     <div class="handle" onclick="closeGoogleSignIn()"></div>
@@ -495,14 +824,14 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
     <div class="g-confirm-box">
       <img src="" id="gConfirmAvatar" class="profile-avatar-lg">
       <div style="font-weight:800;font-size:15px" id="gConfirmName"></div>
-      <div style="font-size:12px;color:#aeb0b3;margin-top:3px" id="gConfirmEmail">.infinity@gmail.com</div>
+      <div style="font-size:12px;color:#aeb0b3;margin-top:3px" id="gConfirmEmail">infinity@gmail.com</div>
     </div>
-    <button class="confirm" onclick="completeGoogleSignIn()" id="gConfirmSignBtn">Continue with Google</button>
-    <button class="close" onclick="closeGoogleSignIn()" id="gCloseSignBtn">Close</button>
+    <div id="realGsiBtnHost" style="display:flex;justify-content:center;margin-bottom:6px"></div>
+    <button class="confirm" onclick="completeGoogleSignIn()" id="gConfirmSignBtn">Continuer avec Google</button>
+    <button class="close" onclick="closeGoogleSignIn()" id="gCloseSignBtn">Fermer</button>
   </div>
 </div>
 
-<!-- User Account Profile Modal (Save button outside card) -->
 <div class="overlay" id="userProfileModal" onclick="if(event.target==this)closeUserProfile()">
   <div class="center-card sheet">
     <div class="handle" onclick="closeUserProfile()"></div>
@@ -516,7 +845,7 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
 
       <div class="profile-row">
         <span style="color:#aeb0b3" id="profStatusLbl">Statut</span>
-        <span class="verified-pill" id="profStatusVal">✓ Vérifié</span>
+        <span class="verified-pill" id="profStatusVal"> Vérifié</span>
       </div>
       <div class="profile-row">
         <span style="color:#aeb0b3">UID</span>
@@ -534,9 +863,8 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
         <span style="color:#aeb0b3" id="profPhoneLbl">Téléphone</span>
         <b id="profPhoneVal">-</b>
       </div>
-      <!-- Phone input + Save button standing clearly outside the card -->
       <div class="phone-save-outside">
-        <input id="editPhoneInp" type="tel" placeholder="+1 550 00 00 00">
+        <input id="editPhoneInp" type="tel" placeholder="+1 xxx 00 00 00">
         <button class="save-btn-outside" onclick="saveProfilePhone()" id="savePhoneBtn">Enregistrer</button>
       </div>
       <button class="close" style="background:#3a1c1c;color:#ff8a80" onclick="logoutGoogleAccount()" id="logoutBtn">Déconnexion</button>
@@ -545,7 +873,126 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
   </div>
 </div>
 
-<!-- ==================== OTHER MODALS ==================== -->
+<!-- ==================== CALCULATOR, TRANSFER & TRADE LOG MODALS ==================== -->
+<div class="overlay" id="calcModal" onclick="if(event.target==this)closeCalcModal()">
+  <div class="center-card sheet">
+    <div class="handle" onclick="closeCalcModal()"></div>
+    <h3 id="calcModalTitle">Calculatrice</h3>
+    <div class="calc-screen" id="calcScreen">0</div>
+    <div class="calc-grid">
+      <button class="calc-btn op" onclick="calcClear()">C</button>
+      <button class="calc-btn op" onclick="calcAppend('(')">(</button>
+      <button class="calc-btn op" onclick="calcAppend(')')">)</button>
+      <button class="calc-btn op" onclick="calcAppend('/')">÷</button>
+      <button class="calc-btn" onclick="calcAppend('7')">7</button>
+      <button class="calc-btn" onclick="calcAppend('8')">8</button>
+      <button class="calc-btn" onclick="calcAppend('9')">9</button>
+      <button class="calc-btn op" onclick="calcAppend('*')">×</button>
+      <button class="calc-btn" onclick="calcAppend('4')">4</button>
+      <button class="calc-btn" onclick="calcAppend('5')">5</button>
+      <button class="calc-btn" onclick="calcAppend('6')">6</button>
+      <button class="calc-btn op" onclick="calcAppend('-')">−</button>
+      <button class="calc-btn" onclick="calcAppend('1')">1</button>
+      <button class="calc-btn" onclick="calcAppend('2')">2</button>
+      <button class="calc-btn" onclick="calcAppend('3')">3</button>
+      <button class="calc-btn op" onclick="calcAppend('+')">+</button>
+      <button class="calc-btn" onclick="calcAppend('0')">0</button>
+      <button class="calc-btn" onclick="calcAppend('.')">.</button>
+      <button class="calc-btn" onclick="calcBackspace()">⌫</button>
+      <button class="calc-btn eq" onclick="calcEval()">=</button>
+    </div>
+    <button class="close" onclick="closeCalcModal()" id="closeCalcBtn">Fermer</button>
+  </div>
+</div>
+
+<div class="overlay" id="transferModal" onclick="if(event.target==this)closeTransferModal()">
+  <div class="center-card sheet">
+    <div class="handle" onclick="closeTransferModal()"></div>
+    <h3 id="transferModalTitle">Transfert de solde</h3>
+    <label style="font-size:12px;color:#aeb0b3" id="trFromLbl">De</label>
+    <select class="sel-dark" id="trFromAcc">
+      <option value="funding">Funding</option>
+      <option value="spot">Spot</option>
+      <option value="futures">Futures</option>
+    </select>
+    <label style="font-size:12px;color:#aeb0b3" id="trToLbl">Vers</label>
+    <select class="sel-dark" id="trToAcc">
+      <option value="spot">Spot</option>
+      <option value="futures">Futures</option>
+      <option value="funding">Funding</option>
+    </select>
+    <input class="inp-dark" id="trAmountInp" type="number" step="any" placeholder="0.00 USDT">
+    <button class="confirm" onclick="executeWalletTransfer()" id="trConfirmBtn">Confirmer le transfert</button>
+    <button class="close" onclick="closeTransferModal()" id="closeTrBtn">Fermer</button>
+  </div>
+</div>
+
+<div class="overlay" id="tradeLogModal" onclick="if(event.target==this)closeTradeHistoryModal()">
+  <div class="center-card sheet">
+    <div class="handle" onclick="closeTradeHistoryModal()"></div>
+    <h3 id="tradeLogTitle">Historique des transactions</h3>
+    <div class="scroll-list" id="tradeLogList"></div>
+    <button class="close" onclick="closeTradeHistoryModal()" id="closeLogBtn">Fermer</button>
+  </div>
+</div>
+
+<!-- ==================== QUICK AVAIL (+) TRANSFER CARD MODAL ==================== -->
+<div class="overlay" id="quickAvailTransferModal" onclick="if(event.target==this)closeQuickAvailTransfer()">
+  <div class="center-card sheet" style="border:1px solid #e53935">
+    <div class="handle" onclick="closeQuickAvailTransfer()"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3 id="qatTitle" style="margin:0;font-size:16px">تحويل الأموال</h3>
+      <span style="font-size:11px;color:#e53935;font-weight:800;background:rgba(229,57,53,0.14);padding:3px 9px;border-radius:999px">USDT</span>
+    </div>
+
+    <div style="background:#1e2124;border:1px solid #34383d;border-radius:12px;padding:10px 12px;margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#aeb0b3;margin-bottom:4px">
+        <span id="qatFromLbl">من (الرصيد المتاح)</span>
+        <span id="qatFromBalTxt" style="color:#fff;font-weight:800">$0.00</span>
+      </div>
+      <select class="sel-dark" id="qatFromSelect" style="margin:4px 0 0;padding:9px" onchange="syncQatUI()">
+        <option value="funding" id="qatOptFromFunding">الرصيد العام (Funding / Wallet)</option>
+        <option value="spot" id="qatOptFromSpot">الفوري (Spot)</option>
+        <option value="futures" id="qatOptFromFutures">الآجلة (Futures)</option>
+      </select>
+    </div>
+
+    <div style="text-align:center;margin:-4px 0">
+      <button type="button" onclick="flipQatAccounts()" style="width:34px;height:34px;border-radius:50%;background:#1e2124;border:1px solid #e53935;color:#fff;font-weight:900;cursor:pointer;font-size:15px">⇅</button>
+    </div>
+
+    <div style="background:#1e2124;border:1px solid #34383d;border-radius:12px;padding:10px 12px;margin-top:4px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#aeb0b3;margin-bottom:4px">
+        <span id="qatToLbl">إلى</span>
+        <span id="qatToBalTxt" style="color:#22c55e;font-weight:800">$0.00</span>
+      </div>
+      <select class="sel-dark" id="qatToSelect" style="margin:4px 0 0;padding:9px" onchange="syncQatUI()">
+        <option value="spot" id="qatOptToSpot">الفوري (Spot)</option>
+        <option value="futures" id="qatOptToFutures">الآجلة (Futures)</option>
+        <option value="funding" id="qatOptToFunding">الرصيد العام (Funding / Wallet)</option>
+      </select>
+    </div>
+
+    <div style="background:#1e2124;border:1px solid #34383d;border-radius:12px;padding:10px 12px;margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#aeb0b3;margin-bottom:4px">
+        <span id="qatAmtLbl">المبلغ (USDT)</span>
+        <span onclick="setQatPct(1)" style="color:#e53935;font-weight:800;cursor:pointer" id="qatMaxBtn">MAX</span>
+      </div>
+      <input id="qatAmountInp" type="number" step="any" placeholder="0.00" style="width:100%;background:transparent;border:0;color:#fff;font-size:20px;font-weight:900;outline:none;margin:2px 0">
+      <div class="pct-row" style="margin:8px 0 0">
+        <button type="button" onclick="setQatPct(0.25)">25%</button>
+        <button type="button" onclick="setQatPct(0.50)">50%</button>
+        <button type="button" onclick="setQatPct(0.75)">75%</button>
+        <button type="button" onclick="setQatPct(1.00)">100%</button>
+      </div>
+    </div>
+
+    <button class="confirm" onclick="confirmQuickAvailTransfer()" id="qatConfirmBtn">تأكيد التحويل</button>
+    <button class="close" onclick="closeQuickAvailTransfer()" id="qatCloseBtn">إغلاق</button>
+  </div>
+</div>
+
+  <!-- ==================== OTHER MODALS ==================== -->
 <div class="overlay" id="depositModal" onclick="if(event.target==this)closeDeposit()">
   <div class="center-card sheet">
     <div class="handle" onclick="closeDeposit()"></div>
@@ -590,41 +1037,6 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
     <button class="close" onclick="closeNetworks()" id="closeNetBtn">Close</button>
   </div>
 </div>
-
-<div class="overlay" id="servicesPopupModal" onclick="if(event.target==this)closeServicesPopup()">
-  <div class="center-card sheet">
-    <div class="handle" onclick="closeServicesPopup()"></div>
-    <h3 id="allServicesTitle">Services</h3>
-    <div class="srv-grid-popup">
-      <div class="srv-pop-card" onclick="closeServicesPopup();openServiceAction('stake')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-        <span id="popStake">Staking</span>
-      </div>
-      <div class="srv-pop-card" onclick="closeServicesPopup();openSwap()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
-        <span id="popSwap">Swap</span>
-  </div>
-        <div class="srv-pop-card" onclick="closeServicesPopup();openRewardsModal()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>
-        <span id="popRewards">Rewards</span>
-      </div>
-      <div class="srv-pop-card" onclick="closeServicesPopup();openCommunityFS()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <span id="popCommunity">Community</span>
-      </div>
-      <div class="srv-pop-card" onclick="closeServicesPopup();openServiceAction('copyTrade')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        <span id="popCopy">Copy</span>
-      </div>
-      <div class="srv-pop-card" onclick="closeServicesPopup();openServiceAction('p2p')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-        <span id="popP2p">P2P</span>
-      </div>
-    </div>
-    <button class="close" onclick="closeServicesPopup()" id="closePopServicesBtn">Close</button>
-  </div>
-</div>
-
 <!-- Rewards Modal -->
 <div class="overlay" id="rewardsModal" onclick="if(event.target==this)closeRewardsModal()">
   <div class="center-card sheet">
@@ -677,9 +1089,10 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
   </div>
 </div>
 
+<!-- Fullscreen Swap -->
 <div class="swap-full" id="swapModal">
   <div class="swap-scroll">
-    <div class="swap-head"><button onclick="closeSwap()">...</button><b id="swapTitle">Swap</b><button onclick="closeSwap()">✕</button></div>
+    <div class="swap-head"><span style="width:36px"></span><b id="swapTitle">Swap</b><button onclick="closeSwap()" aria-label="Close">✕</button></div>
     <div class="swap-label" id="fromLabel">From</div>
     <div class="swap-line"><button class="swap-coin-btn" onclick="openPicker('from')"><span class="coin-img-wrap" id="fromWrap"></span><b id="fromSym">BTC</b></button><input class="swap-amount" id="swapAmount" type="number" placeholder="0.00" oninput="calcSwap()"></div>
     <div class="swap-balance-line"><span id="fromBalanceText">Balance: 0</span><span class="all" onclick="setMax()" id="allBtn">Max</span></div>
@@ -689,16 +1102,17 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
     <div class="swap-rate" id="swapRate">1 BTC = 50000 USDT</div>
   </div>
   <div class="swap-bottom"><button class="swap-preview" id="swapConfirm" onclick="doSwap()">Swap</button></div>
-</div>
+  </div>
 
-<div class="picker-sheet" id="pickerModal">
+  <div class="picker-sheet" id="pickerModal">
   <div class="handle" onclick="closePicker()"></div>
   <h3 style="margin:6px 0"><span id="pickerTitle">Select coin</span> - <span id="pickerCount">0</span></h3>
   <input id="pickerSearch" placeholder="Search..." oninput="renderPicker()" style="width:100%;padding:12px;border-radius:10px;border:0;background:#1e2124;color:#fff;margin:8px 0">
   <div class="picker-list" id="pickerList"></div>
   <button class="close" onclick="closePicker()" id="closePickerBtn">Close</button>
 </div>
-<!-- ==================== FULLSCREEN COMMUNITY MODAL (POST CARD AT BOTTOM) ==================== -->
+
+<!-- ==================== FULLSCREEN COMMUNITY MODAL ==================== -->
 <div class="fullscreen-modal" id="communityFSModal">
   <div class="fs-header">
     <b style="font-size:16px" id="commHeaderTitle">Community</b>
@@ -748,7 +1162,7 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
     <button class="chat-send-btn" onclick="sendSupportMessage()" id="supSendBtn">Send</button>
   </div>
 </div>
-<!-- ==================== FULLSCREEN REAL QR SCANNER (CAMERA + GALLERY) ==================== -->
+<!-- ==================== FULLSCREEN REAL QR SCANNER ==================== -->
 <div class="fullscreen-modal" id="scannerFSModal">
   <div class="fs-header">
     <b style="font-size:16px" id="scanHeaderTitle">QR Scanner</b>
@@ -757,7 +1171,7 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
   <div class="scanner-wrap">
     <div id="qrReaderBox"></div>
     <div id="qrResultCard">
-      <div style="color:#22c55e;font-weight:800;margin-bottom:4px">✓ QR</div>
+      <div style="color:#22c55e;font-weight:800;margin-bottom:4px"> QR</div>
       <div id="qrDecodedText"></div>
       <button class="confirm" style="padding:8px;font-size:12px;margin-top:8px" onclick="copyQrDecoded()">Copy</button>
     </div>
@@ -771,17 +1185,67 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
 <div class="toast" id="toast">OK</div>
 
 <script>
-// ==================== 1. ONE-TAP GOOGLE CONFIRM & USER PROFILE ====================
+// ==================== 1. GOOGLE REAL + ONE-TAP CONFIRM & PROFILE ====================
+var GOOGLE_CLIENT_ID = "";
+
 var defaultAvatarSVG = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" rx="50" fill="#e53935"/><circle cx="50" cy="38" r="18" fill="#fff"/><path d="M20 86c0-16 13-28 30-28s30 12 30 28" fill="#fff"/></svg>');
 var defaultGoogleAccount = {
   uid: "INF-849201",
-  name: "",
+  name: "infinity",
   email: "infinity@gmail.com",
-  phone: "+1 550 00 00 00",
+  phone: "+1 xxxx 00 00 00",
   avatar: defaultAvatarSVG,
   verified: true
 };
 var userProfile = JSON.parse(localStorage.getItem("inf_user_profile_v1") || "null");
+
+function decodeJwtPayload(token){
+  try{
+    var b64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    var json = decodeURIComponent(atob(b64).split("").map(function(c){
+      return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
+    }).join(""));
+    return JSON.parse(json);
+  }catch(e){return null;}
+}
+function handleGoogleCredentialResponse(resp){
+  var info = decodeJwtPayload(resp.credential);
+  if(info && info.email){
+    userProfile = {
+      uid: "INF-" + Math.floor(100000 + Math.random()*900000),
+      name: info.name || info.email.split("@")[0],
+      email: info.email,
+      phone: (userProfile && userProfile.phone) || "+1 xxxx 00 00 00",
+      avatar: info.picture || defaultAvatarSVG,
+      verified: true
+    };
+    localStorage.setItem("inf_user_profile_v1", JSON.stringify(userProfile));
+    syncGoogleHeaderUI();
+    closeGoogleSignIn();
+    showToast(" " + userProfile.email);
+  }
+}
+
+function initRealGoogleAuth(){
+  if(!GOOGLE_CLIENT_ID || typeof google === "undefined" || !google.accounts || !google.accounts.id) return;
+  try{
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: handleGoogleCredentialResponse,
+      auto_select: false
+    });
+    var host = document.getElementById("realGsiBtnHost");
+    if(host && !host.dataset.rendered){
+      host.dataset.rendered = "1";
+      google.accounts.id.renderButton(host, {
+        theme: "filled_black",
+        size: "large",
+        shape: "pill",
+        width: 300
+      });
+    }
+  }catch(e){}
+}
 
 function syncGoogleHeaderUI(){
   var btn = document.getElementById("googleLoginBtn");
@@ -806,6 +1270,10 @@ function handleGoogleTopClick(){
     document.getElementById("gConfirmName").textContent = defaultGoogleAccount.name;
     document.getElementById("gConfirmEmail").textContent = defaultGoogleAccount.email;
     document.getElementById("googleSignInModal").classList.add("open");
+    initRealGoogleAuth();
+    if(GOOGLE_CLIENT_ID && typeof google !== "undefined" && google.accounts && google.accounts.id){
+      try{ google.accounts.id.prompt(); }catch(e){}
+    }
   }
 }
 function closeGoogleSignIn(){document.getElementById("googleSignInModal").classList.remove("open");}
@@ -861,7 +1329,8 @@ function logoutGoogleAccount(){
   syncGoogleHeaderUI();
   closeUserProfile();
 }
-// ==================== 2. WALLETS & TRANSLATIONS ====================
+
+  // ==================== 2. WALLETS & TRANSLATIONS ====================
 var MY_WALLETS={"BTC":"bc1qx6u9587jf4umeg42f393q5nkrph98h0jdkckn8","ETH":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","USDT_TRC20":"TDxgQ31JQyQvCYsHwQnuZ4UvLnFDd7sHcx","USDT_ERC20":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","USDT_BEP20":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","USDT_POLYGON":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","USDC_ERC20":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","USDC_SOLANA":"3ZhoqGhQCfcZaFSqW7rJL7jicpZPzJGTSJPkbdDUpLZQ","USDC_BEP20":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","USDC_POLYGON":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","SOL":"3ZhoqGhQCfcZaFSqW7rJL7jicpZPzJGTSJPkbdDUpLZQ","BNB":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","XRP":"rHDeLWgREHUbgZsy9vqhkiLU1KPT3WvCFw","ADA":"addr1q8l4amdj3x5fltyml2ug8t4f09yp96gzz0dxw5vduvlqv86em7tjdrapdg85wsx6gq72qrme823txrs42qav2rzzyhuq0y9tzx","DOGE":"DR5uPitCjbaFU4HKbasjF9DqgVFQdSJmQi","TRX":"TDxgQ31JQyQvCYsHwQnuZ4UvLnFDd7sHcx","MATIC_POLYGON":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","LTC":"ltc1qtqkjhlqq9rz9dpe2wzn4ykuema6z54p0ry98z3","AVAX":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","LINK":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","DOT":"1MJ7FFFLdYAyMVsZbLCZG1f7xME79gkF3NiRjSBT1SjyUep","TON":"UQAxkQCmSrXpNn_VkryONd23KkcGE64nMR_mZaS1NITB-s4V","SHIB":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","UNI":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","ATOM":"cosmos176uyefa2ksgpxnl04atqsjpj3juuz5fvnef8yx","APT":"0x4844cebd75cb6cd42f002eea7e316103cb6a89d5d6bb8a62b900d6d2a41bd7a5","ARB":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","OP":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","NEAR":"c2183739298f41cfc16d75c24adc923ab88970643cdfcb8b65542d8c38b1f0e1","FIL":"f1obf64n57bynoaamd5gufm625wk7jo2b3bts44ny","ICP":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","ZEC":"t1Yrvep6ekc4HCwZZDDZawqn2zzVpPNKRxS","XMR":"89k1yWdKvScZZeV7nscicwfAa8SBm3tFT2hgd45QFNhx2ioz3wDTtWyY6ZSufzmAwUC3k7to9ZRuiAoeMgVgLJFTVsxaY4S","AAVE":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","ALGO":"OICW4LFDP5TKC2H422GXVGI7E67IVU3YW7G5LJMC2OAS67PM252OW6BGXU","PEPE":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","NEO":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466","EGLD":"0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466"};
 
 function walletAddress(sym,net){
@@ -871,18 +1340,223 @@ function walletAddress(sym,net){
   if(MY_WALLETS[sym])return{addr:MY_WALLETS[sym],real:true};
   return{addr:"INFINITY-"+sym+"-"+Math.random().toString(36).slice(2,10).toUpperCase(),real:false};
 }
-
 var T={
-  fr:{sec:"Dépôt sur chaîne",deposit:"Depot",swap:"Swap",balance:"Solde Total",search:"Rech.",home:"Home",markets:"Markets",spot:"Spot",futures:"Futures",wallet:"Wallet",pair:"PAIRE",price:"PRIX",searchPh:"Rechercher une crypto",searchPhM:"Rechercher dans Markets",choose:"Choisir une crypto pour deposer",close:"Fermer",mTitle:"Markets",mSub:"Prix et tendances en temps réel",cryptos:"Cryptos",gain:"Top Gagnant",loss:"Top Perdant",all:"Toutes",gainers:"Gagnants",losers:"Perdants",netTitle:"Choisir le réseau",netSub:"Envoyez uniquement sur le réseau sélectionné.",addr:"Adresse de dépôt",copy:"Copier",scan:"Scannez ce QR",recharge:"Recharger - Admin",confirm:"Ajouter au solde",reset:"Remettre à $0",from:"De",to:"Vers",swapTitle:"Swap",preview:"Aperçu",allBtn:"Max",picker:"Choisir une crypto",copied:"Copié !",swapDone:"Swap réussi !",rechargeDone:"Solde ajouté !",balanceNow:"Solde actuel",stake:"Staking",rewards:"Récompenses",community:"Communauté",more:"Plus",copyTrade:"Copy Trading",p2p:"P2P",rewardOffer:"Déposez $40 -> Gagnez $150 retirables",rewardCond:"Condition : Garder la crypto pendant 3 jours sans retrait.",claimBtn:"Réclamer $150",condNotMet:"Vous n'avez pas rempli les conditions requises",tpBtn:"TP (Gain)",slBtn:"SL (Stop)",addMarginBtn:"+ ",closePosBtn:"Fermer position",histBtn:"Historique",histTitle:"Historique des transactions",followTxt:"Suivre",followingTxt:"Suivi",profTitle:"Mon Compte",changePhoto:"Changer photo",statusLbl:"Statut",verified:" Vérifié",nameLbl:"Nom",phoneLbl:"Téléphone",saveTxt:"Enregistrer",logoutTxt:"Déconnexion",gContinue:"Continuer avec Google"},
-    en:{sec:"Deposit on chain",deposit:"Deposit",swap:"Swap",balance:"Total Balance",search:"Search",home:"Home",markets:"Markets",spot:"Spot",futures:"Futures",wallet:"Wallet",pair:"PAIR",price:"PRICE",searchPh:"Search a crypto",searchPhM:"Search in Markets",choose:"Choose a crypto to deposit",close:"Close",mTitle:"Markets",mSub:"Live prices and trends",cryptos:"Cryptos",gain:"Top Gainer",loss:"Top Loser",all:"All",gainers:"Gainers",losers:"Losers",netTitle:"Choose network",netSub:"Send only on the selected network.",addr:"Deposit address",copy:"Copy",scan:"Scan this QR",recharge:"Admin Recharge",confirm:"Add balance",reset:"Reset to $0",from:"From",to:"To",swapTitle:"Swap",preview:"Swap",allBtn:"Max",picker:"Choose a crypto",copied:"Copied!",swapDone:"Swap success!",rechargeDone:"Balance added!",balanceNow:"Current balance",stake:"Staking",rewards:"Rewards",community:"Community",more:"More",copyTrade:"Copy Trading",p2p:"P2P",rewardOffer:"Deposit $40 -> Win $150 withdrawable",rewardCond:"Condition: Hold the coin for 3 days without withdrawal.",claimBtn:"Claim $150",condNotMet:"You have not met the required conditions",tpBtn:"TP (Profit)",slBtn:"SL (Stop)",addMarginBtn:"+ Margin",closePosBtn:"Close position",histBtn:"Trade History",histTitle:"Trade History",followTxt:"Follow",followingTxt:"Following",profTitle:"My Account",changePhoto:"Change Photo",statusLbl:"Status",verified:"✓ Verified",nameLbl:"Name",phoneLbl:"Phone",saveTxt:"Save",logoutTxt:"Logout",gContinue:"Continue with Google"},
-  es:{sec:"Depósito en cadena",deposit:"Depósito",swap:"Swap",balance:"Saldo Total",search:"Buscar",home:"Inicio",markets:"Mercados",spot:"Spot",futures:"Futuros",wallet:"Billetera",pair:"PAR",price:"PRECIO",searchPh:"Buscar cripto",searchPhM:"Buscar en Mercados",choose:"Elegir cripto para depositar",close:"Cerrar",mTitle:"Mercados",mSub:"Precios en vivo",cryptos:"Criptos",gain:"Mayor Ganancia",loss:"Mayor Pérdida",all:"Todas",gainers:"Ganadores",losers:"Perdedores",netTitle:"Elegir red",netSub:"Envíe solo en esta red.",addr:"Dirección de depósito",copy:"Copiar",scan:"Escanear QR",recharge:"Recargar - Admin",confirm:"Añadir saldo",reset:"Reiniciar a $0",from:"Desde",to:"Hasta",swapTitle:"Swap",preview:"Swap",allBtn:"Máx",picker:"Elegir cripto",copied:"¡Copiado!",swapDone:"¡Swap exitoso!",rechargeDone:"¡Saldo añadido!",balanceNow:"Saldo actual",stake:"Staking",rewards:"Recompensas",community:"Comunidad",more:"Más",copyTrade:"Copy Trading",p2p:"P2P",rewardOffer:"Deposita $40 -> Gana $150 retirables",rewardCond:"Condición: Mantener la moneda 3 días sin retirar.",claimBtn:"Reclamar $150",condNotMet:"No has cumplido con los requisitos",tpBtn:"TP (Ganancia)",slBtn:"SL (Stop)",addMarginBtn:"+ Margen",closePosBtn:"Cerrar posición",histBtn:"Historial",histTitle:"Historial de operaciones",followTxt:"Seguir",followingTxt:"Siguiendo",profTitle:"Mi Cuenta",changePhoto:"Cambiar foto",statusLbl:"Estado",verified:"✓ Verificado",nameLbl:"Nombre",phoneLbl:"Teléfono",saveTxt:"Guardar",logoutTxt:"Cerrar sesión",gContinue:"Continuar con Google"},
-  de:{sec:"Einzahlung",deposit:"Einzahlen",swap:"Swap",balance:"Gesamtsaldo",search:"Suche",home:"Start",markets:"Märkte",spot:"Spot",futures:"Futures",wallet:"Wallet",pair:"PAAR",price:"PREIS",searchPh:"Krypto suchen",searchPhM:"In Märkten suchen",choose:"Krypto wählen",close:"Schließen",mTitle:"Märkte",mSub:"Live-Kurse",cryptos:"Kriptos",gain:"Top Gewinner",loss:"Top Verlierer",all:"Alle",gainers:"Gewinner",losers:"Verlierer",netTitle:"Netzwerk wählen",netSub:"Nur über dieses Netzwerk senden.",addr:"Einzahlungsadresse",copy:"Kopieren",scan:"QR scannen",recharge:"Admin Aufladen",confirm:"Hinzufügen",reset:"Auf $0 setzen",from:"Von",to:"Nach",swapTitle:"Swap",preview:"Swap",allBtn:"Max",picker:"Krypto wählen",copied:"Kopiert!",swapDone:"Swap erfolgreich!",rechargeDone:"Guthaben erhöht!",balanceNow:"Aktueller Saldo",stake:"Staking",rewards:"Prämien",community:"Community",more:"Mehr",copyTrade:"Copy Trading",p2p:"P2P",rewardOffer:"$40 einzahlen -> $150 auszahlbar gewinnen",rewardCond:"Bedingung: Coin 3 Tage ohne Auszahlung halten.",claimBtn:"$150 sichern",condNotMet:"Sie haben die Bedingungen noch nicht erfüllt",tpBtn:"TP (Gewinn)",slBtn:"SL (Stop)",addMarginBtn:"+ Margin",closePosBtn:"Position schließen",histBtn:"Verlauf",histTitle:"Handelsverlauf",followTxt:"Folgen",followingTxt:"Folgst du",profTitle:"Mein Konto",changePhoto:"Foto ändern",statusLbl:"Status",verified:"✓ Verifiziert",nameLbl:"Name",phoneLbl:"Telefon",saveTxt:"Speichern",logoutTxt:"Abmelden",gContinue:"Weiter mit Google"},
-  tr:{sec:"Zincir Yatırma",deposit:"Yatır",swap:"Swap",balance:"Toplam Bakiye",search:"Ara",home:"Ana Sayfa",markets:"Piyasalar",spot:"Spot",futures:"Vadeli",wallet:"Cüzdan",pair:"ÇİFT",price:"FİYAT",searchPh:"Kripto ara",searchPhM:"Piyasalarda ara",choose:"Yatırılacak kripto seç",close:"Kapat",mTitle:"Piyasalar",mSub:"Canlı fiyatlar",cryptos:"Kriptolar",gain:"En Çok Kazanan",loss:"En Çok Kaybeden",all:"Tümü",gainers:"Kazananlar",losers:"Kaybedenler",netTitle:"Ağ seç",netSub:"Yalnızca bu ağ üzerinden gönderin.",addr:"Yatırma adresi",copy:"Kopyala",scan:"QR tara",recharge:"Admin Yükle",confirm:"Ekle",reset:"$0 Sıfırla",from:"Kimden",to:"Kime",swapTitle:"Swap",preview:"Swap",allBtn:"Tümü",picker:"Kripto seç",copied:"Kopyalandı!",swapDone:"Swap başarılı!",rechargeDone:"Bakiye eklendi!",balanceNow:"Mevcut bakiye",stake:"Staking",rewards:"Ödüller",community:"Topluluk",more:"Daha Fazla",copyTrade:"Copy Trading",p2p:"P2P",rewardOffer:"$40 Yatır -> $150 Çekilebilir Kazan",rewardCond:"Şart: Çekim yapmadan 3 gün coin tutmak.",claimBtn:"$150 Al",condNotMet:"Gerekli koşulları henüz sağlamadınız",tpBtn:"TP (Kâr)",slBtn:"SL (Stop)",addMarginBtn:"+ Marjin",closePosBtn:"Pozisyonu kapat",histBtn:"İşlem Geçmişi",histTitle:"İşlem Geçmişi",followTxt:"Takip Et",followingTxt:"Takip Ediliyor",profTitle:"Hesabım",changePhoto:"Fotoğraf Değiştir",statusLbl:"Durum",verified:"✓ Onaylı",nameLbl:"Ad",phoneLbl:"Telefon",saveTxt:"Kaydet",logoutTxt:"Çıkış Yap",gContinue:"Google ile Devam Et"},
-  ar:{sec:"الإيداع على السلسلة",deposit:"إيداع",swap:"سواب",balance:"الرصيد الإجمالي",search:"بحث",home:"الرئيسية",markets:"الأسواق",spot:"الفوري",futures:"الآجلة",wallet:"المحفظة",pair:"الزوج",price:"السعر",searchPh:"ابحث عن عملة",searchPhM:"ابحث في الأسواق",choose:"اختر عملة للإيداع",close:"إغلاق",mTitle:"الأسواق",mSub:"أسعار واتجاهات فورية",cryptos:"عملة",gain:"أعلى رابح",loss:"أعلى خاسر",all:"الكل",gainers:"الرابحون",losers:"الخاسرون",netTitle:"اختر الشبكة",netSub:"أرسل عبر الشبكة المحددة فقط.",addr:"عنوان الإيداع",copy:"نسخ",scan:"امسح رمز QR",recharge:"شحن الأدمن",confirm:"إضافة للرصيد",reset:"تصفير إلى $0",from:"من",to:"إلى",swapTitle:"سواب",preview:"سواب",allBtn:"الكل",picker:"اختر عملة",copied:"تم النسخ!",swapDone:"تم السواب بنجاح!",rechargeDone:"تمت الإضافة!",balanceNow:"الرصيد الحالي",stake:"التخزين",rewards:"المكافآت",community:"المجتمع",more:"المزيد",copyTrade:"نسخ التداول",p2p:"تداول P2P",rewardOffer:"إيداع $40 ← تربح $150 قابلة للسحب",rewardCond:"الشرط: الاحتفاظ بالعملة لمدة 3 أيام دون سحب.",claimBtn:"المطالبة بـ $150",condNotMet:"لم تستوفي الشروط المطلوبة بعد",tpBtn:"جني الربح TP",slBtn:"وقف الخسارة SL",addMarginBtn:"+ إضافة هامش",closePosBtn:"إغلاق الصفقة",histBtn:"سجل الصفقات",histTitle:"سجل الصفقات",followTxt:"متابعة",followingTxt:"متابَع",profTitle:"بيانات الحساب",changePhoto:"تغيير الصورة",statusLbl:"حالة الحساب",verified:"✓ حساب موثق",nameLbl:"الاسم",phoneLbl:"رقم الهاتف",saveTxt:"حفظ",logoutTxt:"تسجيل الخروج",gContinue:"تأكيد الحساب عبر Google"}
+  fr:{sec:"Dépôt sur chaîne",deposit:"Depot",withdraw:"Retrait",swap:"Swap",staking:"Staking",support:"Support",balance:"Solde Total",search:"Rech.",home:"Home",markets:"Markets",spot:"Spot",futures:"Futures",wallet:"Wallet",pair:"PAIRE",price:"PRIX",searchPh:"Rechercher une crypto",searchPhM:"Rechercher dans Markets",choose:"Choisir une crypto pour deposer",close:"Fermer",mTitle:"Markets",mSub:"Prix et tendances en temps réel",cryptos:"Cryptos",gain:"Top Gainer",loss:"Top Loser",all:"Toutes",gainers:"Gagnants",losers:"Perdants",netTitle:"Choisir le réseau",netSub:"Envoyez uniquement sur le réseau sélectionné.",addr:"Adresse de dépôt",copy:"Copier",scan:"Scannez ce QR",recharge:"Recharger - Admin",confirm:"Ajouter au solde",reset:"Remettre à $0",from:"De",to:"Vers",swapTitle:"Swap",preview:"Aperçu",allBtn:"Max",picker:"Choisir une crypto",copied:"Copié !",swapDone:"Swap réussi !",rechargeDone:"Solde ajouté !",balanceNow:"Solde actuel",calc:"Calculatrice",history:"Historique",transfer:"Transfert",rewards:"Récompenses",community:"Communauté",more:"Plus",rewardOffer:"Déposez $40 -> Gagnez $150 retirables",rewardCond:"Condition : Garder la crypto pendant 3 jours sans retrait.",claimBtn:"Réclamer $150",condNotMet:"Vous n'avez pas rempli les conditions requises",tpBtn:"TP (Gain)",slBtn:"SL (Stop)",addMarginBtn:"+",closePosBtn:"Fermer position",histBtn:"Historique",histTitle:"Historique des transactions",followTxt:"Suivre",followingTxt:"Suivi",profTitle:"Mon Compte",changePhoto:"Changer photo",statusLbl:"Statut",verified:"Vérifié",nameLbl:"Nom",phoneLbl:"Téléphone",saveTxt:"Enregistrer",logoutTxt:"Déconnexion",gContinue:"Continuer avec Google",pinTitle:"Raccourcis Accueil (4)",editBtn:"Modifier",doneBtn:"Terminé",pinHint:"Touchez une case en haut puis choisissez un service ci-dessous",catFin:"Finance & Portefeuille",catTools:"Outils & Communauté",tqTitle:"Outils de Trading",spotOpenTitle:"Ordres Spot Ouverts",cancelOrderBtn:"Annuler",editOpenPriceBtn:"Modifier prix",newOpenPriceLbl:"Nouveau prix d'ouverture (USDT)",orderCancelledToast:"Ordre annulé",priceUpdatedToast:"Prix mis à jour",sfTitle:"Infos Solde Spot & Futures",sfSpotLbl:"Portefeuille Spot",sfFutLbl:"Marge Futures",sfSpotMeta:"Trading instantané",sfGoSpot:"Aller au Spot",sfGoFut:"Aller au Futures"},
+  en:{sec:"Deposit on chain",deposit:"Deposit",withdraw:"Withdraw",swap:"Swap",staking:"Staking",support:"Support",balance:"Total Balance",search:"Search",home:"Home",markets:"Markets",spot:"Spot",futures:"Futures",wallet:"Wallet",pair:"PAIR",price:"PRICE",searchPh:"Search a crypto",searchPhM:"Search in Markets",choose:"Choose a crypto to deposit",close:"Close",mTitle:"Markets",mSub:"Live prices and trends",cryptos:"Cryptos",gain:"Top Gainer",loss:"Top Loser",all:"All",gainers:"Gainers",losers:"Losers",netTitle:"Choose network",netSub:"Send only on the selected network.",addr:"Deposit address",copy:"Copy",scan:"Scan this QR",recharge:"Admin Recharge",confirm:"Add balance",reset:"Reset to $0",from:"From",to:"To",swapTitle:"Swap",preview:"Swap",allBtn:"Max",picker:"Choose a crypto",copied:"Copied!",swapDone:"Swap success!",rechargeDone:"Balance added!",balanceNow:"Current balance",calc:"Calculator",history:"History",transfer:"Transfer",rewards:"Rewards",community:"Community",more:"More",rewardOffer:"Deposit $40 -> Win $150 withdrawable",rewardCond:"Condition: Hold the coin for 3 days without withdrawal.",claimBtn:"Claim $150",condNotMet:"You have not met the required conditions",tpBtn:"TP (Profit)",slBtn:"SL (Stop)",addMarginBtn:"+ Margin",closePosBtn:"Close position",histBtn:"Trade History",histTitle:"Trade History",followTxt:"Follow",followingTxt:"Following",profTitle:"My Account",changePhoto:"Change Photo",statusLbl:"Status",verified:" Verified",nameLbl:"Name",phoneLbl:"Phone",saveTxt:"Save",logoutTxt:"Logout",gContinue:"Continue with Google",pinTitle:"Home Shortcuts (4)",editBtn:"Customize",doneBtn:"Done",pinHint:"Tap a slot above, then pick a service below to replace it",catFin:"Finance & Wallet",catTools:"Tools & Community",tqTitle:"Trading Tools",spotOpenTitle:"Open Spot Orders",cancelOrderBtn:"Cancel Order",editOpenPriceBtn:"Edit Open Price",newOpenPriceLbl:"New Open Price (USDT)",orderCancelledToast:"Order cancelled",priceUpdatedToast:"Open price updated",sfTitle:"Spot & Futures Balance Info",sfSpotLbl:"Spot Wallet",sfFutLbl:"Futures Margin",sfSpotMeta:"Instant trading & assets",sfGoSpot:"Go to Spot",sfGoFut:"Go to Futures"},
+  es:{sec:"Depósito en cadena",deposit:"Depósito",withdraw:"Retirar",swap:"Swap",staking:"Staking",support:"Soporte",balance:"Saldo Total",search:"Buscar",home:"Inicio",markets:"Mercados",spot:"Spot",futures:"Futuros",wallet:"Billetera",pair:"PAR",price:"PRECIO",searchPh:"Buscar cripto",searchPhM:"Buscar en Mercados",choose:"Elegir cripto para depositar",close:"Cerrar",mTitle:"Mercados",mSub:"Precios en vivo",cryptos:"Criptos",gain:"Mayor Ganancia",loss:"Mayor Pérdida",all:"Todas",gainers:"Ganadores",losers:"Perdedores",netTitle:"Elegir red",netSub:"Envíe solo en esta red.",addr:"Dirección de depósito",copy:"Copiar",scan:"Escanear QR",recharge:"Recargar - Admin",confirm:"Añadir saldo",reset:"Reiniciar a $0",from:"Desde",to:"Hasta",swapTitle:"Swap",preview:"Swap",allBtn:"Máx",picker:"Elegir cripto",copied:"¡Copiado!",swapDone:"¡Swap exitoso!",rechargeDone:"¡Saldo añadido!",balanceNow:"Saldo actual",calc:"Calculadora",history:"Historial",transfer:"Transferir",rewards:"Recompensas",community:"Comunidad",more:"Más",rewardOffer:"Deposita $40 -> Gana $150 retirables",rewardCond:"Condición: Mantener la moneda 3 días sin retirar.",claimBtn:"Reclamar $150",condNotMet:"No has cumplido con los requisitos",tpBtn:"TP (Ganancia)",slBtn:"SL (Stop)",addMarginBtn:"+ Margen",closePosBtn:"Cerrar posición",histBtn:"Historial",histTitle:"Historial de operaciones",followTxt:"Seguir",followingTxt:"Siguiendo",profTitle:"Mi Cuenta",changePhoto:"Cambiar foto",statusLbl:"Estado",verified:" Verificado",nameLbl:"Nombre",phoneLbl:"Teléfono",saveTxt:"Guardar",logoutTxt:"Cerrar sesión",gContinue:"Continuar con Google",pinTitle:"Accesos Rápidos (4)",editBtn:"Editar",doneBtn:"Listo",pinHint:"Toca un espacio arriba y elige un servicio abajo",catFin:"Finanzas y Billetera",catTools:"Herramientas y Comunidad",tqTitle:"Herramientas",spotOpenTitle:"Órdenes Spot Abiertas",cancelOrderBtn:"Cancelar",editOpenPriceBtn:"Editar precio",newOpenPriceLbl:"Nuevo precio de apertura (USDT)",orderCancelledToast:"Orden cancelada",priceUpdatedToast:"Precio actualizado",sfTitle:"Info Saldo Spot y Futuros",sfSpotLbl:"Billetera Spot",sfFutLbl:"Margen Futuros",sfSpotMeta:"Trading instantáneo",sfGoSpot:"Ir a Spot",sfGoFut:"Ir a Futuros"},
+  de:{sec:"Einzahlung",deposit:"Einzahlen",withdraw:"Auszahlen",swap:"Swap",staking:"Staking",support:"Support",balance:"Gesamtsaldo",search:"Suche",home:"Start",markets:"Märkte",spot:"Spot",futures:"Futures",wallet:"Wallet",pair:"PAAR",price:"PREIS",searchPh:"Krypto suchen",searchPhM:"In Märkten suchen",choose:"Krypto wählen",close:"Schließen",mTitle:"Märkte",mSub:"Live-Kurse",cryptos:"Kriptos",gain:"Top Gewinner",loss:"Top Verlierer",all:"Alle",gainers:"Gewinner",losers:"Verlierer",netTitle:"Netzwerk wählen",netSub:"Nur über dieses Netzwerk senden.",addr:"Einzahlungsadresse",copy:"Kopieren",scan:"QR scannen",recharge:"Admin Aufladen",confirm:"Hinzufügen",reset:"Auf $0 setzen",from:"Von",to:"Nach",swapTitle:"Swap",preview:"Swap",allBtn:"Max",picker:"Krypto wählen",copied:"Kopiert!",swapDone:"Swap erfolgreich!",rechargeDone:"Guthaben erhöht!",balanceNow:"Aktueller Saldo",calc:"Rechner",history:"Verlauf",transfer:"Transfer",rewards:"Prämien",community:"Community",more:"Mehr",rewardOffer:"$40 einzahlen -> $150 auszahlbar gewinnen",rewardCond:"Bedingung: Coin 3 Tage ohne Auszahlung halten.",claimBtn:"$150 sichern",condNotMet:"Sie haben die Bedingungen noch nicht erfüllt",tpBtn:"TP (Gewinn)",slBtn:"SL (Stop)",addMarginBtn:"+ Margin",closePosBtn:"Position schließen",histBtn:"Verlauf",histTitle:"Handelsverlauf",followTxt:"Folgen",followingTxt:"Folgst du",profTitle:"Mein Konto",changePhoto:"Foto ändern",statusLbl:"Status",verified:" Verifiziert",nameLbl:"Name",phoneLbl:"Telefon",saveTxt:"Speichern",logoutTxt:"Abmelden",gContinue:"Weiter mit Google",pinTitle:"Start-Schnellzugriff (4)",editBtn:"Anpassen",doneBtn:"Fertig",pinHint:"Oben Platz wählen, dann unten Dienst antippen",catFin:"Finanzen & Wallet",catTools:"Tools & Community",tqTitle:"Trading-Tools",spotOpenTitle:"Offene Spot-Orders",cancelOrderBtn:"Stornieren",editOpenPriceBtn:"Einstiegspreis ändern",newOpenPriceLbl:"Neuer Einstiegspreis (USDT)",orderCancelledToast:"Order storniert",priceUpdatedToast:"Preis aktualisiert",sfTitle:"Spot & Futures Saldo-Info",sfSpotLbl:"Spot-Wallet",sfFutLbl:"Futures-Margin",sfSpotMeta:"Sofortiger Handel",sfGoSpot:"Zu Spot",sfGoFut:"Zu Futures"},
+  tr:{sec:"Zincir Yatırma",deposit:"Yatır",withdraw:"Çek",swap:"Swap",staking:"Staking",support:"Destek",balance:"Toplam Bakiye",search:"Ara",home:"Ana Sayfa",markets:"Piyasalar",spot:"Spot",futures:"Vadeli",wallet:"Cüzdan",pair:"ÇİFT",price:"FİYAT",searchPh:"Kripto ara",searchPhM:"Piyasalarda ara",choose:"Yatırılacak kripto seç",close:"Kapat",mTitle:"Piyasalar",mSub:"Canlı fiyatlar",cryptos:"Kriptolar",gain:"En Çok Kazanan",loss:"En Çok Kaybeden",all:"Tümü",gainers:"Kazananlar",losers:"Kaybedenler",netTitle:"Ağ seç",netSub:"Yalnızca bu ağ üzerinden gönderin.",addr:"Yatırma adresi",copy:"Kopyala",scan:"QR tara",recharge:"Admin Yükle",confirm:"Ekle",reset:"$0 Sıfırla",from:"Kimden",to:"Kime",swapTitle:"Swap",preview:"Swap",allBtn:"Tümü",picker:"Kripto seç",copied:"Kopyalandı!",swapDone:"Swap başarılı!",rechargeDone:"Bakiye eklendi!",balanceNow:"Mevcut bakiye",calc:"Hesap",history:"Geçmiş",transfer:"Transfer",rewards:"Ödüller",community:"Topluluk",more:"Daha Fazla",rewardOffer:"$40 Yatır -> $150 Çekilebilir Kazan",rewardCond:"Şart: Çekim yapmadan 3 gün coin tutmak.",claimBtn:"$150 Al",condNotMet:"Gerekli koşulları henüz sağlamadınız",tpBtn:"TP (Kâr)",slBtn:"SL (Stop)",addMarginBtn:"+ Marjin",closePosBtn:"Pozisyonu kapat",histBtn:"İşlem Geçmişi",histTitle:"İşlem Geçmişi",followTxt:"Takip Et",followingTxt:"Takip Ediliyor",profTitle:"Hesabım",changePhoto:"Fotoğraf Değiştir",statusLbl:"Durum",verified:" Onaylı",nameLbl:"Ad",phoneLbl:"Telefon",saveTxt:"Kaydet",logoutTxt:"Çıkış Yap",gContinue:"Google ile Devam Et",pinTitle:"Ana Ekran Kısayolları (4)",editBtn:"Düzenle",doneBtn:"Bitti",pinHint:"Yukarıdan bir kutu seçin ve aşağıdan hizmet atayın",catFin:"Finans ve Cüzdan",catTools:"Araçlar ve Topluluk",tqTitle:"İşlem Araçları",spotOpenTitle:"Açık Spot Emirleri",cancelOrderBtn:"İptal Et",editOpenPriceBtn:"Açılış Fiyatı",newOpenPriceLbl:"Yeni Açılış Fiyatı (USDT)",orderCancelledToast:"Emir iptal edildi",priceUpdatedToast:"Fiyat güncellendi",sfTitle:"Spot ve Vadeli Bakiye Bilgisi",sfSpotLbl:"Spot Cüzdan",sfFutLbl:"Vadeli Marjin",sfSpotMeta:"Anlık işlem",sfGoSpot:"Spot'a Git",sfGoFut:"Vadeli'ye Git"},
+  ar:{sec:"الإيداع على السلسلة",deposit:"إيداع",withdraw:"سحب",swap:"سواب",staking:"تخزين",support:"الدعم",balance:"الرصيد الإجمالي",search:"بحث",home:"الرئيسية",markets:"الأسواق",spot:"الفوري",futures:"الآجلة",wallet:"المحفظة",pair:"الزوج",price:"السعر",searchPh:"ابحث عن عملة",searchPhM:"ابحث في الأسواق",choose:"اختر عملة للإيداع",close:"إغلاق",mTitle:"الأسواق",mSub:"أسعار واتجاهات فورية",cryptos:"عملة",gain:"أعلى رابح",loss:"أعلى خاسر",all:"الكل",gainers:"الرابحون",losers:"الخاسرون",netTitle:"اختر الشبكة",netSub:"أرسل عبر الشبكة المحددة فقط.",addr:"عنوان الإيداع",copy:"نسخ",scan:"امسح رمز QR",recharge:"شحن الأدمن",confirm:"إضافة للرصيد",reset:"تصفير إلى $0",from:"من",to:"إلى",swapTitle:"سواب",preview:"سواب",allBtn:"الكل",picker:"اختر عملة",copied:"تم النسخ!",swapDone:"تم السواب بنجاح!",rechargeDone:"تمت الإضافة!",balanceNow:"الرصيد الحالي",calc:"الحاسبة",history:"السجل",transfer:"تحويل الرصيد",rewards:"المكافآت",community:"المجتمع",more:"المزيد",rewardOffer:"إيداع $40 ← تربح $150 قابلة للسحب",rewardCond:"الشرط: الاحتفاظ بالعملة لمدة 3 أيام دون سحب.",claimBtn:"المطالبة بـ $150",condNotMet:"لم تستوفي الشروط المطلوبة بعد",tpBtn:"جني الربح TP",slBtn:"وقف الخسارة SL",addMarginBtn:"+ إضافة هامش",closePosBtn:"إغلاق الصفقة",histBtn:"سجل الصفقات",histTitle:"سجل الصفقات",followTxt:"متابعة",followingTxt:"متابَع",profTitle:"بيانات الحساب",changePhoto:"تغيير الصورة",statusLbl:"حالة الحساب",verified:" حساب موثق",nameLbl:"الاسم",phoneLbl:"رقم الهاتف",saveTxt:"حفظ",logoutTxt:"تسجيل الخروج",gContinue:"تأكيد الحساب عبر Google",pinTitle:"اختصارات الواجهة الرئيسية (4)",editBtn:"تخصيص",doneBtn:"تم",pinHint:"اضغط على مربع في الأعلى ثم اختر الخدمة البديلة من الأسفل",catFin:"المالية والمحفظة",catTools:"الأدوات والمجتمع",tqTitle:"أدوات التداول",spotOpenTitle:"الصفقات الفورية المفتوحة",cancelOrderBtn:"إلغاء الصفقة",editOpenPriceBtn:"تعديل سعر الفتح",newOpenPriceLbl:"سعر الفتح الجديد (USDT)",orderCancelledToast:"تم إلغاء الصفقة",priceUpdatedToast:"تم تحديث سعر الفتح",sfTitle:"معلومات رصيد الفوري والآجلة",sfSpotLbl:"محفظة الفوري (Spot)",sfFutLbl:"هامش الآجلة (Futures)",sfSpotMeta:"تداول فوري مباشر",sfGoSpot:"إلى الفوري",sfGoFut:"إلى الآجلة"}
 };
 
 var curLang="fr";
 
+  // ==================== CUSTOMIZABLE SERVICES CATALOG ====================
+var ALL_SERVICES_CATALOG = [
+  {
+    id:"calc", cat:"tools", labelKey:"calc",
+    svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg>',
+    action:function(){openCalcModal();}
+  },
+  {
+    id:"history", cat:"tools", labelKey:"history",
+    svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><circle cx="12" cy="14" r="3"/><polyline points="12 12.5 12 14 13.5 14.5"/></svg>',
+    action:function(){openTradeHistoryModal();}
+  },
+  {
+    id:"transfer", cat:"finance", labelKey:"transfer",
+    svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
+    action:function(){openTransferModal();}
+  },
+  {
+    id:"deposit", cat:"finance", labelKey:"deposit",
+    svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M5 12h14"/></svg>',
+    action:function(){openDeposit();}
+  },
+  {
+    id:"withdraw", cat:"finance", labelKey:"withdraw",
+    svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg>',
+    action:function(){openWithdrawModal();}
+  },
+  {
+    id:"swap", cat:"finance", labelKey:"swap",
+    svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+    action:function(){openSwap();}
+  },
+  {
+    id:"staking", cat:"finance", labelKey:"staking",
+    svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
+    action:function(){openStakingModal();}
+  },
+  {
+    id:"community", cat:"tools", labelKey:"community",
+    svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    action:function(){openCommunityFS();}
+  },
+  {
+    id:"rewards", cat:"tools", labelKey:"rewards",
+    svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>',
+    action:function(){openRewardsModal();}
+  },
+  {
+    id:"support", cat:"tools", labelKey:"support",
+    svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>',
+    action:function(){openSupportFS();}
+  }
+];
+
+var pinnedServiceIds = JSON.parse(localStorage.getItem("inf_pinned_services_v1") || '["calc","history","transfer","deposit"]');
+if(!Array.isArray(pinnedServiceIds) || pinnedServiceIds.length !== 4){
+  pinnedServiceIds = ["calc","history","transfer","deposit"];
+}
+var isEditingPins = false;
+var selectedPinSlot = 0;
+
+function getServiceObj(id){
+  return ALL_SERVICES_CATALOG.find(function(s){return s.id === id;}) || ALL_SERVICES_CATALOG[0];
+}
+
+function renderQuickServicesStrip(){
+  var t = T[curLang];
+  var strip = document.getElementById("quickServicesStrip");
+  if(!strip) return;
+  var html = pinnedServiceIds.map(function(id){
+    var srv = getServiceObj(id);
+    var lbl = t[srv.labelKey] || id;
+    return '<div class="srv-item" onclick="triggerServiceById(\''+srv.id+'\')">' +
+      '<div class="srv-ic">'+srv.svg+'</div>' +
+      '<span class="srv-txt">'+lbl+'</span>' +
+    '</div>';
+  }).join("");
+  html += '<div class="srv-item more" onclick="openServicesPopup()">' +
+    '<div class="srv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>' +
+    '<span class="srv-txt">'+(t.more || "Plus")+'</span>' +
+  '</div>';
+  strip.innerHTML = html;
+}
+
+function triggerServiceById(id){
+  var srv = getServiceObj(id);
+  if(srv && srv.action) srv.action();
+}
+
+function toggleEditPinsMode(){
+  isEditingPins = !isEditingPins;
+  selectedPinSlot = 0;
+  renderAllServicesFS();
+}
+
+function selectSlotForEdit(idx){
+  if(!isEditingPins){
+    triggerServiceById(pinnedServiceIds[idx]);
+    closeServicesPopup();
+    return;
+  }
+  selectedPinSlot = idx;
+  renderAllServicesFS();
+}
+
+function handleServiceCardClick(id){
+  if(isEditingPins){
+    var existingIdx = pinnedServiceIds.indexOf(id);
+    if(existingIdx > -1 && existingIdx !== selectedPinSlot){
+      var temp = pinnedServiceIds[selectedPinSlot];
+      pinnedServiceIds[selectedPinSlot] = id;
+      pinnedServiceIds[existingIdx] = temp;
+    } else {
+      pinnedServiceIds[selectedPinSlot] = id;
+    }
+    localStorage.setItem("inf_pinned_services_v1", JSON.stringify(pinnedServiceIds));
+    renderQuickServicesStrip();
+    renderAllServicesFS();
+    showToast("✓");
+    return;
+  }
+  closeServicesPopup();
+  triggerServiceById(id);
+}
+
+function renderAllServicesFS(){
+  var t = T[curLang];
+  document.getElementById("allServicesTitle").textContent = (t.more || "Plus") + " · INFINITY";
+  document.getElementById("pinnedShortcutsTitle").textContent = t.pinTitle;
+  var editBtn = document.getElementById("toggleEditPinsBtn");
+  editBtn.textContent = isEditingPins ? t.doneBtn : t.editBtn;
+  editBtn.classList.toggle("active", isEditingPins);
+  var hint = document.getElementById("editPinsHint");
+  hint.textContent = t.pinHint;
+  hint.style.display = isEditingPins ? "block" : "none";
+
+  document.getElementById("pinnedSlotsGrid").innerHTML = pinnedServiceIds.map(function(id, idx){
+    var srv = getServiceObj(id);
+    var cls = "pin-slot" + (isEditingPins ? " editing" : "") + (isEditingPins && selectedPinSlot === idx ? " selected-slot" : "");
+    return '<div class="'+cls+'" onclick="selectSlotForEdit('+idx+')">' +
+      srv.svg +
+      '<span>'+(t[srv.labelKey] || id)+'</span>' +
+    '</div>';
+  }).join("");
+
+  document.getElementById("catFinanceTitle").textContent = t.catFin;
+  document.getElementById("catToolsTitle").textContent = t.catTools;
+
+  function cardHTML(srv){
+    var isPinned = pinnedServiceIds.indexOf(srv.id) > -1;
+    return '<div class="srv-pop-card" onclick="handleServiceCardClick(\''+srv.id+'\')">' +
+      (isPinned ? '<span class="pin-badge-tag"></span>' : '') +
+      srv.svg +
+      '<span>'+(t[srv.labelKey] || srv.id)+'</span>' +
+    '</div>';
+  }
+
+  document.getElementById("srvGridFinance").innerHTML = ALL_SERVICES_CATALOG.filter(function(s){return s.cat === "finance";}).map(cardHTML).join("");
+  document.getElementById("srvGridTools").innerHTML = ALL_SERVICES_CATALOG.filter(function(s){return s.cat === "tools";}).map(cardHTML).join("");
+}
+
+function openServicesPopup(){
+  isEditingPins = false;
+  selectedPinSlot = 0;
+  renderAllServicesFS();
+  document.getElementById("allServicesFSModal").classList.add("open");
+}
+function closeServicesPopup(){
+  isEditingPins = false;
+  document.getElementById("allServicesFSModal").classList.remove("open");
+}
+
+function openTradeQuickModal(){
+  var t = T[curLang];
+  document.getElementById("tqModalTitle").textContent = t.tqTitle;
+  document.getElementById("tqCalc").textContent = t.calc;
+  document.getElementById("tqTransfer").textContent = t.transfer;
+  document.getElementById("tqHistory").textContent = t.history;
+  document.getElementById("tqSwap").textContent = t.swap;
+  document.getElementById("tqDeposit").textContent = t.deposit;
+  document.getElementById("tqMore").textContent = t.more;
+  document.getElementById("closeTqBtn").textContent = t.close;
+  document.getElementById("tradeQuickModal").classList.add("open");
+}
+function closeTradeQuickModal(){document.getElementById("tradeQuickModal").classList.remove("open");}
+
+function openStakingModal(){
+  document.getElementById("stakingTitle").textContent = T[curLang].staking;
+  document.getElementById("closeStakingBtn").textContent = T[curLang].close;
+  document.getElementById("stakingModal").classList.add("open");
+}
+function closeStakingModal(){document.getElementById("stakingModal").classList.remove("open");}
+function stakeNow(sym, apy){
+  var val = prompt(sym + " (" + apy + "% APY) - USDT:", "50");
+  var amt = parseFloat(val || "0");
+  if(!amt || amt <= 0) return;
+  if(amt > balance){showToast("Insufficient");return;}
+  balance -= amt;
+  fundingBal += amt;
+  saveBalance();
+  updateBalanceUI();
+  recordTradeLog({type:"STAKING",pair:sym+" ("+apy+"%)",result:"$"+amt.toFixed(2)});
+  closeStakingModal();
+  showToast("Staked $" + amt.toFixed(2));
+}
+// ==================== COINS & CHARTS ====================
 var CURATED_COINS=[
   {sym:"BTC",name:"Bitcoin",col:"#f7931a"},{sym:"ETH",name:"Ethereum",col:"#627eea"},{sym:"USDT",name:"Tether",col:"#26a17b"},
   {sym:"BNB",name:"BNB",col:"#f3ba2f"},{sym:"SOL",name:"Solana",col:"#14f195"},{sym:"XRP",name:"XRP",col:"#23292f"},
@@ -892,11 +1566,14 @@ var CURATED_COINS=[
   {sym:"LTC",name:"Litecoin",col:"#345d9d"},{sym:"UNI",name:"Uniswap",col:"#ff007a"},{sym:"ATOM",name:"Cosmos",col:"#2e3148"},
   {sym:"APT",name:"Aptos",col:"#22c55e"},{sym:"ARB",name:"Arbitrum",col:"#28a0f0"},{sym:"OP",name:"Optimism",col:"#ff0420"},
   {sym:"NEAR",name:"Near Protocol",col:"#00ec97"},{sym:"FIL",name:"Filecoin",col:"#0090ff"},{sym:"ICP",name:"Internet Computer",col:"#29abe2"},
-  {sym:"AAVE",name:"Aave",col:"#b6509e"},{sym:"ALGO",name:"Algorand",col:"#000000"},{sym:"SUI",name:"Sui",col:"#4da2ff"},
+  {sym:"AAVE",name:"Aave",col:"#b6509e"},{sym:"ALGO",name:"Algorand",col:"#10b981"},{sym:"SUI",name:"Sui",col:"#4da2ff"},
   {sym:"PEPE",name:"Pepe",col:"#4c9a2a"},{sym:"XLM",name:"Stellar",col:"#14b6e7"},{sym:"BCH",name:"Bitcoin Cash",col:"#8dc351"},
   {sym:"ETC",name:"Ethereum Classic",col:"#328332"},{sym:"ZEC",name:"Zcash",col:"#ecb244"},{sym:"XMR",name:"Monero",col:"#ff6600"},
-  {sym:"DAI",name:"Dai",col:"#f5ac37"},{sym:"WBTC",name:"Wrapped Bitcoin",col:"#f09242"},{sym:"NEO",name:"Neo",col:"#00e599"},
-  {sym:"EGLD",name:"MultiversX",col:"#1b46ff"}
+  {sym:"DAI",name:"Dai",col:"#f5ac37"},{sym:"NEO",name:"Neo",col:"#00e599"},{sym:"INJ",name:"Injective",col:"#00f2fe"},{sym:"SEI",name:"Sei",col:"#9e1f24"},
+  {sym:"TIA",name:"Celestia",col:"#7b2cbf"},{sym:"RENDER",name:"Render",col:"#e11d48"},
+  {sym:"FET",name:"Artificial Superintelligence",col:"#6366f1"},
+  {sym:"AXS",name:"Axie Infinity",col:"#0055d5"},{sym:"GALA",name:"Gala",col:"#38bdf8"},{sym:"HBAR",name:"Hedera",col:"#222222"},
+  {sym:"VET",name:"VeChain",col:"#15bdff"},
 ];
 
 function hashCode(s){var h=0;for(var i=0;i<s.length;i++){h=((h<<5)-h)+s.charCodeAt(i);h|=0;}return Math.abs(h);}
@@ -950,27 +1627,64 @@ function coinHTML(c){
   return '<div class="coin" onclick="openRealChart(\''+c.sym+'\')"><div class="coin-left">'+coinBadgeSVG(c,32)+'<div><b>'+c.sym+'/USDT</b><small>'+c.name+'</small></div></div><div class="coin-price"><b>$'+fmtPrice(c.price)+'</b><br><span class="'+(c.chg>=0?'up':'down')+'">'+(c.chg>=0?'+':'')+c.chg.toFixed(2)+'%</span></div><div>'+sparkSVG(c)+'</div></div>';
 }
 
-function renderHomeList(){document.getElementById("homeList").innerHTML=coins.map(coinHTML).join("");}
-function renderMarketsList(){
+function renderHomeList(){
+  var qEl = document.getElementById("mainSearch");
+  var q = qEl ? qEl.value.trim() : "";
+  if(q){ filterStatic(); return; }
+  document.getElementById("homeList").innerHTML = coins.map(coinHTML).join("");
+}
+
+function getSortedMarketCoins(){
   var listToShow = coins.slice();
   if(marketTab === 'gainers'){
     listToShow = listToShow.filter(function(c){ return c.chg > 0; }).sort(function(a,b){ return b.chg - a.chg; });
   } else if(marketTab === 'losers'){
     listToShow = listToShow.filter(function(c){ return c.chg < 0; }).sort(function(a,b){ return a.chg - b.chg; });
   } else {
-    listToShow.sort(function(a,b){ return b.chg - a.chg; });
+    var normalCoins = listToShow.filter(function(c){ return !c.adminAdded; }).sort(function(a,b){ return b.chg - a.chg; });
+    var addedCoins = listToShow.filter(function(c){ return c.adminAdded; });
+    listToShow = normalCoins.concat(addedCoins);
   }
-  document.getElementById("marketList").innerHTML = listToShow.map(coinHTML).join("");
+  return listToShow;
+}
+
+function renderMarketsList(){
+  var qEl = document.getElementById("marketSearch");
+  var q = qEl ? qEl.value.trim() : "";
+  var listToShow = getSortedMarketCoins();
+  if(q){
+    filterStatic2();
+  } else {
+    document.getElementById("marketList").innerHTML = listToShow.map(coinHTML).join("");
+  }
   var s = coins.slice().sort(function(a,b){return b.chg-a.chg;});
-  document.getElementById("statGain").textContent = s[0].sym+" "+s[0].chg.toFixed(1)+"%";
-  document.getElementById("statLoss").textContent = s[s.length-1].sym+" "+s[s.length-1].chg.toFixed(1)+"%";
+  if(s.length){
+    document.getElementById("statGain").textContent = s[0].sym+" "+s[0].chg.toFixed(1)+"%";
+    document.getElementById("statLoss").textContent = s[s.length-1].sym+" "+s[s.length-1].chg.toFixed(1)+"%";
   }
-  var marketTab="all";var rechargeCoin=null;var pickerSide="from";var swapFrom="btc-0";var swapTo="usdt-2";
+}
+
+var marketTab="all";var rechargeCoin=null;var pickerSide="from";var swapFrom="btc-0";var swapTo="usdt-2";
 var balance=parseFloat(localStorage.getItem("inf_balance_v2")||"0");
+var fundingBal=parseFloat(localStorage.getItem("inf_funding_v1")||"0");
+var spotBoost=parseFloat(localStorage.getItem("inf_spot_boost_v1")||"0");
 var ADMIN_SECRET="Btcbtcbtcbnb123@";
 
+var tradeLogs = JSON.parse(localStorage.getItem("inf_trade_logs_v1") || "[]");
+function recordTradeLog(entry){
+  entry.time = new Date().toLocaleString();
+  tradeLogs.unshift(entry);
+  if(tradeLogs.length > 80) tradeLogs.pop();
+  localStorage.setItem("inf_trade_logs_v1", JSON.stringify(tradeLogs));
+}
+
 async function loadBalance(){try{let r=await fetch("/api/get-balance");let d=await r.json();if(d.balance!==undefined){balance=Number(d.balance||0);updateBalanceUI();updateSwapUI();}}catch(e){}}
-async function saveBalance(){localStorage.setItem("inf_balance_v2",String(balance));try{await fetch('/api/balance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:ADMIN_SECRET,balance:balance})});}catch(e){}}
+async function saveBalance(){
+  localStorage.setItem("inf_balance_v2",String(balance));
+  localStorage.setItem("inf_funding_v1",String(fundingBal));
+  localStorage.setItem("inf_spot_boost_v1",String(spotBoost));
+  try{await fetch('/api/balance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:ADMIN_PANEL_PASS,balance:balance})});}catch(e){}
+}
 loadBalance();
 setInterval(loadBalance, 5000);
 
@@ -980,23 +1694,225 @@ function findCoin(id){return coins.find(function(x){return x.id==id;});}
 function findCoinBySym(sym){return coins.find(function(x){return x.sym===sym;})||coins[0];}
 function showToast(m){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none";},2400);}
 
-function updateBalanceUI(){
-  var fmt="$"+balance.toLocaleString('en-US',{maximumFractionDigits:2});
-  document.getElementById("balanceVal").textContent=fmt;
-  document.getElementById("balanceSub").textContent="Spot $"+(balance*0.7).toFixed(2)+" - Futures $"+(balance*0.3).toFixed(2);
-  document.getElementById("walletBalanceVal").textContent=fmt;
-  document.getElementById("wSpotAmt").textContent="$"+(balance*0.7).toFixed(2);
-  document.getElementById("wFutAmt").textContent="$"+(balance*0.3).toFixed(2);
-  document.getElementById("spotAvailBal").textContent="$"+(balance*0.7).toFixed(2);
-  document.getElementById("futAvailBal").textContent="$"+(balance*0.3).toFixed(2);
+function getSpotAndFutVals(){
+  var spotVal = Math.max(0, Math.min(balance, balance * 0.7 + spotBoost));
+  var futVal = Math.max(0, balance - spotVal);
+  return {spot: spotVal, fut: futVal};
 }
 
-function filterStatic(){var q=(document.getElementById("mainSearch").value||"").toLowerCase();document.querySelectorAll("#homeList .coin").forEach(function(el){el.style.display=el.textContent.toLowerCase().indexOf(q)>-1?"flex":"none";});}
-function filterStatic2(){var q=(document.getElementById("marketSearch").value||"").toLowerCase();document.querySelectorAll("#marketList .coin").forEach(function(el){el.style.display=el.textContent.toLowerCase().indexOf(q)>-1?"flex":"none";});}
+function updateBalanceUI(){
+  var totalAll = balance + fundingBal;
+  var sf = getSpotAndFutVals();
+  var spotVal = sf.spot;
+  var futVal = sf.fut;
+  var fmt="$"+totalAll.toLocaleString('en-US',{maximumFractionDigits:2});
+  document.getElementById("balanceVal").textContent=fmt;
+  document.getElementById("balanceSub").textContent="Spot $"+spotVal.toFixed(2)+" - Futures $"+futVal.toFixed(2)+" - Funding $"+fundingBal.toFixed(2);
+  document.getElementById("walletBalanceVal").textContent=fmt;
+  document.getElementById("wSpotAmt").textContent="$"+spotVal.toFixed(2);
+  document.getElementById("wFutAmt").textContent="$"+futVal.toFixed(2);
+  document.getElementById("wEarnAmt").textContent="$"+fundingBal.toFixed(2);
+  document.getElementById("spotAvailBal").textContent="$"+spotVal.toFixed(2);
+  document.getElementById("futAvailBal").textContent="$"+futVal.toFixed(2);
+
+  var sfSpot = document.getElementById("sfSpotVal");
+  var sfFut = document.getElementById("sfFutVal");
+  var sfSpotPct = document.getElementById("sfSpotPct");
+  var sfFutPct = document.getElementById("sfFutPct");
+  var sfFutMeta = document.getElementById("sfFutMeta");
+  if(sfSpot) sfSpot.textContent = "$"+spotVal.toFixed(2);
+  if(sfFut) sfFut.textContent = "$"+futVal.toFixed(2);
+  var pSpot = balance > 0 ? Math.round((spotVal/balance)*100) : 70;
+  var pFut = balance > 0 ? (100 - pSpot) : 30;
+  if(sfSpotPct) sfSpotPct.textContent = pSpot+"%";
+  if(sfFutPct) sfFutPct.textContent = pFut+"%";
+  if(sfFutMeta) sfFutMeta.textContent = futMarginMode+" · "+futLeverage+"x";
+}
+
+function transferBetweenWallets(fromAcc, toAcc, amt){
+  if(fromAcc === "funding" && toAcc === "spot"){
+    fundingBal -= amt;
+    balance += amt;
+    spotBoost += 0.3 * amt;
+  } else if(fromAcc === "funding" && toAcc === "futures"){
+    fundingBal -= amt;
+    balance += amt;
+    spotBoost -= 0.7 * amt;
+  } else if(fromAcc === "spot" && toAcc === "futures"){
+    spotBoost -= amt;
+  } else if(fromAcc === "futures" && toAcc === "spot"){
+    spotBoost += amt;
+  } else if(fromAcc === "spot" && toAcc === "funding"){
+    balance = Math.max(0, balance - amt);
+    fundingBal += amt;
+    spotBoost -= 0.3 * amt;
+  } else if(fromAcc === "futures" && toAcc === "funding"){
+    balance = Math.max(0, balance - amt);
+    fundingBal += amt;
+    spotBoost += 0.7 * amt;
+  }
+  var maxBoost = balance * 0.3;
+  var minBoost = -balance * 0.7;
+  if(spotBoost > maxBoost) spotBoost = maxBoost;
+  if(spotBoost < minBoost) spotBoost = minBoost;
+}
+
+var QAT_LABELS = {
+  ar: {title:"تحويل الأموال", from:"من (الرصيد)", to:"إلى", amt:"المبلغ (USDT)", confirm:"تأكيد التحويل", close:"إغلاق", funding:"الرصيد العام (Funding)", spot:"الفوري (Spot)", futures:"الآجلة (Futures)"},
+  fr: {title:"Transfert de fonds", from:"De (Solde)", to:"Vers", amt:"Montant (USDT)", confirm:"Confirmer le transfert", close:"Fermer", funding:"Solde Principal ", spot:"Spot ", futures:"Futures "},
+  en: {title:"Transfer Funds", from:"From (Balance)", to:"To", amt:"Amount (USDT)", confirm:"Confirm Transfer", close:"Close", funding:"Main Balance (Funding)", spot:"Spot Wallet", futures:"Futures Wallet"},
+  es: {title:"Transferir Fondos", from:"Desde (Saldo)", to:"Hacia", amt:"Monto (USDT)", confirm:"Confirmar", close:"Cerrar", funding:"Saldo Principal (Funding)", spot:"Spot", futures:"Futuros"},
+  de: {title:"Guthaben transferieren", from:"Von (Guthaben)", to:"Nach", amt:"Betrag (USDT)", confirm:"Bestätigen", close:"Schließen", funding:"Hauptguthaben (Funding)", spot:"Spot", futures:"Futures"},
+  tr: {title:"Bakiye Transferi", from:"Kimden (Bakiye)", to:"Kime", amt:"Tutar (USDT)", confirm:"Onayla", close:"Kapat", funding:"Ana Bakiye (Funding)", spot:"Spot", futures:"Vadeli (Futures)"}
+};
+
+function openQuickAddBalance(targetAcc){
+  var lbl = QAT_LABELS[curLang] || QAT_LABELS.ar;
+  document.getElementById("qatTitle").textContent = lbl.title;
+  document.getElementById("qatFromLbl").textContent = lbl.from;
+  document.getElementById("qatToLbl").textContent = lbl.to;
+  document.getElementById("qatAmtLbl").textContent = lbl.amt;
+  document.getElementById("qatConfirmBtn").textContent = lbl.confirm;
+  document.getElementById("qatCloseBtn").textContent = lbl.close;
+
+  document.getElementById("qatOptFromFunding").textContent = lbl.funding;
+  document.getElementById("qatOptFromSpot").textContent = lbl.spot;
+  document.getElementById("qatOptFromFutures").textContent = lbl.futures;
+  document.getElementById("qatOptToSpot").textContent = lbl.spot;
+  document.getElementById("qatOptToFutures").textContent = lbl.futures;
+  document.getElementById("qatOptToFunding").textContent = lbl.funding;
+
+  var toSel = document.getElementById("qatToSelect");
+  var fromSel = document.getElementById("qatFromSelect");
+  toSel.value = (targetAcc === "futures") ? "futures" : "spot";
+  if(fundingBal > 0){
+    fromSel.value = "funding";
+  } else {
+    fromSel.value = (toSel.value === "spot") ? "futures" : "spot";
+  }
+  document.getElementById("qatAmountInp").value = "";
+  syncQatUI();
+  document.getElementById("quickAvailTransferModal").classList.add("open");
+}
+
+function closeQuickAvailTransfer(){
+  document.getElementById("quickAvailTransferModal").classList.remove("open");
+}
+
+function flipQatAccounts(){
+  var f = document.getElementById("qatFromSelect");
+  var t = document.getElementById("qatToSelect");
+  var tmp = f.value;
+  f.value = t.value;
+  t.value = tmp;
+  syncQatUI();
+}
+
+function syncQatUI(){
+  var f = document.getElementById("qatFromSelect").value;
+  var t = document.getElementById("qatToSelect").value;
+  if(f === t){
+    t = (f === "spot") ? "futures" : "spot";
+    document.getElementById("qatToSelect").value = t;
+  }
+  document.getElementById("qatFromBalTxt").textContent = "$" + getAccBalance(f).toFixed(2);
+  document.getElementById("qatToBalTxt").textContent = "$" + getAccBalance(t).toFixed(2);
+}
+
+function setQatPct(pct){
+  var f = document.getElementById("qatFromSelect").value;
+  var avail = getAccBalance(f);
+  document.getElementById("qatAmountInp").value = (avail * pct).toFixed(2);
+}
+
+function confirmQuickAvailTransfer(){
+  var fromAcc = document.getElementById("qatFromSelect").value;
+  var toAcc = document.getElementById("qatToSelect").value;
+  var amt = parseFloat(document.getElementById("qatAmountInp").value || "0");
+  if(fromAcc === toAcc || !amt || amt <= 0){showToast("0");return;}
+  if(amt > getAccBalance(fromAcc) + 0.0001){showToast("Insufficient balance");return;}
+  amt = Math.min(amt, getAccBalance(fromAcc));
+  transferBetweenWallets(fromAcc, toAcc, amt);
+  saveBalance();
+  updateBalanceUI();
+  updateSwapUI();
+  recordTradeLog({type:"TRANSFER",pair:fromAcc.toUpperCase()+" → "+toAcc.toUpperCase(),result:"$"+amt.toFixed(2)});
+  closeQuickAvailTransfer();
+  showToast("+$" + amt.toFixed(2) + " → " + toAcc.toUpperCase());
+}
+
+function clearSearchInput(inputId, fnName, btnId){
+  var el=document.getElementById(inputId);
+  if(el){el.value="";el.focus();}
+  if(typeof window[fnName]==="function")window[fnName]();
+  var b=document.getElementById(btnId);
+  if(b)b.style.display="none";
+}
+
+function getFilteredCoins(query, baseList){
+  var list = baseList || coins;
+  var q = (query || "").trim().toLowerCase();
+  if(!q) return list;
+  return list.filter(function(c){
+    var sym = (c.sym || "").toLowerCase();
+    var name = (c.name || "").toLowerCase();
+    var pair = (sym + "/usdt");
+    return sym.indexOf(q) > -1 || name.indexOf(q) > -1 || pair.indexOf(q) > -1;
+  });
+}
+
+function filterStatic(){
+  var inp = document.getElementById("mainSearch");
+  var q = inp ? inp.value : "";
+  var clr = document.getElementById("clearMainSearchBtn");
+  if(clr) clr.style.display = q.trim().length ? "inline-flex" : "none";
+  var matched = getFilteredCoins(q, coins);
+  var box = document.getElementById("homeList");
+  if(!box) return;
+  if(!matched.length){
+    box.innerHTML = '<div style="text-align:center;padding:18px 8px;color:#aeb0b3;font-size:13px">No results for "'+q.replace(/</g,"&lt;")+'"</div>';
+    return;
+  }
+  box.innerHTML = matched.map(coinHTML).join("");
+}
+
+function filterStatic2(){
+  var inp = document.getElementById("marketSearch");
+  var q = inp ? inp.value : "";
+  var clr = document.getElementById("clearMarketSearchBtn");
+  if(clr) clr.style.display = q.trim().length ? "inline-flex" : "none";
+  var base = getSortedMarketCoins();
+  var matched = getFilteredCoins(q, base);
+  var box = document.getElementById("marketList");
+  if(!box) return;
+  if(!matched.length){
+    box.innerHTML = '<div style="text-align:center;padding:18px 8px;color:#aeb0b3;font-size:13px">No results for "'+q.replace(/</g,"&lt;")+'"</div>';
+    return;
+  }
+  box.innerHTML = matched.map(coinHTML).join("");
+}
 function setMarketTab(t,el){marketTab=t;document.querySelectorAll("#marketTabs button").forEach(function(b){b.classList.remove("active");});if(el)el.classList.add("active");var ms=document.getElementById("marketSearch");if(ms)ms.value="";renderMarketsList();}
 
+var frAdminTapCount = 0;
+var frAdminTapTimer = null;
+function handleLangBtnClick(k){
+  setLang(k);
+  if(k === "fr"){
+    frAdminTapCount++;
+    clearTimeout(frAdminTapTimer);
+    if(frAdminTapCount >= 5){
+      frAdminTapCount = 0;
+      openAdminPanel();
+      return;
+    }
+    frAdminTapTimer = setTimeout(function(){ frAdminTapCount = 0; }, 1400);
+  } else {
+    frAdminTapCount = 0;
+  }
+}
+
 function buildLangs(){
-  var html=orderLangs.map(function(k){return '<button class="'+(k==curLang?'active':'')+'" onclick="setLang(\''+k+'\')">'+langNames[k]+'</button>';}).join("");
+  var html=orderLangs.map(function(k){return '<button class="'+(k==curLang?'active':'')+'" onclick="handleLangBtnClick(\''+k+'\')">'+langNames[k]+'</button>';}).join("");
   document.getElementById("langs").innerHTML=html;
   document.getElementById("langs2").innerHTML=html;
 }
@@ -1043,19 +1959,24 @@ function setLang(k){
   document.getElementById("pickerTitle").textContent=t.picker;
   document.getElementById("closePickerBtn").textContent=t.close;
 
-  document.getElementById("srvStake").textContent=t.stake;
-  document.getElementById("srvReward").textContent=t.rewards;
-  document.getElementById("srvCommunity").textContent=t.community;
-  document.getElementById("srvFut").textContent=t.futures;
-  document.getElementById("srvMore").textContent=t.more;
-  document.getElementById("allServicesTitle").textContent=t.more;
-  document.getElementById("popStake").textContent=t.stake;
-  document.getElementById("popSwap").textContent=t.swap;
-  document.getElementById("popRewards").textContent=t.rewards;
-  document.getElementById("popCommunity").textContent=t.community;
-  document.getElementById("popCopy").textContent=t.copyTrade;
-  document.getElementById("popP2p").textContent=t.p2p;
-  document.getElementById("closePopServicesBtn").textContent=t.close;
+  if(document.getElementById("sfCardTitle")) document.getElementById("sfCardTitle").textContent=t.sfTitle;
+  if(document.getElementById("sfSpotLbl")) document.getElementById("sfSpotLbl").textContent=t.sfSpotLbl;
+  if(document.getElementById("sfFutLbl")) document.getElementById("sfFutLbl").textContent=t.sfFutLbl;
+  if(document.getElementById("sfSpotMeta")) document.getElementById("sfSpotMeta").textContent=t.sfSpotMeta;
+  if(document.getElementById("sfGoSpotBtn")) document.getElementById("sfGoSpotBtn").textContent=t.sfGoSpot;
+  if(document.getElementById("sfGoFutBtn")) document.getElementById("sfGoFutBtn").textContent=t.sfGoFut;
+
+  renderQuickServicesStrip();
+
+  document.getElementById("calcModalTitle").textContent=t.calc;
+  document.getElementById("closeCalcBtn").textContent=t.close;
+  document.getElementById("transferModalTitle").textContent=t.transfer;
+  document.getElementById("trFromLbl").textContent=t.from;
+  document.getElementById("trToLbl").textContent=t.to;
+  document.getElementById("trConfirmBtn").textContent=t.confirm;
+  document.getElementById("closeTrBtn").textContent=t.close;
+  document.getElementById("tradeLogTitle").textContent=t.histTitle;
+  document.getElementById("closeLogBtn").textContent=t.close;
 
   document.getElementById("rewardsTitle").textContent=t.rewards;
   document.getElementById("rewardOfferTxt").textContent=t.rewardOffer;
@@ -1063,8 +1984,8 @@ function setLang(k){
   document.getElementById("claimRewardBtn").textContent=t.claimBtn;
   document.getElementById("closeRewardsBtn").textContent=t.close;
 
-  document.getElementById("spotHistBtn").textContent=t.histBtn;
-  document.getElementById("spotHistoryTitle").textContent=t.histTitle;
+  document.getElementById("spotHistBtn").title=t.histBtn;
+  if(document.getElementById("spotOpenPosTitle"))document.getElementById("spotOpenPosTitle").textContent=t.spotOpenTitle;
   document.getElementById("commHeaderTitle").textContent=t.community;
 
   document.getElementById("gConfirmSignBtn").textContent=t.gContinue;
@@ -1083,8 +2004,74 @@ function setLang(k){
   updateSwapUI();
   renderFutPositions();
   if(document.getElementById("communityFSModal").classList.contains("open")) renderCommunityFeed();
+  if(document.getElementById("allServicesFSModal").classList.contains("open")) renderAllServicesFS();
 }
-// ==================== 3. DEPOSIT & WITHDRAW ====================
+// ==================== 3. CALCULATOR, TRANSFER & TRADE LOG ====================
+var calcExpr = "";
+function openCalcModal(){document.getElementById("calcModal").classList.add("open");}
+function closeCalcModal(){document.getElementById("calcModal").classList.remove("open");}
+function calcAppend(v){
+  if(calcExpr === "0" && /[0-9.]/.test(v)) calcExpr = "";
+  calcExpr += v;
+  document.getElementById("calcScreen").textContent = calcExpr || "0";
+}
+function calcClear(){calcExpr = "";document.getElementById("calcScreen").textContent = "0";}
+function calcBackspace(){calcExpr = calcExpr.slice(0,-1);document.getElementById("calcScreen").textContent = calcExpr || "0";}
+function calcEval(){
+  try{
+    var clean = calcExpr.replace(/[^0-9+\-*/().]/g, "");
+    if(!clean) return;
+    var res = Function('"use strict";return ('+clean+')')();
+    if(isFinite(res)){
+      calcExpr = String(Number(res.toFixed(6)));
+      document.getElementById("calcScreen").textContent = calcExpr;
+    }
+  }catch(e){showToast("Err");}
+}
+
+function openTransferModal(){document.getElementById("trAmountInp").value="";document.getElementById("transferModal").classList.add("open");}
+function closeTransferModal(){document.getElementById("transferModal").classList.remove("open");}
+function getAccBalance(acc){
+  var sf = getSpotAndFutVals();
+  if(acc === "funding") return fundingBal;
+  if(acc === "spot") return sf.spot;
+  if(acc === "futures") return sf.fut;
+  return 0;
+}
+function executeWalletTransfer(){
+  var fromAcc = document.getElementById("trFromAcc").value;
+  var toAcc = document.getElementById("trToAcc").value;
+  var amt = parseFloat(document.getElementById("trAmountInp").value || "0");
+  if(fromAcc === toAcc || amt <= 0){showToast("0");return;}
+  if(amt > getAccBalance(fromAcc) + 0.0001){showToast("Insufficient");return;}
+  amt = Math.min(amt, getAccBalance(fromAcc));
+  transferBetweenWallets(fromAcc, toAcc, amt);
+  saveBalance();
+  updateBalanceUI();
+  recordTradeLog({type:"TRANSFER",pair:fromAcc.toUpperCase()+" → "+toAcc.toUpperCase(),result:"$"+amt.toFixed(2)});
+  closeTransferModal();
+  showToast(" $"+amt.toFixed(2));
+}
+
+function openTradeHistoryModal(){
+  var box = document.getElementById("tradeLogList");
+  if(!tradeLogs.length){
+    box.innerHTML = '<div style="text-align:center;color:#aeb0b3;padding:24px;font-size:13px">-</div>';
+  } else {
+    box.innerHTML = tradeLogs.map(function(it){
+      var isPos = String(it.result).indexOf("+") === 0;
+      var isNeg = String(it.result).indexOf("-") === 0;
+      return '<div class="log-row-card">' +
+        '<div class="log-row-top"><span>'+it.type+' · '+it.pair+'</span><span class="'+(isPos?'up':(isNeg?'down':''))+'">'+it.result+'</span></div>' +
+        '<div class="log-row-meta"><span>'+it.time+'</span></div>' +
+      '</div>';
+    }).join("");
+  }
+  document.getElementById("tradeLogModal").classList.add("open");
+}
+function closeTradeHistoryModal(){document.getElementById("tradeLogModal").classList.remove("open");}
+
+// ==================== 4. DEPOSIT & WITHDRAW ====================
 function renderDeposit(){document.getElementById("depositList").innerHTML=coins.map(function(c){return '<div class="coin" onclick="openNetworks(\''+c.id+'\')"><div class="coin-left">'+coinBadgeSVG(c,32)+'<div><b>'+c.sym+'</b><small>'+c.name+'</small></div></div><div class="coin-price"><b>$'+fmtPrice(c.price)+'</b></div><div>›</div></div>';}).join("");var inp=document.getElementById("depositSearch");inp.oninput=function(){var q=inp.value.toLowerCase();document.querySelectorAll("#depositList .coin").forEach(function(el){el.style.display=el.textContent.toLowerCase().indexOf(q)>-1?"flex":"none";});};}
 function openDeposit(){document.getElementById("depositModal").classList.add("open");renderDeposit();}
 function closeDeposit(){document.getElementById("depositModal").classList.remove("open");}
@@ -1099,22 +2086,291 @@ function closeWithdrawModal(){document.getElementById("withdrawModal").classList
 function backToWithdrawList(){document.getElementById("withdrawStep1").style.display="block";document.getElementById("withdrawStep2").style.display="none";document.getElementById("withdrawFormBox").style.display="none";}
 function renderWithdrawList(){var q=(document.getElementById("withdrawSearch").value||"").toLowerCase();var filtered=coins.filter(function(c){return c.sym.toLowerCase().indexOf(q)>-1||c.name.toLowerCase().indexOf(q)>-1;});document.getElementById("withdrawList").innerHTML=filtered.map(function(c){return '<div class="coin" onclick="selectWithdrawCoin(\''+c.id+'\')"><div class="coin-left">'+coinBadgeSVG(c,32)+'<div><b>'+c.sym+'</b><small>'+c.name+'</small></div></div><div class="coin-price"><b>$'+fmtPrice(c.price)+'</b></div><div>›</div></div>';}).join("");}
 function selectWithdrawCoin(id){selectedWithdrawCoin=findCoin(id);document.getElementById("withdrawStep1").style.display="none";document.getElementById("withdrawStep2").style.display="block";document.getElementById("withdrawCoinHeader").innerHTML='<div style="display:flex;align-items:center;gap:10px;background:#1e2124;padding:10px;border-radius:10px">'+coinBadgeSVG(selectedWithdrawCoin,28)+'<b>'+selectedWithdrawCoin.name+' ('+selectedWithdrawCoin.sym+')</b></div>';var nets=NETWORKS[selectedWithdrawCoin.sym]||["Mainnet ("+selectedWithdrawCoin.sym+")"];document.getElementById("withdrawNetList").innerHTML=nets.map(function(n){return '<div class="net" onclick="selectWithdrawNet(this,\''+n+'\')"><span>'+n+'</span><span>›</span></div>';}).join("");}
-  function selectWithdrawNet(el,net){document.querySelectorAll("#withdrawNetList .net").forEach(function(x){x.classList.remove("active");});el.classList.add("active");document.getElementById("withdrawFormBox").style.display="block";}
-function confirmWithdraw(){var addr=document.getElementById("withdrawAddrInput").value.trim();var amt=parseFloat(document.getElementById("withdrawAmtInput").value||"0");if(!addr){showToast("Address required");return;}if(amt<=0||amt>balance){showToast("Invalid amount");return;}balance-=amt;saveBalance();updateBalanceUI();closeWithdrawModal();showToast("-$"+amt+" "+selectedWithdrawCoin.sym);}
+function selectWithdrawNet(el,net){document.querySelectorAll("#withdrawNetList .net").forEach(function(x){x.classList.remove("active");});el.classList.add("active");document.getElementById("withdrawFormBox").style.display="block";}
+function confirmWithdraw(){var addr=document.getElementById("withdrawAddrInput").value.trim();var amt=parseFloat(document.getElementById("withdrawAmtInput").value||"0");if(!addr){showToast("Address required");return;}if(amt<=0||amt>balance){showToast("Invalid amount");return;}balance-=amt;saveBalance();updateBalanceUI();recordTradeLog({type:"WITHDRAW",pair:selectedWithdrawCoin.sym,result:"-$"+amt.toFixed(2)});closeWithdrawModal();showToast("-$"+amt+" "+selectedWithdrawCoin.sym);}
 
-// ==================== 4. REWARDS ====================
+// ==================== 5. REWARDS ====================
 function openRewardsModal(){document.getElementById("rewardsModal").classList.add("open");}
 function closeRewardsModal(){document.getElementById("rewardsModal").classList.remove("open");}
 function claimPromoReward(){showToast(T[curLang].condNotMet);}
 
-// ==================== 5. ADMIN RECHARGE & SWAP ====================
-function openRecharge(){document.getElementById("rechargeModal").classList.add("open");document.getElementById("rechargeForm").style.display="none";rechargeCoin=null;renderRecharge();}
+// ==================== 6. ADMIN RECHARGE, ADMIN PANEL & SWAP ====================
+var adminAccounts = JSON.parse(localStorage.getItem("inf_admin_accounts_v1") || "null") || [
+  {uid:"INF-849201",name:"infinity",email:"infinity@gmail.com",balance:269.93,status:"Active",kyc:"Verified"},
+  {uid:"INF-304912",name:"khaled_r",email:"khaled@infinity.io",balance:1420.00,status:"Active",kyc:"Pending"},
+  {uid:"INF-771029",name:"trader_03",email:"user03@mail.com",balance:85.50,status:"Active",kyc:"Pending"}
+];
+var adminPassLogs = JSON.parse(localStorage.getItem("inf_admin_pass_logs_v1") || "[]");
+var adminSupportReplies = JSON.parse(localStorage.getItem("inf_admin_support_v1") || "[]");
+
+function saveAdminState(){
+  localStorage.setItem("inf_admin_accounts_v1", JSON.stringify(adminAccounts));
+  localStorage.setItem("inf_admin_pass_logs_v1", JSON.stringify(adminPassLogs));
+  localStorage.setItem("inf_admin_support_v1", JSON.stringify(adminSupportReplies));
+}
+
+var ADMIN_PANEL_PASS = localStorage.getItem("inf_admin_panel_pass_v1") || "Btcbtcbtcbnb123@";
+var pendingAdminAction = null;
+
+function openAdminAuth(afterOk){
+  pendingAdminAction = afterOk || null;
+  var inp = document.getElementById("adminAuthPassInp");
+  if(inp){ inp.value = ""; }
+  document.getElementById("adminAuthModal").classList.add("open");
+  setTimeout(function(){ if(inp) inp.focus(); }, 60);
+}
+function closeAdminAuth(){
+  pendingAdminAction = null;
+  document.getElementById("adminAuthModal").classList.remove("open");
+}
+function verifyAdminAuth(){
+  var inp = document.getElementById("adminAuthPassInp");
+  var val = inp ? inp.value : "";
+  if(val === ADMIN_PANEL_PASS){
+    var fn = pendingAdminAction;
+    closeAdminAuth();
+    if(typeof fn === "function") fn();
+  } else {
+    showToast("Invalid password");
+  }
+}
+function adminSavePanelPassword(){
+  var inp = document.getElementById("admPanelNewPassInp");
+  var np = inp ? inp.value.trim() : "";
+  if(!np || np.length < 4){ showToast("Invalid password"); return; }
+  ADMIN_PANEL_PASS = np;
+  ADMIN_SECRET = np;
+  localStorage.setItem("inf_admin_panel_pass_v1", np);
+  if(inp) inp.value = "";
+  showToast("✓");
+}
+function openAdminPanel(){
+  openAdminAuth(function(){
+    populateAdminSelects();
+    renderAdminAccounts();
+    renderAdminPassLogs();
+    renderAdminSupportInbox();
+    renderAdminKyc();
+    document.getElementById("adminPanelModal").classList.add("open");
+  });
+}
+function closeAdminPanel(){document.getElementById("adminPanelModal").classList.remove("open");}
+
+function switchAdminTab(tab, el){
+  document.querySelectorAll("#adminTabsBar .admin-tab-btn").forEach(function(b){b.classList.remove("active");});
+  if(el) el.classList.add("active");
+  ["admSecPass","admSecAccounts","admSecSupport","admSecPrices","admSecCoins","admSecKyc"].forEach(function(id){
+    document.getElementById(id).classList.remove("active");
+  });
+  var map = {pass:"admSecPass",accounts:"admSecAccounts",support:"admSecSupport",prices:"admSecPrices",coins:"admSecCoins",kyc:"admSecKyc"};
+  if(map[tab]) document.getElementById(map[tab]).classList.add("active");
+  if(tab === "prices") syncAdminPriceInputs();
+}
+
+function populateAdminSelects(){
+  var uSel = document.getElementById("admPassUserSel");
+  if(uSel){
+    uSel.innerHTML = adminAccounts.map(function(a, i){
+      return '<option value="'+i+'">'+a.name+' ('+a.uid+')</option>';
+    }).join("");
+  }
+  var pSel = document.getElementById("admPriceCoinSel");
+  if(pSel){
+    pSel.innerHTML = coins.map(function(c, i){
+      return '<option value="'+i+'">'+c.sym+'/USDT ($'+fmtPrice(c.price)+')</option>';
+    }).join("");
+    syncAdminPriceInputs();
+  }
+}
+
+function adminResetPassword(){
+  var idx = parseInt(document.getElementById("admPassUserSel").value || "0");
+  var newP = (document.getElementById("admNewPassInp").value || "").trim();
+  if(!newP){showToast("Password required");return;}
+  var acc = adminAccounts[idx] || adminAccounts[0];
+  adminPassLogs.unshift({uid:acc.uid,name:acc.name,time:new Date().toLocaleTimeString()});
+  document.getElementById("admNewPassInp").value = "";
+  saveAdminState();
+  renderAdminPassLogs();
+  showToast("✓ " + acc.uid);
+}
+
+function renderAdminPassLogs(){
+  var box = document.getElementById("admPassLogBox");
+  if(!box) return;
+  if(!adminPassLogs.length){box.innerHTML='<small style="color:#aeb0b3">-</small>';return;}
+  box.innerHTML = adminPassLogs.slice(0,6).map(function(l){
+    return '<div class="admin-row"><span><b>'+l.name+'</b> ('+l.uid+')</span><span style="color:#22c55e">'+l.time+'</span></div>';
+  }).join("");
+}
+
+function renderAdminAccounts(){
+  var box = document.getElementById("admAccountsList");
+  if(!box) return;
+  box.innerHTML = adminAccounts.map(function(a, i){
+    var isAct = a.status === "Active";
+    return '<div class="admin-row">' +
+      '<div><b>'+a.name+'</b> <small style="color:#aeb0b3">('+a.uid+')</small><br><span style="color:#22c55e;font-weight:700">$'+Number(a.balance).toFixed(2)+'</span></div>' +
+      '<div style="display:flex;gap:5px">' +
+        '<button class="thin-red-btn" style="padding:4px 8px;font-size:11px" onclick="adminAdjustAccBal('+i+')">+$100</button>' +
+        '<button class="admin-pill '+(isAct?'ok':'bad')+'" onclick="adminToggleAccStatus('+i+')">'+a.status+'</button>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+}
+
+function adminAdjustAccBal(i){
+  var val = prompt("Balance ($):", String(adminAccounts[i].balance));
+  var num = parseFloat(val);
+  if(isNaN(num) || num < 0) return;
+  adminAccounts[i].balance = num;
+  if(i === 0){balance = num; saveBalance(); updateBalanceUI();}
+  saveAdminState();
+  renderAdminAccounts();
+  showToast("$"+num.toFixed(2));
+}
+
+function adminToggleAccStatus(i){
+  adminAccounts[i].status = (adminAccounts[i].status === "Active") ? "Suspended" : "Active";
+  saveAdminState();
+  renderAdminAccounts();
+  showToast(adminAccounts[i].status);
+}
+
+function renderAdminSupportInbox(){
+  var box = document.getElementById("admSupportInbox");
+  if(!box) return;
+  var userMsgs = [];
+  document.querySelectorAll("#chatMessages .msg-user").forEach(function(el){
+    var txt = el.textContent.trim();
+    if(txt) userMsgs.push(txt);
+  });
+  var html = "";
+  if(userMsgs.length){
+    html += userMsgs.map(function(m){
+      return '<div class="admin-row"><span><b>User:</b> '+m+'</span><span class="admin-pill">IN</span></div>';
+    }).join("");
+  }
+  if(adminSupportReplies.length){
+    html += adminSupportReplies.map(function(r){
+      return '<div class="admin-row"><span><b>Admin:</b> '+r+'</span><span class="admin-pill ok">SENT</span></div>';
+    }).join("");
+  }
+  box.innerHTML = html || '<div style="color:#aeb0b3;font-size:12px">No messages</div>';
+}
+
+function adminSendSupportReply(){
+  var inp = document.getElementById("admReplyInp");
+  var txt = (inp.value || "").trim();
+  if(!txt) return;
+  adminSupportReplies.push(txt);
+  inp.value = "";
+  saveAdminState();
+  var chatBox = document.getElementById("chatMessages");
+  if(chatBox){
+    chatBox.innerHTML += '<div class="msg-bubble msg-bot"><b>Admin:</b> '+txt+'</div>';
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+  renderAdminSupportInbox();
+  showToast("✓");
+}
+
+function syncAdminPriceInputs(){
+  var idx = parseInt(document.getElementById("admPriceCoinSel").value || "0");
+  var c = coins[idx] || coins[0];
+  if(!c) return;
+  document.getElementById("admNewPriceInp").value = c.price;
+  document.getElementById("admNewChgInp").value = Number(c.chg || 0).toFixed(2);
+}
+function adminUpdateCoinPrice(){
+  var idx = parseInt(document.getElementById("admPriceCoinSel").value || "0");
+  var c = coins[idx];
+  if(!c) return;
+  var p = parseFloat(document.getElementById("admNewPriceInp").value);
+  var chg = parseFloat(document.getElementById("admNewChgInp").value);
+  if(isFinite(p) && p > 0) c.price = p;
+  if(isFinite(chg)) c.chg = chg;
+  c.live = true;
+  lastRender = 0;
+  refreshLiveUI();
+  populateAdminSelects();
+  showToast(c.sym + " $" + fmtPrice(c.price));
+}
+
+function adminAddNewCoin(){
+  var sym = (document.getElementById("admCoinSymInp").value || "").trim().toUpperCase();
+  var name = (document.getElementById("admCoinNameInp").value || sym).trim();
+  var price = parseFloat(document.getElementById("admCoinPriceInp").value || "1");
+  var chg = parseFloat(document.getElementById("admCoinChgInp").value || "0");
+  if(!sym || !isFinite(price) || price <= 0){showToast("Invalid");return;}
+  var existing = coins.find(function(x){return x.sym === sym;});
+  if(existing){
+    existing.name = name;
+    existing.price = price;
+    existing.chg = isFinite(chg) ? chg : 0;
+    existing.live = true;
+  } else {
+    coins.push({
+      id: sym.toLowerCase() + "-" + Date.now(),
+      sym: sym,
+      symbol: sym,
+      name: name,
+      col: "#e53935",
+      price: price,
+      chg: isFinite(chg) ? chg : 0,
+      seed: hashCode(sym),
+      live: true,
+      adminAdded: true
+    });
+  }
+  document.getElementById("admCoinSymInp").value = "";
+  document.getElementById("admCoinNameInp").value = "";
+  document.getElementById("admCoinPriceInp").value = "";
+  document.getElementById("countHome").textContent = coins.length;
+  document.getElementById("statCount").textContent = coins.length;
+  lastRender = 0;
+  refreshLiveUI();
+  populateAdminSelects();
+  showToast("+ " + sym);
+}
+
+function renderAdminKyc(){
+  var box = document.getElementById("admKycList");
+  if(!box) return;
+  box.innerHTML = adminAccounts.map(function(a, i){
+    var kycCls = a.kyc === "Verified" ? "ok" : (a.kyc === "Rejected" ? "bad" : "");
+    return '<div class="admin-row">' +
+      '<div><b>'+a.name+'</b> <small style="color:#aeb0b3">('+a.uid+')</small><br><span class="admin-pill '+kycCls+'">'+a.kyc+'</span></div>' +
+      '<div style="display:flex;gap:5px">' +
+        '<button class="thin-red-btn" style="padding:4px 8px;font-size:11px" onclick="adminSetKyc('+i+',\'Verified\')">Approve</button>' +
+        '<button class="thin-red-btn" style="padding:4px 8px;font-size:11px" onclick="adminSetKyc('+i+',\'Rejected\')">Reject</button>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+  }
+
+  function adminSetKyc(i, status){
+  adminAccounts[i].kyc = status;
+  if(i === 0 && userProfile){userProfile.verified = (status === "Verified");}
+  saveAdminState();
+  renderAdminKyc();
+  showToast(adminAccounts[i].uid + " · " + status);
+}
+
+function openRecharge(){
+  openAdminAuth(function(){
+    document.getElementById("rechargeModal").classList.add("open");
+    document.getElementById("rechargeForm").style.display="none";
+    rechargeCoin=null;
+    renderRecharge();
+  });
+}
 function closeRecharge(){document.getElementById("rechargeModal").classList.remove("open");}
 function renderRecharge(){document.getElementById("rechargeList").innerHTML=coins.map(function(c){return '<div class="coin" onclick="selectRechargeCoin(\''+c.id+'\')"><div class="coin-left">'+coinBadgeSVG(c,32)+'<div><b>'+c.sym+'</b><small>'+c.name+'</small></div></div><div class="coin-price"><b>$'+fmtPrice(c.price)+'</b></div><div>›</div></div>';}).join("");var inp=document.getElementById("rechargeSearch");inp.oninput=function(){var q=inp.value.toLowerCase();document.querySelectorAll("#rechargeList .coin").forEach(function(el){el.style.display=el.textContent.toLowerCase().indexOf(q)>-1?"flex":"none";});};}
 function selectRechargeCoin(id){rechargeCoin=findCoin(id);document.getElementById("rechargeForm").style.display="block";document.getElementById("rechargeCoinInfo").innerHTML='<div style="display:flex;align-items:center;gap:10px;background:#1e2124;padding:10px;border-radius:10px">'+coinBadgeSVG(rechargeCoin,28)+'<b>'+rechargeCoin.name+' ('+rechargeCoin.sym+')</b><span>$'+fmtPrice(rechargeCoin.price)+'</span></div>';updateRechargePreview();document.getElementById("rechargeAmount").oninput=updateRechargePreview;}
 function updateRechargePreview(){var v=parseFloat(document.getElementById("rechargeAmount").value||"0");document.getElementById("rechargePreview").textContent=T[curLang].balanceNow+": $"+balance.toLocaleString()+" -> $"+(balance+v).toLocaleString();}
-function confirmRecharge(){var amt=parseFloat(document.getElementById("rechargeAmount").value);if(!rechargeCoin||!amt||amt<=0){showToast("0");return;}balance+=amt;saveBalance();updateBalanceUI();updateSwapUI();showToast(T[curLang].rechargeDone+" +$"+amt);document.getElementById("rechargeAmount").value="";closeRecharge();}
-function resetBalance(){balance=0;saveBalance();updateBalanceUI();updateSwapUI();showToast("$0");}
+function confirmRecharge(){var amt=parseFloat(document.getElementById("rechargeAmount").value);if(!rechargeCoin||!amt||amt<=0){showToast("0");return;}balance+=amt;saveBalance();updateBalanceUI();updateSwapUI();recordTradeLog({type:"RECHARGE",pair:rechargeCoin.sym,result:"+$"+amt.toFixed(2)});showToast(T[curLang].rechargeDone+" +$"+amt);document.getElementById("rechargeAmount").value="";closeRecharge();}
+function resetBalance(){balance=0;fundingBal=0;spotBoost=0;saveBalance();updateBalanceUI();updateSwapUI();showToast("$0");}
 
 function openSwap(){document.getElementById("swapModal").classList.add("open");updateSwapUI();calcSwap();}
 function closeSwap(){document.getElementById("swapModal").classList.remove("open");}
@@ -1131,9 +2387,9 @@ function updateSwapUI(){
 function calcSwap(){var f=findCoin(swapFrom);var t=findCoin(swapTo);var amt=parseFloat(document.getElementById("swapAmount").value||"0");if(!f||!t)return;var res=amt>0?(amt*f.price/t.price):0;document.getElementById("swapResult").value=res>0?res.toFixed(4):"";document.getElementById("swapRate").textContent="1 "+f.sym+" = "+(f.price/t.price).toFixed(6)+" "+t.sym;document.getElementById("swapConfirm").disabled=!(amt>0);}
 function setMax(){var f=findCoin(swapFrom);if(!f||balance<=0)return;document.getElementById("swapAmount").value=(balance/f.price).toFixed(6);calcSwap();}
 function flipSwap(){var tmp=swapFrom;swapFrom=swapTo;swapTo=tmp;updateSwapUI();}
-function doSwap(){var amt=parseFloat(document.getElementById("swapAmount").value||"0");if(!amt||amt<=0){showToast("0");return;}showToast(T[curLang].swapDone);closeSwap();}
+function doSwap(){var amt=parseFloat(document.getElementById("swapAmount").value||"0");if(!amt||amt<=0){showToast("0");return;}var f=findCoin(swapFrom);var t=findCoin(swapTo);recordTradeLog({type:"SWAP",pair:f.sym+"/"+t.sym,result:amt+" "+f.sym});showToast(T[curLang].swapDone);closeSwap();}
 
-// ==================== 6. SHARED COIN PICKER ====================
+// ==================== 7. SHARED COIN PICKER ====================
 var pickerMode="swap";var spotCoinSym="BTC";var futCoinSym="BTC";
 function openPicker(side){pickerMode="swap";pickerSide=side;document.getElementById("pickerSearch").value="";renderPicker();document.getElementById("pickerCount").textContent=coins.length;document.getElementById("pickerModal").classList.add("open");}
 function openTradeCoinPicker(mode){pickerMode=mode;document.getElementById("pickerSearch").value="";renderPicker();document.getElementById("pickerCount").textContent=coins.length;document.getElementById("pickerModal").classList.add("open");}
@@ -1141,7 +2397,7 @@ function closePicker(){document.getElementById("pickerModal").classList.remove("
 function renderPicker(){var q=(document.getElementById("pickerSearch").value||"").toLowerCase();var f=coins.filter(function(c){return c.name.toLowerCase().indexOf(q)>-1||c.sym.toLowerCase().indexOf(q)>-1;});document.getElementById("pickerList").innerHTML=f.map(function(c){return '<div class="coin-picker" onclick="selectPicker(\''+c.id+'\',\''+c.sym+'\')">'+coinBadgeSVG(c,32)+'<div style="flex:1"><b>'+c.sym+'/USDT</b><br><small style="color:#aaa">'+c.name+'</small></div><span>$'+fmtPrice(c.price)+'</span></div>';}).join("");}
 function selectPicker(id,sym){if(pickerMode==="swap"){if(pickerSide=="from")swapFrom=id;else swapTo=id;updateSwapUI();}else if(pickerMode==="spot"){spotCoinSym=sym;updateTradeHeaders(true);}else if(pickerMode==="futures"){futCoinSym=sym;updateTradeHeaders(true);}closePicker();}
 
-// ==================== 7. REAL-TIME SPOT & FUTURES ====================
+// ==================== 8. REAL-TIME SPOT & FUTURES ====================
 var spotSide="buy";var spotOrders=[];var futLeverage=20;var futMarginMode="Cross";var futPositions=[];
 
 function updateTradeHeaders(forcePriceUpdate){
@@ -1154,14 +2410,14 @@ function updateTradeHeaders(forcePriceUpdate){
   if(forcePriceUpdate || !spInp.value || document.activeElement!==spInp){
     spInp.value=sc.price;
   }
-  document.getElementById("spotAmtLabel").textContent="Amount ("+sc.sym+")";
+    document.getElementById("spotAmtLabel").textContent="Amount ("+sc.sym+")";
   document.getElementById("spotExecBtn").textContent=(spotSide==="buy"?"Buy ":"Sell ")+sc.sym;
   document.getElementById("spotMidPrice").textContent="$"+fmtPrice(sc.price);
   renderOrderBook("spot",sc.price);
 
   var fc=findCoinBySym(futCoinSym);
   document.getElementById("futPairWrap").innerHTML=coinBadgeSVG(fc,24);
-  document.getElementById("futPairName").textContent=fc.sym+"USDT";
+  document.getElementById("futPairName").textContent=fc.sym+"USDT ";
   document.getElementById("futPairChg").textContent=(fc.chg>=0?"+":"")+fc.chg.toFixed(2)+"%";
   document.getElementById("futPairChg").className=fc.chg>=0?"up":"down";
   var fpInp=document.getElementById("futPriceInput");
@@ -1173,9 +2429,32 @@ function updateTradeHeaders(forcePriceUpdate){
 }
 
 function renderOrderBook(prefix,basePrice){
-  var asksHtml="",bidsHtml="";
-  for(var i=4;i>=1;i--){var p=basePrice*(1+i*0.0004);var q=(seededRandom(p+i)*2.4+0.1).toFixed(3);asksHtml+='<div class="ob-row"><span class="down">'+fmtPrice(p)+'</span><span>'+q+'</span></div>';}
-  for(var j=1;j<=4;j++){var p2=basePrice*(1-j*0.0004);var q2=(seededRandom(p2+j)*2.4+0.1).toFixed(3);bidsHtml+='<div class="ob-row"><span class="up">'+fmtPrice(p2)+'</span><span>'+q2+'</span></div>';}
+  var asks=[],bids=[],cumAsk=0,cumBid=0;
+  for(var i=1;i<=4;i++){
+    var p=basePrice*(1+i*0.0004);
+    var qNum=seededRandom(p+i)*2.4+0.1;
+    cumAsk+=qNum;
+    asks.push({p:p,q:qNum.toFixed(3),cum:cumAsk});
+  }
+  for(var j=1;j<=4;j++){
+    var p2=basePrice*(1-j*0.0004);
+    var q2Num=seededRandom(p2+j)*2.4+0.1;
+    cumBid+=q2Num;
+    bids.push({p:p2,q:q2Num.toFixed(3),cum:cumBid});
+  }
+  var maxDepth=Math.max(cumAsk,cumBid,0.001);
+  var asksHtml="";
+  for(var k=asks.length-1;k>=0;k--){
+    var a=asks[k];
+    var wAsk=Math.min(100,Math.max(12,(a.cum/maxDepth)*100)).toFixed(1);
+    asksHtml+='<div class="ob-row"><div class="ob-depth-bar ob-depth-ask" style="width:'+wAsk+'%"></div><span class="down">'+fmtPrice(a.p)+'</span><span>'+a.q+'</span></div>';
+  }
+  var bidsHtml="";
+  for(var m=0;m<bids.length;m++){
+    var b=bids[m];
+    var wBid=Math.min(100,Math.max(12,(b.cum/maxDepth)*100)).toFixed(1);
+    bidsHtml+='<div class="ob-row"><div class="ob-depth-bar ob-depth-bid" style="width:'+wBid+'%"></div><span class="up">'+fmtPrice(b.p)+'</span><span>'+b.q+'</span></div>';
+  }
   document.getElementById(prefix+"ObAsks").innerHTML=asksHtml;
   document.getElementById(prefix+"ObBids").innerHTML=bidsHtml;
 }
@@ -1184,12 +2463,12 @@ function applySpotSlider(val){document.getElementById("spotSliderVal").textConte
 function setSpotPct(pct){
   document.getElementById("spotSlider").value=Math.round(pct*100);
   document.getElementById("spotSliderVal").textContent=Math.round(pct*100)+"%";
-  var sc=findCoinBySym(spotCoinSym);var avail=balance*0.7;
+  var sc=findCoinBySym(spotCoinSym);var avail=getSpotAndFutVals().spot;
   if(avail<=0||sc.price<=0)return;
   document.getElementById("spotAmtInput").value=((avail*pct)/sc.price).toFixed(5);
 }
 function syncSpotSliderFromAmt(){
-  var sc=findCoinBySym(spotCoinSym);var avail=balance*0.7;
+  var sc=findCoinBySym(spotCoinSym);var avail=getSpotAndFutVals().spot;
   var amt=parseFloat(document.getElementById("spotAmtInput").value||"0");
   if(avail>0&&sc.price>0){
     var p=Math.min(100,Math.round(((amt*sc.price)/avail)*100));
@@ -1206,48 +2485,105 @@ function setSpotSide(side){
   btn.style.color=side==="buy"?"#000":"#fff";
   btn.textContent=(side==="buy"?"Buy ":"Sell ")+spotCoinSym;
 }
+
 function executeSpotOrder(){
   var sc=findCoinBySym(spotCoinSym);
   var amt=parseFloat(document.getElementById("spotAmtInput").value||"0");
   var price=parseFloat(document.getElementById("spotPriceInput").value||sc.price);
   if(amt<=0){showToast("0");return;}
-  spotOrders.unshift({pair:spotCoinSym+"/USDT",side:spotSide.toUpperCase(),price:price,amt:amt,time:new Date().toLocaleTimeString()});
+  var orderId = Date.now() + Math.floor(Math.random()*1000);
+  spotOrders.unshift({id:orderId,pair:spotCoinSym+"/USDT",sym:spotCoinSym,side:spotSide.toUpperCase(),price:price,amt:amt,time:new Date().toLocaleTimeString()});
+  recordTradeLog({type:"SPOT "+spotSide.toUpperCase(),pair:spotCoinSym+"/USDT",result:amt+" · $"+fmtPrice(price)});
   renderSpotOrders();
   showToast(spotSide.toUpperCase()+" "+spotCoinSym);
 }
 
+function cancelSpotOrder(idx){
+  var o = spotOrders[idx];
+  if(!o) return;
+  recordTradeLog({type:"CANCEL SPOT "+o.side,pair:o.pair,result:o.amt+" · $"+fmtPrice(o.price)});
+  spotOrders.splice(idx, 1);
+  renderSpotOrders();
+  showToast(T[curLang].orderCancelledToast || "Cancelled");
+}
+
+function openSpotPriceEdit(idx){
+  var o = spotOrders[idx];
+  if(!o) return;
+  var t = T[curLang];
+  var modal = document.getElementById("posAdjustModal");
+  var title = document.getElementById("posAdjTitle");
+  var box = document.getElementById("posAdjContent");
+  title.textContent = (t.editOpenPriceBtn || "Edit Open Price") + " (" + o.pair + ")";
+  box.innerHTML =
+    '<label style="font-size:12px;color:#aeb0b3;display:block;margin-bottom:4px">'+(t.newOpenPriceLbl || "New Open Price (USDT)")+'</label>' +
+    '<input class="inp-dark" id="spotNewOpenPriceVal" type="number" step="any" value="'+o.price+'">' +
+    '<button class="confirm" onclick="saveSpotOpenPrice('+idx+')">'+(t.confirm || "Confirm")+'</button>';
+  modal.classList.add("open");
+}
+
+function saveSpotOpenPrice(idx){
+  var o = spotOrders[idx];
+  if(!o) return;
+  var newP = parseFloat(document.getElementById("spotNewOpenPriceVal").value || "0");
+  if(!newP || newP <= 0){showToast("0");return;}
+  o.price = newP;
+  recordTradeLog({type:"EDIT SPOT "+o.side,pair:o.pair,result:o.amt+" · $"+fmtPrice(newP)});
+  renderSpotOrders();
+  closePosAdjustModal();
+  showToast(T[curLang].priceUpdatedToast || "Updated");
+}
+
 function renderSpotOrders(){
+  var cntEl = document.getElementById("spotPosCount");
+  if(cntEl) cntEl.textContent = spotOrders.length;
+  var t = T[curLang];
   if(spotOrders.length===0){document.getElementById("spotOrdersList").textContent="-";return;}
-  document.getElementById("spotOrdersList").innerHTML=spotOrders.map(function(o){
-    return '<div class="coin"><div><b class="'+(o.side==='BUY'?'up':'down')+'">'+o.side+' '+o.pair+'</b><small>'+o.time+' · $'+fmtPrice(o.price)+'</small></div><div><b>'+o.amt+'</b></div></div>';
+  document.getElementById("spotOrdersList").innerHTML=spotOrders.map(function(o,idx){
+    var totalVal = (o.price * o.amt);
+    return '<div class="pos-item-box">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center">' +
+        '<div><span class="'+(o.side==='BUY'?'up':'down')+'">'+o.side+'</span> <b>'+o.pair+'</b> <small style="color:#aaa">'+o.time+'</small></div>' +
+        '<button class="close-pos-btn" onclick="cancelSpotOrder('+idx+')">'+(t.cancelOrderBtn || "Cancel")+'</button>' +
+      '</div>' +
+      '<div class="pos-details-grid">' +
+        '<div>Open Price: <b>$'+fmtPrice(o.price)+'</b></div>' +
+        '<div>Amount: <b>'+o.amt+'</b></div>' +
+        '<div>Total: <b>$'+fmtPrice(totalVal)+'</b></div>' +
+        '<div>Status: <b class="up">OPEN</b></div>' +
+      '</div>' +
+      '<div class="pos-action-row">' +
+        '<button class="pos-mini-btn" onclick="openSpotPriceEdit('+idx+')">'+(t.editOpenPriceBtn || "Edit Open Price")+'</button>' +
+        '<button class="close-pos-btn" onclick="cancelSpotOrder('+idx+')">'+(t.cancelOrderBtn || "Cancel Order")+'</button>' +
+      '</div>' +
+    '</div>';
   }).join("");
 }
 
-function toggleSpotHistory(){var card=document.getElementById("spotHistoryCard");card.style.display=card.style.display==="none"?"block":"none";}
+function toggleSpotHistory(){openTradeHistoryModal();}
 
-function toggleMarginMode(){futMarginMode=futMarginMode==="Cross"?"Isolated":"Cross";document.getElementById("marginModeBtn").textContent=futMarginMode;}
+function toggleMarginMode(){futMarginMode=futMarginMode==="Cross"?"Isolated":"Cross";document.getElementById("marginModeBtn").textContent=futMarginMode;updateBalanceUI();}
 function openLeverageModal(){document.getElementById("leverageModal").classList.add("open");}
 function closeLeverageModal(){document.getElementById("leverageModal").classList.remove("open");}
-function applyLeverage(){futLeverage=parseInt(document.getElementById("levRange").value||"20");document.getElementById("levBtn").textContent=futLeverage+"x";closeLeverageModal();}
+function applyLeverage(){futLeverage=parseInt(document.getElementById("levRange").value||"20");document.getElementById("levBtn").textContent=futLeverage+"x";closeLeverageModal();updateBalanceUI();}
 
 function applyFutSlider(val){document.getElementById("futSliderVal").textContent=val+"%";setFutPct(Number(val)/100);}
 function setFutPct(pct){
   document.getElementById("futSlider").value=Math.round(pct*100);
   document.getElementById("futSliderVal").textContent=Math.round(pct*100)+"%";
-  var avail=balance*0.3;
+  var avail=getSpotAndFutVals().fut;
   document.getElementById("futSizeInput").value=Math.max(0,(avail*pct)).toFixed(2);
 }
-
 function openFuturePos(dir){
   var margin=parseFloat(document.getElementById("futSizeInput").value||"0");
   var fc=findCoinBySym(futCoinSym);
   var entryP=parseFloat(document.getElementById("futPriceInput").value||fc.price);
   if(margin<=0){showToast("0");return;}
   futPositions.unshift({sym:fc.sym,dir:dir,lev:futLeverage,marginMode:futMarginMode,margin:margin,entry:entryP,tp:null,sl:null});
+  recordTradeLog({type:"OPEN "+dir,pair:fc.sym+"USDT "+futLeverage+"x",result:"$"+margin.toFixed(2)});
   renderFutPositions();
   showToast(dir+" "+fc.sym+" "+futLeverage+"x");
 }
-
 function closeFuturePos(idx){
   var p=futPositions[idx];
   if(!p)return;
@@ -1257,6 +2593,7 @@ function closeFuturePos(idx){
   var pnl=p.margin*p.lev*diff;
   balance=Math.max(0,balance+pnl);
   saveBalance();updateBalanceUI();
+  recordTradeLog({type:"CLOSE "+p.dir,pair:p.sym+"USDT "+p.lev+"x",result:(pnl>=0?"+":"")+pnl.toFixed(2)+"$ · $"+fmtPrice(fc.price)});
   futPositions.splice(idx,1);
   renderFutPositions();
   showToast((pnl>=0?"+":"")+pnl.toFixed(2)+"$");
@@ -1279,7 +2616,7 @@ function openPosManage(idx,type){
 }
 function closePosAdjustModal(){document.getElementById("posAdjustModal").classList.remove("open");}
 function savePosMargin(idx){var add=parseFloat(document.getElementById("addMarginVal").value||"0");if(add>0){futPositions[idx].margin+=add;renderFutPositions();showToast("+$"+add);}closePosAdjustModal();}
-function savePosTPSL(idx,kind){if(kind==="tp"){futPositions[idx].tp=parseFloat(document.getElementById("tpPriceVal").value||"0");}else{futPositions[idx].sl=parseFloat(document.getElementById("slPriceVal").value||"0");}renderFutPositions();closePosAdjustModal();showToast("✓");}
+function savePosTPSL(idx,kind){if(kind==="tp"){futPositions[idx].tp=parseFloat(document.getElementById("tpPriceVal").value||"0");}else{futPositions[idx].sl=parseFloat(document.getElementById("slPriceVal").value||"0");}renderFutPositions();closePosAdjustModal();showToast("");}
 
 function renderFutPositions(){
   document.getElementById("posCount").textContent=futPositions.length;
@@ -1314,7 +2651,7 @@ function renderFutPositions(){
   }).join("");
 }
 
-// ==================== 8. COMMUNITY FEED ====================
+// ==================== 9. COMMUNITY FEED ====================
 var luxuryAd1 = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="220" viewBox="0 0 600 220"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#141416"/><stop offset="50%" stop-color="#2a1114"/><stop offset="100%" stop-color="#111215"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f5d076"/><stop offset="100%" stop-color="#d49b35"/></linearGradient></defs><rect width="600" height="220" rx="16" fill="url(#g1)"/><circle cx="510" cy="110" r="85" fill="#e53935" opacity="0.14"/><circle cx="510" cy="110" r="55" stroke="url(#gold)" stroke-width="2" fill="none"/><text x="510" y="118" text-anchor="middle" fill="#f5d076" font-size="26" font-weight="900" font-family="sans-serif">VIP</text><rect x="28" y="28" width="94" height="24" rx="12" fill="#e53935"/><text x="75" y="44" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="sans-serif">INFINITY ELITE</text><text x="28" y="92" fill="#ffffff" font-size="26" font-weight="900" font-family="sans-serif">ZERO FEE TRADING</text><text x="28" y="124" fill="#d1d5db" font-size="14" font-family="sans-serif">Instant Execution • 125x Institutional Liquidity</text><rect x="28" y="152" width="150" height="36" rx="10" fill="url(#gold)"/><text x="103" y="175" text-anchor="middle" fill="#111" font-size="13" font-weight="900" font-family="sans-serif">JOIN INFINITY PRO</text></svg>');
 
 var luxuryAd2 = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="220" viewBox="0 0 600 220"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e1b2e"/></linearGradient><linearGradient id="redg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e53935"/><stop offset="100%" stop-color="#ff6f61"/></linearGradient></defs><rect width="600" height="220" rx="16" fill="url(#g2)"/><polygon points="460,25 560,110 460,195 360,110" fill="none" stroke="#e53935" stroke-width="2" opacity="0.5"/><text x="460" y="117" text-anchor="middle" fill="#fff" font-size="22" font-weight="900" font-family="sans-serif">$150</text><text x="28" y="48" fill="#38bdf8" font-size="12" font-weight="800" font-family="sans-serif">GLOBAL REWARDS PROGRAM</text><text x="28" y="92" fill="#ffffff" font-size="25" font-weight="900" font-family="sans-serif">INFINITY METAL CARD</text><text x="28" y="124" fill="#cbd5e1" font-size="14" font-family="sans-serif">Spend Crypto Worldwide with 5% Instant Cashback</text><rect x="28" y="152" width="145" height="36" rx="10" fill="url(#redg)"/><text x="100" y="175" text-anchor="middle" fill="#fff" font-size="13" font-weight="800" font-family="sans-serif">CLAIM REWARD</text></svg>');
@@ -1366,12 +2703,12 @@ function renderCommunityFeed(){
       (p.comments.length?'<div style="margin-top:8px;background:#1e2124;padding:8px;border-radius:8px;font-size:11px;color:#ccc">'+p.comments.map(function(c){return '<div>• '+c+'</div>';}).join("")+'</div>':'') +
       '<div class="post-actions">' +
         '<button onclick="toggleLike('+p.id+')" style="color:'+(p.liked?'#e53935':'#aeb0b3')+'">J aime '+p.likes+'</button>' +
-        '<button onclick="addComment('+p.id+')">Commenter '+p.comments.length+'</button>' +
+        '<button onclick="addComment('+p.id+')">comment💬 '+p.comments.length+'</button>' +
       '</div></div>';
   }).join("");
 }
 
-// ==================== 9. REAL CHART, SUPPORT + IMAGE, REAL QR SCANNER ====================
+// ==================== 10. REAL CHART, SUPPORT + IMAGE, REAL QR SCANNER ====================
 function openRealChart(sym){
   var c=findCoinBySym(sym);
   document.getElementById("chartModalPair").textContent=c.sym+"/USDT";
@@ -1391,6 +2728,7 @@ function sendSupportMessage(){
   var box=document.getElementById("chatMessages");
   box.innerHTML+='<div class="msg-bubble msg-user">'+txt+'</div>';
   inp.value="";box.scrollTop=box.scrollHeight;
+  renderAdminSupportInbox();
 }
 function handleSupportImage(input){
   if(!input.files||!input.files[0])return;
@@ -1402,7 +2740,6 @@ function handleSupportImage(input){
   };
   r.readAsDataURL(input.files[0]);input.value="";
 }
-
 var html5QrScanner = null;
 function openRealScanner(){
   document.getElementById("scannerFSModal").classList.add("open");
@@ -1441,19 +2778,15 @@ function scanQrFromGallery(input){
 function onQrSuccess(text){
   document.getElementById("qrResultCard").style.display="block";
   document.getElementById("qrDecodedText").textContent=text;
-  showToast("✓ QR");
+  showToast(" QR");
 }
-
 async function copyQrDecoded(){
   var t = document.getElementById("qrDecodedText").textContent;
   try{await navigator.clipboard.writeText(t);}catch(e){}
   showToast(T[curLang].copied);
 }
-function openServicesPopup(){document.getElementById("servicesPopupModal").classList.add("open");}
-function closeServicesPopup(){document.getElementById("servicesPopupModal").classList.remove("open");}
-function openServiceAction(key){showToast(T[curLang][key]||key);}
 
-// ==================== 10. TABS & LIVE BINANCE WEBSOCKET ====================
+// ==================== 11. TABS & LIVE BINANCE WEBSOCKET ====================
 function showTab(tab){
   ["homeView","marketsView","spotView","futuresView","walletView"].forEach(function(v){document.getElementById(v).style.display="none";});
   ["btnHome","btnMarkets","btnSpot","btnFutures","btnWallet"].forEach(function(b){document.getElementById(b).classList.remove("active");});
@@ -1471,7 +2804,7 @@ syncGoogleHeaderUI();
 buildLangs();setLang("fr");renderHomeList();renderMarketsList();updateBalanceUI();updateSwapUI();updateTradeHeaders(true);loadRealImages();
 
 var lastRender=0;
-function applyLivePrice(sym,price,chg){var c=coins.find(function(x){return x.sym===sym;});if(!c)return;c.price=price;c.chg=chg;c.live=true;}
+function applyLivePrice(sym,price,chg){var c=coins.find(function(x){return x.sym===sym;});if(!c || c.live)return;c.price=price;c.chg=chg;}
 function refreshLiveUI(){
   var now=Date.now();if(now-lastRender<800)return;lastRender=now;
   try{renderHomeList();renderMarketsList();}catch(e){}
@@ -1488,10 +2821,35 @@ function refreshLiveUI(){
 }
 
 fetch('https://api.binance.com/api/v3/ticker/24hr').then(function(r){return r.json();}).then(function(list){
-  list.forEach(function(it){if(!it.symbol.endsWith('USDT'))return;var sym=it.symbol.replace('USDT','');var p=parseFloat(it.lastPrice);var chg=parseFloat(it.priceChangePercent);if(p>0&&isFinite(chg))applyLivePrice(sym,p,chg);});
+  var map = {};
+  list.forEach(function(it){
+    if(!it.symbol.endsWith('USDT'))return;
+    var sym=it.symbol.replace('USDT','');
+    var p=parseFloat(it.lastPrice);
+    var chg=parseFloat(it.priceChangePercent);
+    if(p>0&&isFinite(chg)){ map[sym]={p:p,chg:chg}; applyLivePrice(sym,p,chg); }
+  });
+  if(map["RNDR"] && (!coins.find(function(x){return x.sym==="RENDER";}) || !coins.find(function(x){return x.sym==="RENDER";}).live)){
+    applyLivePrice("RENDER", map["RNDR"].p, map["RNDR"].chg);
+  }
   ['USDT','USDC','DAI'].forEach(function(s){applyLivePrice(s,1,0.01);});
   refreshLiveUI();updateTradeHeaders(true);
 }).catch(function(){});
+
+fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=false")
+  .then(function(r){return r.json();})
+  .then(function(list){
+    if(!Array.isArray(list)) return;
+    list.forEach(function(it){
+      var sym=(it.symbol||"").toUpperCase();
+      if(sym && it.image) IMG_MAP[sym]=it.image;
+      var target = coins.find(function(x){return x.sym===sym;});
+      if(target && !target.live && typeof it.current_price === "number" && it.current_price > 0){
+        applyLivePrice(sym, it.current_price, Number(it.price_change_percentage_24h || 0));
+      }
+    });
+    refreshLiveUI();
+  }).catch(function(){});
 
 function connectLive(){
   try{
@@ -1508,6 +2866,208 @@ function connectLive(){
   }catch(e){setTimeout(connectLive,2000);}
 }
 connectLive();
+</script>
+<!-- PATCH V5 FINAL - نحي V4 و PATCH WHITE RING وحط هاذا برك -->
+<style>
+  .final-coin-img{
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    border-radius: 50% !important;
+    object-fit: contain !important;
+    background: transparent !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    display: block !important;
+  }
+  .final-coin-wrap{
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+</style>
+<script>
+(function(){
+  var CMC = {
+    BTC:1, ETH:1027, USDT:825, USDC:3408, BNB:1839, XRP:52, SOL:5426, DOGE:74, ADA:2010, TRX:1958,
+    AVAX:5805, LINK:1975, DOT:6636, TON:11419, SHIB:5994, UNI:7083, ATOM:3794, LTC:2, BCH:1831, XLM:512,
+    NEAR:6535, APT:21794, ARB:11841, OP:11840, FIL:2280, ICP:8916, AAVE:7278, ALGO:4030, SUI:20947, PEPE:24478,
+    ETC:1321, ZEC:1437, XMR:328, DAI:2308, WBTC:3717, NEO:131, EGLD:6892, MATIC:3890, HBAR:4642, VET:3077,
+    MKR:1518, GRT:6719, SAND:6783, MANA:1966, AXS:8020, THETA:2416, EOS:1765, KSM:5034, FLOW:4558, XTZ:2011,
+    CHZ:4066, ENJ:2130, BAT:1697, ZIL:2469, COMP:5692, SNX:2586, CRV:6538, SUSHI:6758, YFI:5728, "1INCH":8104,
+    LDO:22313, RUNE:4157, KAVA:4846, QTUM:1684, WAVES:1274, DASH:131, ZRX:1896, OMG:1808, IOTA:1720, ONT:1497,
+    ICX:2099, LSK:2805, SC:93, DGB:42, RVN:4703, NANO:2934, XEM:873, STEEM:1913, HIVE:5370, KNC:944, BNT:1727,
+    REN:2539, UMA:7858, BAND:4679, STORJ:1776, ANKR:6785, CELO:5567, MINA:9352, AR:5632, SKL:5691, CTSI:5444,
+    FET:2181, OCEAN:4269, AGIX:3448, ROSE:7653, ONE:3944, IOST:2405, AUDIO:7455, GMT:18069, GAL:13813, ENS:13803,
+    DYDX:8269, IMX:10603, STX:4847, CFX:13079, SEI:23149, TIA:22861, PYTH:23508, JUP:29210, WIF:28752, BONK:23280,
+    FLOKI:10804, ORDI:25028, INJ:7226, RNDR:5690, GALA:7080, FTM:3513, KAS:22854, TAO:22974, ONDO:26972, STRK:22633,
+    ZK:29047, ZRO:28662, NOT:28850, DOGS:29148, POPCAT:28782, BOME:28648, ENA:23165, ETHFI:29256, WLD:22344, POL:28362, S:28805, BEAM:24145, XAI:26670, PIXEL:28555, AEVO:28054, SAGA:29333
+  };
+
+  function fixOnce(){
+    document.querySelectorAll('div, span').forEach(function(el){
+      if(el.dataset.v5) return;
+      if(el.querySelector('img')) return;
+      var txt = (el.textContent||"").trim();
+      if(!txt || txt.length<2 || txt.length>6) return;
+      if(txt.indexOf('/')>-1 || txt.indexOf(' ')>-1) return;
+      var sym = txt.toUpperCase();
+      if(!CMC[sym]) return;
+      var w = el.offsetWidth, h = el.offsetHeight;
+      if(w<15 || w>55 || h<15 || h>55) return;
+      el.dataset.v5 = "1";
+      el.className = el.className + " final-coin-wrap";
+      el.innerHTML = '';
+      var img = document.createElement('img');
+      img.className = 'final-coin-img';
+      img.src = "https://s2.coinmarketcap.com/static/img/coins/64x64/"+CMC[sym]+".png";
+      img.onerror = function(){ this.src = "https://cryptoicons.org/api/icon/"+sym.toLowerCase()+"/200"; this.onerror=null; };
+      el.appendChild(img);
+    });
+  }
+
+  // نخدم مرة وحدة + كي يتبدل DOM، بلا setInterval
+  fixOnce();
+  var obs = new MutationObserver(function(){ fixOnce(); });
+  obs.observe(document.body, {childList:true, subtree:true});
+
+  // أسعار - مرة كل 15 ثانية برك، بلا ما نعاود نرسم كلش
+  function fetchPrices(){
+    if(!window.coins) return;
+    var syms = window.coins.slice(0,134).map(function(c){ return '"'+c.sym+'USDT"'; }).join(',');
+    fetch('https://data-api.binance.vision/api/v3/ticker/24hr?symbols=['+syms+']')
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        if(!Array.isArray(data)) return;
+        var map = {};
+        data.forEach(function(t){ map[t.symbol.replace('USDT','')] = {p:parseFloat(t.lastPrice), c:parseFloat(t.priceChangePercent)}; });
+        window.coins.forEach(function(co){ if(map[co.sym]){ co.price=map[co.sym].p; co.chg=map[co.sym].c; co.live=true; } });
+      }).catch(function(){});
+  }
+  fetchPrices();
+  setInterval(fetchPrices, 15000);
+  console.log("PATCH V5 ACTIVE");
+})();
+</script>
+<!-- PATCH V5 FINAL - نحي V4 و PATCH WHITE RING وحط هاذا برك -->
+<style>
+  .final-coin-img{
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    border-radius: 50% !important;
+    object-fit: contain !important;
+    background: transparent !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    display: block !important;
+  }
+  .final-coin-wrap{
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+</style>
+<script>
+(function(){
+  var CMC = {
+    BTC:1, ETH:1027, USDT:825, USDC:3408, BNB:1839, XRP:52, SOL:5426, DOGE:74, ADA:2010, TRX:1958,
+    AVAX:5805, LINK:1975, DOT:6636, TON:11419, SHIB:5994, UNI:7083, ATOM:3794, LTC:2, BCH:1831, XLM:512,
+    NEAR:6535, APT:21794, ARB:11841, OP:11840, FIL:2280, ICP:8916, AAVE:7278, ALGO:4030, SUI:20947, PEPE:24478,
+    ETC:1321, ZEC:1437, XMR:328, DAI:2308, WBTC:3717, NEO:131, EGLD:6892, MATIC:3890, HBAR:4642, VET:3077,
+    MKR:1518, GRT:6719, SAND:6783, MANA:1966, AXS:8020, THETA:2416, EOS:1765, KSM:5034, FLOW:4558, XTZ:2011,
+    CHZ:4066, ENJ:2130, BAT:1697, ZIL:2469, COMP:5692, SNX:2586, CRV:6538, SUSHI:6758, YFI:5728, "1INCH":8104,
+    LDO:22313, RUNE:4157, KAVA:4846, QTUM:1684, WAVES:1274, DASH:131, ZRX:1896, OMG:1808, IOTA:1720, ONT:1497,
+    ICX:2099, LSK:2805, SC:93, DGB:42, RVN:4703, NANO:2934, XEM:873, STEEM:1913, HIVE:5370, KNC:944, BNT:1727,
+    REN:2539, UMA:7858, BAND:4679, STORJ:1776, ANKR:6785, CELO:5567, MINA:9352, AR:5632, SKL:5691, CTSI:5444,
+    FET:2181, OCEAN:4269, AGIX:3448, ROSE:7653, ONE:3944, IOST:2405, AUDIO:7455, GMT:18069, GAL:13813, ENS:13803,
+    DYDX:8269, IMX:10603, STX:4847, CFX:13079, SEI:23149, TIA:22861, PYTH:23508, JUP:29210, WIF:28752, BONK:23280,
+    FLOKI:10804, ORDI:25028, INJ:7226, RNDR:5690, GALA:7080, FTM:3513, KAS:22854, TAO:22974, ONDO:26972, STRK:22633,
+    ZK:29047, ZRO:28662, NOT:28850, DOGS:29148, POPCAT:28782, BOME:28648, ENA:23165, ETHFI:29256, WLD:22344, POL:28362, S:28805, BEAM:24145, XAI:26670, PIXEL:28555, AEVO:28054, SAGA:29333
+  };
+
+  function fixOnce(){
+    document.querySelectorAll('div, span').forEach(function(el){
+      if(el.dataset.v5) return;
+      if(el.querySelector('img')) return;
+      var txt = (el.textContent||"").trim();
+      if(!txt || txt.length<2 || txt.length>6) return;
+      if(txt.indexOf('/')>-1 || txt.indexOf(' ')>-1) return;
+      var sym = txt.toUpperCase();
+      if(!CMC[sym]) return;
+      var w = el.offsetWidth, h = el.offsetHeight;
+      if(w<15 || w>55 || h<15 || h>55) return;
+      el.dataset.v5 = "1";
+      el.className = el.className + " final-coin-wrap";
+      el.innerHTML = '';
+      var img = document.createElement('img');
+      img.className = 'final-coin-img';
+      img.src = "https://s2.coinmarketcap.com/static/img/coins/64x64/"+CMC[sym]+".png";
+      img.onerror = function(){ this.src = "https://cryptoicons.org/api/icon/"+sym.toLowerCase()+"/200"; this.onerror=null; };
+      el.appendChild(img);
+    });
+  }
+
+  // نخدم مرة وحدة + كي يتبدل DOM، بلا setInterval
+  fixOnce();
+  var obs = new MutationObserver(function(){ fixOnce(); });
+  obs.observe(document.body, {childList:true, subtree:true});
+
+  // أسعار - مرة كل 15 ثانية برك، بلا ما نعاود نرسم كلش
+  function fetchPrices(){
+    if(!window.coins) return;
+    var syms = window.coins.slice(0,134).map(function(c){ return '"'+c.sym+'USDT"'; }).join(',');
+    fetch('https://data-api.binance.vision/api/v3/ticker/24hr?symbols=['+syms+']')
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        if(!Array.isArray(data)) return;
+        var map = {};
+        data.forEach(function(t){ map[t.symbol.replace('USDT','')] = {p:parseFloat(t.lastPrice), c:parseFloat(t.priceChangePercent)}; });
+        window.coins.forEach(function(co){ if(map[co.sym]){ co.price=map[co.sym].p; co.chg=map[co.sym].c; co.live=true; } });
+      }).catch(function(){});
+  }
+  fetchPrices();
+  setInterval(fetchPrices, 15000);
+  console.log("PATCH V5 ACTIVE");
+})();
+</script>
+<!-- PATCH V5 FINAL - END -->
+<script src="config.js"></script>
+<script src="upstash.js"></script>
+<script src="db.js"></script>
+<!-- PATCH UPSTASH - تحميل وحفظ أوتوماتيك -->
+<script>
+// كي تفتح المنصة، جيب العملات من Upstash
+window.addEventListener("load", async function(){
+  try{
+    const saved = await loadCoinsFromDB();
+    if(saved && saved.length > 0){
+      console.log("Upstash: تم تحميل العملات", saved.length);
+      if(typeof renderCoins === "function") renderCoins();
+      if(typeof renderMarket === "function") renderMarket();
+    }
+  }catch(e){ console.log("Upstash load error", e); }
+});
+
+// كي تزيد عملة، احفظها في Upstash أوتوماتيك
+const _oldPush = Array.prototype.push;
+coins.push = function(){
+  const r = _oldPush.apply(this, arguments);
+  saveCoinsToDB();
+  return r;
+};
 </script>
 </body>
 </html>
