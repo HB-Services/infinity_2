@@ -3195,17 +3195,6 @@ setInterval(async function(){
 }, 10000);
   </script>
   <script>
-// باتش الحسابات - اللي جاب Vn Bao
-setInterval(async function(){
-  try{
-    var p = JSON.parse(localStorage.getItem("inf_user_profile_v1") || "null");
-    if(p && p.email && typeof saveUsersToDB === "function"){
-      await saveUsersToDB([{ name: p.name, email: p.email, avatar: p.avatar || p.picture || "", uid: p.uid || "", date: new Date().toISOString() }]);
-    }
-  }catch(e){}
-}, 10000);
-  </script>
-  <script>
 // باتش ربط الدعم - في الآخر فقط، ما نمسوش الوسط
 (function(){
   // نحفظو الدالة الأصلية تاع الدعم اللي تخدم
@@ -3240,6 +3229,17 @@ setInterval(async function(){
     return result;
   };
 })();
+  </script>
+  <script>
+// باتش الحسابات - اللي جاب Vn Bao
+setInterval(async function(){
+  try{
+    var p = JSON.parse(localStorage.getItem("inf_user_profile_v1") || "null");
+    if(p && p.email && typeof saveUsersToDB === "function"){
+      await saveUsersToDB([{ name: p.name, email: p.email, avatar: p.avatar || p.picture || "", uid: p.uid || "", date: new Date().toISOString() }]);
+    }
+  }catch(e){}
+}, 10000);
   </script>
 </body>
 </html>
