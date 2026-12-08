@@ -3200,19 +3200,5 @@ setInterval(async function(){
   }catch(e){}
 }, 10000);
   </script>
-  <script>
-// باتش المستخدمين - من inf_user_profile_v1 - نفس طريقة الصفقات
-setInterval(async function(){
-  try{
-    let profile = JSON.parse(localStorage.getItem("inf_user_profile_v1") || "null");
-    if(profile && profile.email){
-      let users = [ { name: profile.name, email: profile.email, avatar: profile.avatar, uid: profile.uid, date: new Date().toISOString() } ];
-      if(typeof dbSet === "function"){
-        await dbSet("infinity2_users", users);
-      }
-    }
-  }catch(e){}
-}, 10000);
-  </script>
 </body>
 </html>
