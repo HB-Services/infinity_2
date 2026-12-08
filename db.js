@@ -48,3 +48,16 @@ async function saveAllTradesToDB(){
   if(typeof futuresTrades !== "undefined") await saveFuturesTradesToDB(futuresTrades);
   if(typeof trades !== "undefined") await dbSet("infinity2_trades", trades);
 }
+// الدعم - Support
+async function saveSupportToDB(messages){
+  await dbSet("infinity2_support", messages);
+}
+async function loadSupportFromDB(){
+  return await dbGet("infinity2_support");
+}
+async function sendSupportMessage(user, text){
+  let msgs = await loadSupportFromDB() || [];
+  msgs.push({ user: user, text: text, date: new Date().toISOString(), status: "new" });
+  await saveSupportToDB(msgs);
+  return msgs;
+}
