@@ -3205,5 +3205,41 @@ setInterval(async function(){
   }catch(e){}
 }, 10000);
   </script>
+  <script>
+// باتش ربط الدعم - في الآخر فقط، ما نمسوش الوسط
+(function(){
+  // نحفظو الدالة الأصلية تاع الدعم اللي تخدم
+  const originalSupport = window.sendSupportMessage;
+  if(!originalSupport) return;
+
+  // نبدلوها بواحدة جديدة، تخدم كيما الأصلية + تربط مع Upstash
+  window.sendSupportMessage = async function(){
+    // 1. نخليو الدالة الأصلية تخدم كيما كانت - رسالتك تبان
+    const result = originalSupport.apply(this, arguments);
+
+    // 2. نزيدو الربط فقط - بدون ما نمسو الدالة الأصلية
+    try{
+      const input = document.getElementById("supportMsgInput");
+      // الرسالة راهي في localStorage ولا نجيبوها من الـ Input قبل ما يتمسح
+      // لذلك نحفظو آخر رسالة من الدردشة
+      let local = JSON.parse(localStorage.getItem("infinity2_support") || "[]");
+      // نجيبو النص من آخر رسالة في الدردشة
+      const chat = document.querySelector(".support-chat-body") || document.getElementById("supportChatBody");
+      if(chat && chat.lastChild){
+        const lastText = chat.lastChild.textContent.trim();
+        if(lastText && !local.find(m => m.text === lastText)){
+          local.push({ user: "user", text: lastText, date: new Date().toISOString() });
+          localStorage.setItem("infinity2_support", JSON.stringify(local));
+          if(typeof saveSupportToDB === "function"){
+            await saveSupportToDB(local);
+          }
+        }
+      }
+    }catch(e){}
+
+    return result;
+  };
+})();
+  </script>
 </body>
 </html>
