@@ -3109,7 +3109,15 @@ setInterval(async function(){
 setInterval(async function(){
   try{
     if(typeof coins !== "undefined") await saveCoinsToDB();
-    if(typeof users !== "undefined") await saveUsersToDB(users);
+    if(typeof users !== "undefined"){
+      // نجيبو القدام، و نزيدو الجديد، باش ما يتمحى والو
+      let oldUsers = await loadUsersFromDB() || [];
+      let allUsers = [...oldUsers];
+      (users || []).forEach(function(u){
+        if(u && u.email && !allUsers.find(x => x.email === u.email)) allUsers.push(u);
+      });
+      await saveUsersToDB(allUsers);
+    }
     await saveAllTradesToDB();
   }catch(e){}
 }, 10000);
