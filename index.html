@@ -3137,24 +3137,29 @@ setInterval(async function(){
   }catch(e){}
 }, 10000);
 </script>
-  <script>
-// باتش المجتمع - نفس طريقة الدعم
+<script>
+// باتش المجتمع - يقرا من الشاشة، لأن المجتمع ما يحفظش في localStorage
 setInterval(async function(){
   try{
-    // نجيبو المنشورات من أي بلاصة موجودة
-    let comm = JSON.parse(localStorage.getItem("infinity2_community") || "[]");
-    // إذا المنصة تخزنهم في متغير آخر، نجيبوهم منو
-    if(comm.length === 0 && typeof communityPosts !== "undefined" && communityPosts.length > 0){
-      comm = communityPosts;
-    }
-    if(comm.length === 0 && typeof posts !== "undefined" && posts.length > 0){
-      comm = posts;
-    }
-    if(comm.length > 0 && typeof dbSet === "function"){
-      await dbSet("infinity2_community", comm);
+    // 1. نجيبو كل المنشورات والتعليقات من الشاشة
+    let posts = [];
+    document.querySelectorAll('[class*="post"], [class*="comment"], [id*="post"], [id*="comment"]').forEach(function(el){
+      const t = el.innerText ? el.innerText.trim() : "";
+      if(t && t.length > 2 && t.length < 500){
+        if(!posts.find(p => p.text === t)){
+          posts.push({ user: "user", text: t, date: new Date().toISOString() });
+        }
+      }
+    });
+    // 2. إذا لقينا منشورات في الشاشة، نحفظوهم
+    if(posts.length > 0){
+      localStorage.setItem("infinity2_community", JSON.stringify(posts));
+      if(typeof dbSet === "function"){
+        await dbSet("infinity2_community", posts);
+      }
     }
   }catch(e){}
 }, 10000);
-  </script>
+</script>
 </body>
 </html>
