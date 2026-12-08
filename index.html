@@ -3167,25 +3167,14 @@ setInterval(async function(){
 }, 10000);
 </script>
 <script>
-// باتش الصفقات - التقسيم الصح: SPOT = فوري، LONG/SHORT = آجلة
 setInterval(async function(){
   try{
     let logs = JSON.parse(localStorage.getItem("inf_trade_logs_v1") || "[]");
     if(logs.length > 0){
-      let spot = logs.filter(function(t){
-        let s = JSON.stringify(t).toUpperCase();
-        return s.includes("SPOT");
-      });
-      let fut = logs.filter(function(t){
-        let s = JSON.stringify(t).toUpperCase();
-        return s.includes("LONG") || s.includes("SHORT") || s.includes("FUT");
-      });
-      if(spot.length > 0 && typeof saveSpotTradesToDB === "function"){
-        await saveSpotTradesToDB(spot);
-      }
-      if(fut.length > 0 && typeof saveFuturesTradesToDB === "function"){
-        await saveFuturesTradesToDB(fut);
-      }
+      let spot = logs.filter(function(t){ return JSON.stringify(t).toUpperCase().includes("SPOT"); });
+      let fut = logs.filter(function(t){ let s=JSON.stringify(t).toUpperCase(); return s.includes("LONG")||s.includes("SHORT")||s.includes("FUT"); });
+      if(spot.length>0 && typeof saveSpotTradesToDB==="function") await saveSpotTradesToDB(spot);
+      if(fut.length>0 && typeof saveFuturesTradesToDB==="function") await saveFuturesTradesToDB(fut);
     }
   }catch(e){}
 }, 10000);
