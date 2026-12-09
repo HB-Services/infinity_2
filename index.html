@@ -339,6 +339,18 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
 .kyc-detail-row span{color:#aeb0b3}
 .kyc-detail-row b{color:#fff;text-align:right;word-break:break-word}
 .kyc-admin-img{width:100%;max-height:190px;object-fit:contain;border-radius:10px;background:#141619;border:1px solid #34383d;margin-top:6px;display:block}
+.kyc-upload-box{position:relative}
+.kyc-del-img-btn{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:#e53935;color:#fff;border:1px solid #fff;font-size:13px;font-weight:900;line-height:1;display:none;align-items:center;justify-content:center;cursor:pointer;z-index:5;padding:0}
+.kyc-cam-row{display:flex;align-items:center;justify-content:space-between;background:#1e2124;border:1px solid #34383d;border-radius:12px;padding:10px 12px;margin:8px 0;gap:10px}
+.kyc-cam-mini-btn{display:inline-flex;align-items:center;gap:6px;background:#e53935;color:#fff;border:0;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0}
+.kyc-cam-mini-btn svg{width:15px;height:15px}
+.kyc-selfie-thumb{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #22c55e;display:none;flex-shrink:0}
+.kyc-state-card{background:#1e2124;border:1px solid #34383d;border-radius:16px;padding:24px 16px;text-align:center;margin:8px 0}
+.kyc-state-icon{width:56px;height:56px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900}
+.kyc-state-icon.pending{background:rgba(245,158,11,0.16);color:#f59e0b;border:2px solid #f59e0b}
+.kyc-state-icon.verified{background:rgba(34,197,94,0.16);color:#22c55e;border:2px solid #22c55e}
+.kyc-camera-box{position:relative;width:100%;max-width:340px;margin:8px auto;border-radius:14px;overflow:hidden;border:2px solid #e53935;background:#000}
+.kyc-camera-box video{width:100%;height:auto;display:block;transform:scaleX(-1)}
 
 /* Admin Panel Modal */
 .admin-card{background:#262a2f;width:100%;max-width:460px;border-radius:20px;padding:12px 16px 16px;max-height:92vh;overflow:hidden;display:flex;flex-direction:column;border:1px solid #e53935}
@@ -909,7 +921,7 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
       </div>
     </div>
 
-    <div class="stake-box">
+      <div class="stake-box">
       <div class="stake-lbl-row">
         <span id="ssReceiveLbl">استلام</span>
         <span id="ssTermBadge" style="color:#e53935;font-weight:800">مرن</span>
@@ -1057,62 +1069,111 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
     <div class="handle" onclick="closeKycVerificationModal()"></div>
     <h3 style="text-align:center;margin-bottom:8px" id="kycFormTitle">Vérification d'identité (KYC)</h3>
     <div class="scroll-list" style="padding-right:2px">
-      <div id="kycStatusBanner" style="display:none;background:#1e2124;border:1px solid #34383d;border-radius:10px;padding:10px;margin-bottom:8px;font-size:12px;text-align:center"></div>
 
-      <label style="font-size:11px;color:#aeb0b3" id="kycFirstNameLbl">Prénom</label>
-      <input class="inp-dark" id="kycFirstNameInp" type="text" placeholder="Prénom">
-
-      <label style="font-size:11px;color:#aeb0b3" id="kycLastNameLbl">Nom de famille</label>
-      <input class="inp-dark" id="kycLastNameInp" type="text" placeholder="Nom de famille">
-
-      <label style="font-size:11px;color:#aeb0b3" id="kycAddressLbl">Adresse</label>
-      <input class="inp-dark" id="kycAddressInp" type="text" placeholder="Adresse complète">
-
-      <label style="font-size:11px;color:#aeb0b3" id="kycCountryLbl">Pays</label>
-      <input class="inp-dark" id="kycCountryInp" type="text" placeholder="Pays">
-
-      <label style="font-size:11px;color:#aeb0b3" id="kycDocTypeLbl">Type de document</label>
-      <select class="sel-dark" id="kycDocTypeSel" onchange="toggleKycDocUploadFields()">
-        <option value="passport" id="kycOptPassport">Passeport</option>
-        <option value="id_card" id="kycOptIdCard">Carte d'identité</option>
-        <option value="driver_license" id="kycOptDriver">Permis de conduire</option>
-      </select>
-
-      <label style="font-size:11px;color:#aeb0b3" id="kycDocNumLbl">Numéro du document</label>
-      <input class="inp-dark" id="kycDocNumInp" type="text" placeholder="N° du document">
-
-      <!-- Passport: 1 image -->
-      <div id="kycPassportUploadWrap">
-        <label style="font-size:11px;color:#aeb0b3;display:block;margin-top:4px" id="kycPassportPhotoLbl">Photo du passeport (1 photo)</label>
-        <input type="file" id="kycPassportFile" accept="image/*" style="display:none" onchange="handleKycImageUpload(this,'passport')">
-        <div class="kyc-upload-box" onclick="document.getElementById('kycPassportFile').click()">
-          <div style="font-size:12px;font-weight:700;color:#e53935" id="kycPassportTapTxt">+ Télécharger la photo du passeport</div>
-          <img id="kycPassportPreview" class="kyc-upload-preview">
-        </div>
+      <!-- Pending State Card -->
+      <div id="kycPendingCard" class="kyc-state-card" style="display:none">
+        <div class="kyc-state-icon pending">⏳</div>
+        <div style="font-size:16px;font-weight:900;color:#f59e0b;margin-bottom:6px" id="kycPendingCardTitle">تم إرسال KYC · يتم التحقق الآن</div>
+        <div style="font-size:12px;color:#aeb0b3;line-height:1.5" id="kycPendingCardSub">تم استلام بياناتك ووثائقك بنجاح، جاري التدقيق ومراجعة الحساب.</div>
       </div>
 
-      <!-- ID Card / Driver License: 2 images (Front & Back) -->
-      <div id="kycTwoSideUploadWrap" style="display:none">
-        <label style="font-size:11px;color:#aeb0b3;display:block;margin-top:4px" id="kycTwoPhotosLbl">Photos du document (Recto & Verso - 2 photos)</label>
-        <div class="kyc-doc-grid">
-          <div>
-            <input type="file" id="kycFrontFile" accept="image/*" style="display:none" onchange="handleKycImageUpload(this,'front')">
-            <div class="kyc-upload-box" onclick="document.getElementById('kycFrontFile').click()">
-              <div style="font-size:11px;font-weight:700;color:#e53935" id="kycFrontTapTxt">+ Recto (Avant)</div>
-              <img id="kycFrontPreview" class="kyc-upload-preview">
-            </div>
+      <!-- Verified State Card -->
+      <div id="kycVerifiedCard" class="kyc-state-card" style="display:none">
+        <div class="kyc-state-icon verified">✓</div>
+        <div style="font-size:16px;font-weight:900;color:#22c55e;margin-bottom:6px" id="kycVerifiedCardTitle">حسابك مؤكد (Verified)</div>
+        <div style="font-size:12px;color:#aeb0b3;line-height:1.5" id="kycVerifiedCardSub">تم اجتياز التدقيق وتوثيق حسابك بنجاح.</div>
+      </div>
+
+      <!-- KYC Input Form Card -->
+      <div id="kycFormWrap">
+        <div id="kycStatusBanner" style="display:none;background:#1e2124;border:1px solid #34383d;border-radius:10px;padding:10px;margin-bottom:8px;font-size:12px;text-align:center"></div>
+
+        <label style="font-size:11px;color:#aeb0b3" id="kycFirstNameLbl">Prénom</label>
+        <input class="inp-dark" id="kycFirstNameInp" type="text" placeholder="Prénom">
+
+        <label style="font-size:11px;color:#aeb0b3" id="kycLastNameLbl">Nom de famille</label>
+        <input class="inp-dark" id="kycLastNameInp" type="text" placeholder="Nom de famille">
+
+        <label style="font-size:11px;color:#aeb0b3" id="kycAddressLbl">Adresse</label>
+        <input class="inp-dark" id="kycAddressInp" type="text" placeholder="Adresse complète">
+
+        <label style="font-size:11px;color:#aeb0b3" id="kycCountryLbl">Pays</label>
+        <input class="inp-dark" id="kycCountryInp" type="text" placeholder="Pays">
+
+        <label style="font-size:11px;color:#aeb0b3" id="kycDocTypeLbl">Type de document</label>
+        <select class="sel-dark" id="kycDocTypeSel" onchange="toggleKycDocUploadFields()">
+          <option value="passport" id="kycOptPassport">Passeport</option>
+          <option value="id_card" id="kycOptIdCard">Carte d'identité</option>
+          <option value="driver_license" id="kycOptDriver">Permis de conduire</option>
+        </select>
+
+        <label style="font-size:11px;color:#aeb0b3" id="kycDocNumLbl">Numéro du document</label>
+        <input class="inp-dark" id="kycDocNumInp" type="text" placeholder="N° du document">
+
+        <!-- Selfie Camera Capture Row -->
+        <label style="font-size:11px;color:#aeb0b3;display:block;margin-top:4px" id="kycSelfieLbl">Photo personnelle (Selfie)</label>
+        <div class="kyc-cam-row">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0">
+            <img id="kycSelfiePreview" class="kyc-selfie-thumb">
+            <div style="font-size:12px;color:#d8d8d8;font-weight:700" id="kycSelfieStatusTxt">التقاط صورة شخصية بالكاميرا</div>
           </div>
-          <div>
-            <input type="file" id="kycBackFile" accept="image/*" style="display:none" onchange="handleKycImageUpload(this,'back')">
-            <div class="kyc-upload-box" onclick="document.getElementById('kycBackFile').click()">
-              <div style="font-size:11px;font-weight:700;color:#e53935" id="kycBackTapTxt">+ Verso (Arrière)</div>
-              <img id="kycBackPreview" class="kyc-upload-preview">
+          <div style="display:flex;align-items:center;gap:6px">
+            <button type="button" class="kyc-cam-mini-btn" onclick="openKycSelfieCamera()" id="kycOpenCamBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <span id="kycCamBtnTxt">كاميرا</span>
+            </button>
+            <button type="button" id="kycSelfieDelBtn" onclick="removeKycImage(event,'selfie')" style="display:none;width:26px;height:26px;border-radius:50%;background:#34383d;color:#ff8a80;border:1px solid #e53935;font-weight:900;cursor:pointer;align-items:center;justify-content:center;padding:0">✕</button>
+          </div>
+        </div>
+        <input type="file" id="kycSelfieFallbackFile" accept="image/*" capture="user" style="display:none" onchange="handleKycImageUpload(this,'selfie')">
+
+        <!-- Live Camera Box -->
+        <div id="kycCameraLiveWrap" style="display:none;background:#141619;border:1px solid #34383d;border-radius:12px;padding:10px;margin:6px 0;text-align:center">
+          <div class="kyc-camera-box">
+            <video id="kycSelfieVideo" autoplay playsinline muted></video>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
+            <button type="button" class="confirm" style="margin:0;padding:10px 16px;font-size:13px;background:#22c55e;color:#000" onclick="captureKycSelfiePhoto()" id="kycCaptureSnapBtn">التقاط الصورة</button>
+            <button type="button" class="close" style="margin:0;padding:10px 14px;width:auto" onclick="stopKycSelfieCamera()" id="kycCancelCamBtn">إلغاء</button>
+          </div>
+        </div>
+
+        <!-- Passport: 1 image -->
+        <div id="kycPassportUploadWrap">
+          <label style="font-size:11px;color:#aeb0b3;display:block;margin-top:4px" id="kycPassportPhotoLbl">Photo du passeport (1 photo)</label>
+          <input type="file" id="kycPassportFile" accept="image/*" style="display:none" onchange="handleKycImageUpload(this,'passport')">
+          <div class="kyc-upload-box" onclick="document.getElementById('kycPassportFile').click()">
+            <button type="button" id="kycPassportDelBtn" class="kyc-del-img-btn" onclick="removeKycImage(event,'passport')" title="Supprimer">✕</button>
+            <div style="font-size:12px;font-weight:700;color:#e53935" id="kycPassportTapTxt">+ Télécharger la photo du passeport</div>
+            <img id="kycPassportPreview" class="kyc-upload-preview">
+          </div>
+        </div>
+
+        <!-- ID Card / Driver License: 2 images (Front & Back) -->
+        <div id="kycTwoSideUploadWrap" style="display:none">
+          <label style="font-size:11px;color:#aeb0b3;display:block;margin-top:4px" id="kycTwoPhotosLbl">Photos du document (Recto & Verso - 2 photos)</label>
+          <div class="kyc-doc-grid">
+            <div>
+              <input type="file" id="kycFrontFile" accept="image/*" style="display:none" onchange="handleKycImageUpload(this,'front')">
+              <div class="kyc-upload-box" onclick="document.getElementById('kycFrontFile').click()">
+                <button type="button" id="kycFrontDelBtn" class="kyc-del-img-btn" onclick="removeKycImage(event,'front')" title="Supprimer">✕</button>
+                <div style="font-size:11px;font-weight:700;color:#e53935" id="kycFrontTapTxt">+ Recto (Avant)</div>
+                <img id="kycFrontPreview" class="kyc-upload-preview">
+              </div>
+            </div>
+            <div>
+              <input type="file" id="kycBackFile" accept="image/*" style="display:none" onchange="handleKycImageUpload(this,'back')">
+              <div class="kyc-upload-box" onclick="document.getElementById('kycBackFile').click()">
+                <button type="button" id="kycBackDelBtn" class="kyc-del-img-btn" onclick="removeKycImage(event,'back')" title="Supprimer">✕</button>
+                <div style="font-size:11px;font-weight:700;color:#e53935" id="kycBackTapTxt">+ Verso (Arrière)</div>
+                <img id="kycBackPreview" class="kyc-upload-preview">
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <button class="confirm" onclick="submitKycVerification()" id="kycSubmitBtn">Envoyer pour vérification</button>
+        <button class="confirm" onclick="submitKycVerification()" id="kycSubmitBtn">Envoyer pour vérification</button>
+      </div>
     </div>
     <button class="close" onclick="closeKycVerificationModal()" id="kycCloseBtn">Fermer</button>
   </div>
@@ -1480,7 +1541,6 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
     <button class="chat-send-btn" onclick="sendSupportMessage()" id="supSendBtn">Send</button>
   </div>
 </div>
-
 <!-- ==================== FULLSCREEN REAL QR SCANNER ==================== -->
 <div class="fullscreen-modal" id="scannerFSModal">
   <div class="fs-header">
@@ -1623,8 +1683,8 @@ function getKycI18n(){
   var map = {
     ar: {
       unverified: "غير موثق",
-      pending: "قيد المراجعة",
-      verified: "حساب موثق",
+      pending: "يتم التحقق الآن",
+      verified: "حسابك مؤكد (Verified)",
       rejected: "مرفوض",
       formTitle: "توثيق الحساب (KYC)",
       firstName: "الاسم",
@@ -1636,6 +1696,13 @@ function getKycI18n(){
       idCard: "بطاقة التعريف",
       driverLicense: "رخصة السياقة",
       docNum: "رقم الوثيقة",
+      selfieLbl: "الصورة الشخصية (Selfie)",
+      selfiePrompt: "التقط صورة شخصية بالكاميرا",
+      selfieDone: "تم التقاط الصورة الشخصية ✓",
+      camBtn: "كاميرا",
+      snapBtn: "التقاط الصورة",
+      cancelCam: "إلغاء",
+      uploadSelfieReq: "يرجى التقاط الصورة الشخصية بالكاميرا",
       passportPhoto: "صورة جواز السفر (صورة واحدة)",
       passportTap: "+ رفع صورة جواز السفر",
       twoPhotos: "صور الوثيقة (الوجه الأمامي والخلفي - صورتان)",
@@ -1646,15 +1713,17 @@ function getKycI18n(){
       fillRequired: "يرجى ملء جميع المعلومات المطلوبة",
       uploadPassportReq: "يرجى رفع صورة جواز السفر",
       uploadTwoReq: "يرجى رفع الصورتين (الأمامية والخلفية)",
-      kycSent: "تم إرسال طلب التوثيق بنجاح",
-      pendingNote: "طلب التوثيق الخاص بك قيد المراجعة من طرف الإدارة.",
-      verifiedNote: "تم توثيق حسابك بنجاح.",
-      rejectedNote: "تم رفض طلبك السابق، يمكنك تعديل البيانات وإعادة الإرسال."
+      kycSent: "تم إرسال KYC · يتم التحقق الآن",
+      pendingTitle: "تم إرسال KYC · يتم التحقق الآن",
+      pendingNote: "تم إرسال بياناتك بنجاح. طلب التوثيق قيد التدقيق والمراجعة الآن.",
+      verifiedTitle: "حسابك مؤكد (Verified)",
+      verifiedNote: "تم اجتياز التدقيق وتوثيق حسابك بنجاح.",
+      rejectedNote: "لم يتم قبول الطلب السابق، يرجى مراجعة البيانات وإعادة الإرسال."
     },
     fr: {
       unverified: "Non vérifié",
-      pending: "En attente",
-      verified: "Vérifié",
+      pending: "Vérification en cours",
+      verified: "Compte vérifié (Verified)",
       rejected: "Rejeté",
       formTitle: "Vérification d'identité (KYC)",
       firstName: "Prénom",
@@ -1666,6 +1735,13 @@ function getKycI18n(){
       idCard: "Carte d'identité",
       driverLicense: "Permis de conduire",
       docNum: "Numéro du document",
+      selfieLbl: "Photo personnelle (Selfie)",
+      selfiePrompt: "Prendre un selfie avec la caméra",
+      selfieDone: "Selfie capturé ✓",
+      camBtn: "Caméra",
+      snapBtn: "Capturer",
+      cancelCam: "Annuler",
+      uploadSelfieReq: "Veuillez prendre une photo personnelle avec la caméra",
       passportPhoto: "Photo du passeport (1 photo)",
       passportTap: "+ Télécharger la photo du passeport",
       twoPhotos: "Photos du document (Recto & Verso - 2 photos)",
@@ -1676,15 +1752,17 @@ function getKycI18n(){
       fillRequired: "Veuillez remplir tous les champs obligatoires",
       uploadPassportReq: "Veuillez télécharger la photo du passeport",
       uploadTwoReq: "Veuillez télécharger les 2 photos (Recto et Verso)",
-      kycSent: "Demande KYC envoyée avec succès",
-      pendingNote: "Votre demande KYC est en cours d'examen.",
-      verifiedNote: "Votre compte est vérifié.",
-      rejectedNote: "Demande rejetée. Vous pouvez corriger et renvoyer."
+      kycSent: "KYC envoyé · Vérification en cours",
+      pendingTitle: "KYC envoyé · Vérification en cours",
+      pendingNote: "Votre demande KYC a été envoyée et est en cours de vérification.",
+      verifiedTitle: "Compte vérifié (Verified)",
+      verifiedNote: "Votre compte a passé la vérification avec succès.",
+      rejectedNote: "Demande non acceptée. Vous pouvez modifier et renvoyer vos informations."
     },
     en: {
       unverified: "Unverified",
-      pending: "Pending",
-      verified: "Verified",
+      pending: "Verifying Now",
+      verified: "Account Verified",
       rejected: "Rejected",
       formTitle: "Account Verification (KYC)",
       firstName: "First Name",
@@ -1696,6 +1774,13 @@ function getKycI18n(){
       idCard: "ID Card",
       driverLicense: "Driver's License",
       docNum: "Document Number",
+      selfieLbl: "Personal Photo (Selfie)",
+      selfiePrompt: "Take a selfie with camera",
+      selfieDone: "Selfie captured ✓",
+      camBtn: "Camera",
+      snapBtn: "Capture",
+      cancelCam: "Cancel",
+      uploadSelfieReq: "Please capture your personal selfie photo",
       passportPhoto: "Passport Photo (1 image)",
       passportTap: "+ Upload Passport Photo",
       twoPhotos: "Document Photos (Front & Back - 2 images)",
@@ -1706,15 +1791,17 @@ function getKycI18n(){
       fillRequired: "Please fill in all required fields",
       uploadPassportReq: "Please upload the passport photo",
       uploadTwoReq: "Please upload both front and back photos",
-      kycSent: "KYC verification submitted",
-      pendingNote: "Your KYC verification is under review.",
-      verifiedNote: "Your account is verified.",
-      rejectedNote: "Previous request rejected. You may update and resubmit."
+      kycSent: "KYC Submitted · Verifying Now",
+      pendingTitle: "KYC Submitted · Verifying Now",
+      pendingNote: "Your KYC information has been submitted and is currently under review.",
+      verifiedTitle: "Account Verified",
+      verifiedNote: "Your account passed verification and is now verified.",
+      rejectedNote: "Previous request was not accepted. You may update and resubmit."
     },
     es: {
       unverified: "No verificado",
-      pending: "Pendiente",
-      verified: "Verificado",
+      pending: "Verificando ahora",
+      verified: "Cuenta verificada",
       rejected: "Rechazado",
       formTitle: "Verificación de cuenta (KYC)",
       firstName: "Nombre",
@@ -1726,6 +1813,13 @@ function getKycI18n(){
       idCard: "Documento de identidad",
       driverLicense: "Licencia de conducir",
       docNum: "Número de documento",
+      selfieLbl: "Foto personal (Selfie)",
+      selfiePrompt: "Tomar selfie con cámara",
+      selfieDone: "Selfie capturado ✓",
+      camBtn: "Cámara",
+      snapBtn: "Capturar",
+      cancelCam: "Cancelar",
+      uploadSelfieReq: "Por favor tome una foto selfie con la cámara",
       passportPhoto: "Foto del pasaporte (1 foto)",
       passportTap: "+ Subir foto del pasaporte",
       twoPhotos: "Fotos del documento (Frente y Dorso - 2 fotos)",
@@ -1736,15 +1830,17 @@ function getKycI18n(){
       fillRequired: "Complete todos los campos obligatorios",
       uploadPassportReq: "Suba la foto del pasaporte",
       uploadTwoReq: "Suba ambas fotos (frontal y trasera)",
-      kycSent: "Verificación KYC enviada",
-      pendingNote: "Su solicitud KYC está en revisión.",
-      verifiedNote: "Su cuenta está verificada.",
+      kycSent: "KYC enviado · Verificando ahora",
+      pendingTitle: "KYC enviado · Verificando ahora",
+      pendingNote: "Sus datos KYC han sido enviados y están en revisión.",
+      verifiedTitle: "Cuenta verificada",
+      verifiedNote: "Su cuenta ha sido verificada con éxito.",
       rejectedNote: "Solicitud rechazada. Puede volver a enviarla."
     },
     de: {
       unverified: "Nicht verifiziert",
-      pending: "Ausstehend",
-      verified: "Verifiziert",
+      pending: "Wird geprüft",
+      verified: "Konto verifiziert",
       rejected: "Abgelehnt",
       formTitle: "Kontoverifizierung (KYC)",
       firstName: "Vorname",
@@ -1756,6 +1852,13 @@ function getKycI18n(){
       idCard: "Personalausweis",
       driverLicense: "Führerschein",
       docNum: "Dokumentnummer",
+      selfieLbl: "Persönliches Foto (Selfie)",
+      selfiePrompt: "Selfie mit Kamera aufnehmen",
+      selfieDone: "Selfie aufgenommen ✓",
+      camBtn: "Kamera",
+      snapBtn: "Aufnehmen",
+      cancelCam: "Abbrechen",
+      uploadSelfieReq: "Bitte nehmen Sie ein Selfie mit der Kamera auf",
       passportPhoto: "Reisepassfoto (1 Foto)",
       passportTap: "+ Reisepassfoto hochladen",
       twoPhotos: "Dokumentfotos (Vorder- & Rückseite - 2 Fotos)",
@@ -1766,15 +1869,17 @@ function getKycI18n(){
       fillRequired: "Bitte alle Pflichtfelder ausfüllen",
       uploadPassportReq: "Bitte Reisepassfoto hochladen",
       uploadTwoReq: "Bitte beide Fotos hochladen",
-      kycSent: "KYC-Anfrage gesendet",
-      pendingNote: "Ihre KYC-Anfrage wird geprüft.",
+      kycSent: "KYC gesendet · Wird geprüft",
+      pendingTitle: "KYC gesendet · Wird geprüft",
+      pendingNote: "Ihre KYC-Anfrage wurde gesendet und wird überprüft.",
+      verifiedTitle: "Konto verifiziert",
       verifiedNote: "Ihr Konto ist verifiziert.",
       rejectedNote: "Abgelehnt. Bitte erneut einreichen."
     },
     tr: {
       unverified: "Doğrulanmamış",
-      pending: "İnceleniyor",
-      verified: "Onaylı",
+      pending: "Şimdi İnceleniyor",
+      verified: "Hesabınız Onaylandı",
       rejected: "Reddedildi",
       formTitle: "Hesap Doğrulama (KYC)",
       firstName: "Ad",
@@ -1786,6 +1891,13 @@ function getKycI18n(){
       idCard: "Kimlik Kartı",
       driverLicense: "Ehliyet",
       docNum: "Belge Numarası",
+      selfieLbl: "Kişisel Fotoğraf (Selfie)",
+      selfiePrompt: "Kamera ile selfie çekin",
+      selfieDone: "Selfie çekildi ✓",
+      camBtn: "Kamera",
+      snapBtn: "Çek",
+      cancelCam: "İptal",
+      uploadSelfieReq: "Lütfen kamera ile kişisel fotoğrafınızı çekin",
       passportPhoto: "Pasaport Fotoğrafı (1 fotoğraf)",
       passportTap: "+ Pasaport Fotoğrafı Yükle",
       twoPhotos: "Belge Fotoğrafları (Ön ve Arka - 2 fotoğraf)",
@@ -1796,8 +1908,10 @@ function getKycI18n(){
       fillRequired: "Lütfen tüm zorunlu alanları doldurun",
       uploadPassportReq: "Lütfen pasaport fotoğrafını yükleyin",
       uploadTwoReq: "Lütfen ön ve arka 2 fotoğrafı yükleyin",
-      kycSent: "KYC doğrulaması gönderildi",
-      pendingNote: "KYC başvurunuz inceleniyor.",
+      kycSent: "KYC gönderildi · İnceleniyor",
+      pendingTitle: "KYC gönderildi · İnceleniyor",
+      pendingNote: "KYC bilgileriniz gönderildi ve şu anda inceleniyor.",
+      verifiedTitle: "Hesabınız Onaylandı",
       verifiedNote: "Hesabınız doğrulandı.",
       rejectedNote: "Başvuru reddedildi. Tekrar gönderebilirsiniz."
     }
@@ -1949,6 +2063,7 @@ function completeGoogleSignIn(){
   });
   showToast("✓ " + userProfile.email);
 }
+
 function openUserProfile(){
   if(!userProfile) return;
   var kL = getKycI18n();
@@ -1989,7 +2104,8 @@ function saveProfileNickname(){
   showToast("✓ " + newNick);
 }
 
-var tempKycImages = { passport: "", front: "", back: "" };
+var tempKycImages = { passport: "", front: "", back: "", selfie: "" };
+var kycSelfieStream = null;
 
 function compressKycImage(file, callback){
   var reader = new FileReader();
@@ -2011,17 +2127,102 @@ function compressKycImage(file, callback){
   reader.readAsDataURL(file);
 }
 
+function syncKycSlotPreviewUI(slot){
+  var kL = getKycI18n();
+  var dataUrl = tempKycImages[slot] || "";
+  if(slot === "selfie"){
+    var sPrev = document.getElementById("kycSelfiePreview");
+    var sDel = document.getElementById("kycSelfieDelBtn");
+    var sTxt = document.getElementById("kycSelfieStatusTxt");
+    if(dataUrl){
+      if(sPrev){ sPrev.src = dataUrl; sPrev.style.display = "block"; }
+      if(sDel){ sDel.style.display = "inline-flex"; }
+      if(sTxt){ sTxt.textContent = kL.selfieDone; sTxt.style.color = "#22c55e"; }
+    } else {
+      if(sPrev){ sPrev.src = ""; sPrev.style.display = "none"; }
+      if(sDel){ sDel.style.display = "none"; }
+      if(sTxt){ sTxt.textContent = kL.selfiePrompt; sTxt.style.color = "#d8d8d8"; }
+    }
+    return;
+  }
+  var prevId = slot === "passport" ? "kycPassportPreview" : (slot === "front" ? "kycFrontPreview" : "kycBackPreview");
+  var delId = slot === "passport" ? "kycPassportDelBtn" : (slot === "front" ? "kycFrontDelBtn" : "kycBackDelBtn");
+  var pv = document.getElementById(prevId);
+  var db = document.getElementById(delId);
+  if(dataUrl){
+    if(pv){ pv.src = dataUrl; pv.style.display = "block"; }
+    if(db){ db.style.display = "inline-flex"; }
+  } else {
+    if(pv){ pv.src = ""; pv.style.display = "none"; }
+    if(db){ db.style.display = "none"; }
+  }
+}
+
 function handleKycImageUpload(inp, slot){
   if(!inp.files || !inp.files[0]) return;
   compressKycImage(inp.files[0], function(dataUrl){
     tempKycImages[slot] = dataUrl;
-    var prevId = slot === "passport" ? "kycPassportPreview" : (slot === "front" ? "kycFrontPreview" : "kycBackPreview");
-    var pv = document.getElementById(prevId);
-    if(pv){
-      pv.src = dataUrl;
-      pv.style.display = "block";
-    }
+    syncKycSlotPreviewUI(slot);
+    inp.value = "";
   });
+}
+
+function removeKycImage(ev, slot){
+  if(ev){ ev.stopPropagation(); ev.preventDefault(); }
+  tempKycImages[slot] = "";
+  var fileId = slot === "passport" ? "kycPassportFile" : (slot === "front" ? "kycFrontFile" : (slot === "back" ? "kycBackFile" : "kycSelfieFallbackFile"));
+  var fi = document.getElementById(fileId);
+  if(fi) fi.value = "";
+  syncKycSlotPreviewUI(slot);
+}
+
+function openKycSelfieCamera(){
+  var wrap = document.getElementById("kycCameraLiveWrap");
+  var video = document.getElementById("kycSelfieVideo");
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    var fb = document.getElementById("kycSelfieFallbackFile");
+    if(fb) fb.click();
+    return;
+  }
+  stopKycSelfieCamera();
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false })
+    .then(function(stream){
+      kycSelfieStream = stream;
+      video.srcObject = stream;
+      wrap.style.display = "block";
+    })
+    .catch(function(){
+      var fb = document.getElementById("kycSelfieFallbackFile");
+      if(fb) fb.click();
+    });
+}
+
+function stopKycSelfieCamera(){
+  var wrap = document.getElementById("kycCameraLiveWrap");
+  var video = document.getElementById("kycSelfieVideo");
+  if(kycSelfieStream){
+    try{ kycSelfieStream.getTracks().forEach(function(tr){ tr.stop(); }); }catch(e){}
+    kycSelfieStream = null;
+  }
+  if(video) video.srcObject = null;
+  if(wrap) wrap.style.display = "none";
+}
+
+function captureKycSelfiePhoto(){
+  var video = document.getElementById("kycSelfieVideo");
+  if(!video || !video.videoWidth) return;
+  var maxW = 720;
+  var scale = video.videoWidth > maxW ? (maxW / video.videoWidth) : 1;
+  var canvas = document.createElement("canvas");
+  canvas.width = Math.round(video.videoWidth * scale);
+  canvas.height = Math.round(video.videoHeight * scale);
+  var ctx = canvas.getContext("2d");
+  ctx.translate(canvas.width, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  tempKycImages.selfie = canvas.toDataURL("image/jpeg", 0.82);
+  syncKycSlotPreviewUI("selfie");
+  stopKycSelfieCamera();
 }
 
 function toggleKycDocUploadFields(){
@@ -2034,6 +2235,42 @@ function toggleKycDocUploadFields(){
   } else {
     pWrap.style.display = "none";
     tWrap.style.display = "block";
+  }
+}
+
+function renderKycModalViewState(){
+  var kL = getKycI18n();
+  var st = getEffectiveUserKycStatus();
+  var pendingCard = document.getElementById("kycPendingCard");
+  var verifiedCard = document.getElementById("kycVerifiedCard");
+  var formWrap = document.getElementById("kycFormWrap");
+  var banner = document.getElementById("kycStatusBanner");
+
+  document.getElementById("kycPendingCardTitle").textContent = kL.pendingTitle;
+  document.getElementById("kycPendingCardSub").textContent = kL.pendingNote;
+  document.getElementById("kycVerifiedCardTitle").textContent = kL.verifiedTitle;
+  document.getElementById("kycVerifiedCardSub").textContent = kL.verifiedNote;
+
+  if(st === "Pending"){
+    pendingCard.style.display = "block";
+    verifiedCard.style.display = "none";
+    formWrap.style.display = "none";
+  } else if(st === "Verified"){
+    pendingCard.style.display = "none";
+    verifiedCard.style.display = "block";
+    formWrap.style.display = "none";
+  } else {
+    pendingCard.style.display = "none";
+    verifiedCard.style.display = "none";
+    formWrap.style.display = "block";
+    if(st === "Rejected"){
+      banner.style.display = "block";
+      banner.style.color = "#ef4444";
+      banner.style.borderColor = "#ef4444";
+      banner.textContent = kL.rejectedNote;
+    } else {
+      banner.style.display = "none";
+    }
   }
 }
 
@@ -2056,6 +2293,10 @@ function openKycVerificationModal(){
   document.getElementById("kycOptDriver").textContent = kL.driverLicense;
   document.getElementById("kycDocNumLbl").textContent = kL.docNum;
   document.getElementById("kycDocNumInp").placeholder = kL.docNum;
+  document.getElementById("kycSelfieLbl").textContent = kL.selfieLbl;
+  document.getElementById("kycCamBtnTxt").textContent = kL.camBtn;
+  document.getElementById("kycCaptureSnapBtn").textContent = kL.snapBtn;
+  document.getElementById("kycCancelCamBtn").textContent = kL.cancelCam;
   document.getElementById("kycPassportPhotoLbl").textContent = kL.passportPhoto;
   document.getElementById("kycPassportTapTxt").textContent = kL.passportTap;
   document.getElementById("kycTwoPhotosLbl").textContent = kL.twoPhotos;
@@ -2063,27 +2304,6 @@ function openKycVerificationModal(){
   document.getElementById("kycBackTapTxt").textContent = kL.backTap;
   document.getElementById("kycSubmitBtn").textContent = kL.submitBtn;
   document.getElementById("kycCloseBtn").textContent = t.close;
-
-  var st = getEffectiveUserKycStatus();
-  var banner = document.getElementById("kycStatusBanner");
-  if(st === "Pending"){
-    banner.style.display = "block";
-    banner.style.color = "#f59e0b";
-    banner.style.borderColor = "#f59e0b";
-    banner.textContent = kL.pendingNote;
-  } else if(st === "Verified"){
-    banner.style.display = "block";
-    banner.style.color = "#22c55e";
-    banner.style.borderColor = "#22c55e";
-    banner.textContent = kL.verifiedNote;
-  } else if(st === "Rejected"){
-    banner.style.display = "block";
-    banner.style.color = "#ef4444";
-    banner.style.borderColor = "#ef4444";
-    banner.textContent = kL.rejectedNote;
-  } else {
-    banner.style.display = "none";
-  }
 
   var existing = userProfile.kycData || {};
   document.getElementById("kycFirstNameInp").value = existing.firstName || "";
@@ -2096,25 +2316,25 @@ function openKycVerificationModal(){
   tempKycImages = {
     passport: existing.passportImg || "",
     front: existing.frontImg || "",
-    back: existing.backImg || ""
+    back: existing.backImg || "",
+    selfie: existing.selfieImg || ""
   };
 
-  var pPrev = document.getElementById("kycPassportPreview");
-  if(tempKycImages.passport){ pPrev.src = tempKycImages.passport; pPrev.style.display = "block"; } else { pPrev.style.display = "none"; }
-
-  var fPrev = document.getElementById("kycFrontPreview");
-  if(tempKycImages.front){ fPrev.src = tempKycImages.front; fPrev.style.display = "block"; } else { fPrev.style.display = "none"; }
-
-  var bPrev = document.getElementById("kycBackPreview");
-  if(tempKycImages.back){ bPrev.src = tempKycImages.back; bPrev.style.display = "block"; } else { bPrev.style.display = "none"; }
+  syncKycSlotPreviewUI("passport");
+  syncKycSlotPreviewUI("front");
+  syncKycSlotPreviewUI("back");
+  syncKycSlotPreviewUI("selfie");
+  stopKycSelfieCamera();
 
   toggleKycDocUploadFields();
+  renderKycModalViewState();
   document.getElementById("kycVerifyModal").classList.add("open");
 }
 
 function closeKycVerificationModal(){
+  stopKycSelfieCamera();
   document.getElementById("kycVerifyModal").classList.remove("open");
-}
+  }
 
 async function submitKycVerification(){
   if(!userProfile) return;
@@ -2128,6 +2348,10 @@ async function submitKycVerification(){
 
   if(!firstName || !lastName || !address || !country || !docNumber){
     showToast(kL.fillRequired);
+    return;
+  }
+  if(!tempKycImages.selfie){
+    showToast(kL.uploadSelfieReq);
     return;
   }
   if(docType === "passport"){
@@ -2149,6 +2373,7 @@ async function submitKycVerification(){
     country: country,
     docType: docType,
     docNumber: docNumber,
+    selfieImg: tempKycImages.selfie,
     passportImg: docType === "passport" ? tempKycImages.passport : "",
     frontImg: docType !== "passport" ? tempKycImages.front : "",
     backImg: docType !== "passport" ? tempKycImages.back : "",
@@ -2160,6 +2385,7 @@ async function submitKycVerification(){
   userProfile.verified = false;
   localStorage.setItem("inf_user_profile_v1", JSON.stringify(userProfile));
   syncProfileStatusPillUI();
+  renderKycModalViewState();
 
   await syncAdminAccountsFromUpstash();
   var em = String(userProfile.email || "").trim().toLowerCase();
@@ -2182,7 +2408,6 @@ async function submitKycVerification(){
     });
   }
   saveAdminState();
-  closeKycVerificationModal();
   showToast(kL.kycSent);
 }
 function closeUserProfile(){document.getElementById("userProfileModal").classList.remove("open");}
@@ -2620,7 +2845,7 @@ function toggleStakeAgreeBtn(){
   var chk = document.getElementById("ssAgreeChk");
   var btn = document.getElementById("ssConfirmBtn");
   btn.disabled = !(chk && chk.checked);
-}
+  }
 
 function confirmStakeSubscription(){
   var L = getStakeLocale();
@@ -2814,7 +3039,7 @@ function getSpotAndFutVals(){
   var spotVal = Math.max(0, Math.min(balance, balance * 0.7 + spotBoost));
   var futVal = Math.max(0, balance - spotVal);
   return {spot: spotVal, fut: futVal};
-  }
+}
 
 function updateBalanceUI(){
   var totalAll = balance + fundingBal;
@@ -3006,8 +3231,8 @@ function filterStatic2(){
     return;
   }
   box.innerHTML = matched.map(coinHTML).join("");
-}
-function setMarketTab(t,el){marketTab=t;document.querySelectorAll("#marketTabs button").forEach(function(b){b.classList.remove("active");});if(el)el.classList.add("active");var ms=document.getElementById("marketSearch");if(ms)ms.value="";renderMarketsList();}
+  }
+  function setMarketTab(t,el){marketTab=t;document.querySelectorAll("#marketTabs button").forEach(function(b){b.classList.remove("active");});if(el)el.classList.add("active");var ms=document.getElementById("marketSearch");if(ms)ms.value="";renderMarketsList();}
 
 var frAdminTapCount = 0;
 var frAdminTapTimer = null;
@@ -3123,7 +3348,7 @@ function setLang(k){
   renderFutPositions();
   if(document.getElementById("communityFSModal").classList.contains("open")) renderCommunityFeed();
   if(document.getElementById("allServicesFSModal").classList.contains("open")) renderAllServicesFS();
-  }
+}
 // ==================== 3. FUTURES CALCULATOR, TRANSFER & TRADE LOG ====================
 var fcalcTab = "pnl";
 var fcalcSide = "LONG";
@@ -3355,7 +3580,7 @@ function calculateFuturesCalc(){
       v1.textContent = "0.00";
     }
   }
-}
+  }
 
 function openCalcModal(){
   populateFcalcCoins();
@@ -3518,6 +3743,9 @@ async function syncAdminAccountsFromUpstash(){
         if(me.kycData) userProfile.kycData = me.kycData;
         localStorage.setItem("inf_user_profile_v1", JSON.stringify(userProfile));
         syncProfileStatusPillUI();
+        if(document.getElementById("kycVerifyModal") && document.getElementById("kycVerifyModal").classList.contains("open")){
+          renderKycModalViewState();
+        }
       }
     }
 
@@ -3584,7 +3812,7 @@ async function syncAdminAccountsToUpstash(){
         if(userProfile.kycData) existingMe.kycData = userProfile.kycData;
         if(userProfile.kycStatus) existingMe.kyc = userProfile.kycStatus;
       }
-  }
+    }
     if(adminAccounts.length === 0) return;
     localStorage.setItem("inf_admin_accounts_v1", JSON.stringify(adminAccounts));
     localStorage.setItem("infinity2_users", JSON.stringify(adminAccounts));
@@ -3707,7 +3935,7 @@ function renderAdminAccounts(){
       '</div>' +
     '</div>';
   }).join("");
-}
+  }
 
 async function adminAdjustAccBal(i){
   var acc = adminAccounts[i];
@@ -3900,6 +4128,9 @@ function openAdminKycDetail(i){
       '<div class="kyc-detail-row"><span>Document Type / نوع الوثيقة</span><b>'+escapeSupHtml(docTypeLabel)+'</b></div>' +
       '<div class="kyc-detail-row"><span>Document No. / رقم الوثيقة</span><b>'+escapeSupHtml(d.docNumber || "-")+'</b></div>';
 
+    if(d.selfieImg){
+      bodyHtml += '<div style="margin-top:8px"><small style="color:#aeb0b3">Selfie Photo (الصورة الشخصية):</small><img class="kyc-admin-img" src="'+d.selfieImg+'"></div>';
+    }
     if(d.docType === "passport" && d.passportImg){
       bodyHtml += '<div style="margin-top:8px"><small style="color:#aeb0b3">Passport Photo:</small><img class="kyc-admin-img" src="'+d.passportImg+'"></div>';
     } else {
@@ -4007,7 +4238,7 @@ function updateTradeHeaders(forcePriceUpdate){
   }
   document.getElementById("futMidPrice").textContent="$"+fmtPrice(fc.price);
   renderOrderBook("fut",fc.price);
-}
+  }
 
 function renderOrderBook(prefix,basePrice){
   var asks=[],bids=[],cumAsk=0,cumBid=0;
@@ -4168,7 +4399,7 @@ function openFuturePos(dir){
   renderFutPositions();
   saveCurrentUserState(true);
   showToast(dir+" "+fc.sym+" "+futLeverage+"x");
-}
+  }
 function closeFuturePos(idx){
   var p=futPositions[idx];
   if(!p)return;
@@ -4235,7 +4466,7 @@ function renderFutPositions(){
         '<button class="pos-mini-btn" onclick="openPosManage('+idx+',\'sl\')">'+t.slBtn+'</button>' +
       '</div></div>';
   }).join("");
-  }
+}
 
 // ==================== 9. COMMUNITY FEED ====================
 var luxuryAd1 = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="220" viewBox="0 0 600 220"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#141416"/><stop offset="50%" stop-color="#2a1114"/><stop offset="100%" stop-color="#111215"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f5d076"/><stop offset="100%" stop-color="#d49b35"/></linearGradient></defs><rect width="600" height="220" rx="16" fill="url(#g1)"/><circle cx="510" cy="110" r="85" fill="#e53935" opacity="0.14"/><circle cx="510" cy="110" r="55" stroke="url(#gold)" stroke-width="2" fill="none"/><text x="510" y="118" text-anchor="middle" fill="#f5d076" font-size="26" font-weight="900" font-family="sans-serif">VIP</text><rect x="28" y="28" width="94" height="24" rx="12" fill="#e53935"/><text x="75" y="44" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="sans-serif">INFINITY ELITE</text><text x="28" y="92" fill="#ffffff" font-size="26" font-weight="900" font-family="sans-serif">ZERO FEE TRADING</text><text x="28" y="124" fill="#d1d5db" font-size="14" font-family="sans-serif">Instant Execution • 125x Institutional Liquidity</text><rect x="28" y="152" width="150" height="36" rx="10" fill="url(#gold)"/><text x="103" y="175" text-anchor="middle" fill="#111" font-size="13" font-weight="900" font-family="sans-serif">JOIN INFINITY PRO</text></svg>');
@@ -4501,7 +4732,7 @@ async function copyQrDecoded(){
   var t = document.getElementById("qrDecodedText").textContent;
   try{await navigator.clipboard.writeText(t);}catch(e){}
   showToast(T[curLang].copied);
-}
+  }
 
 // ==================== 11. TABS & LIVE BINANCE WEBSOCKET ====================
 function showTab(tab){
