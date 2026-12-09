@@ -325,6 +325,21 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
 /* Staking / Earn Card */
 .stake-plan{background:#1e2124;border:1px solid #34383d;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
 
+
+/* KYC & Nickname Styles */
+.unverified-pill{background:rgba(239,68,68,0.16);color:#ef4444;border:1px solid #ef4444;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.unverified-pill:active{transform:scale(0.96)}
+.pending-pill{background:rgba(245,158,11,0.16);color:#f59e0b;border:1px solid #f59e0b;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.verified-pill{cursor:pointer}
+.kyc-upload-box{background:#1e2124;border:1px dashed #4a5058;border-radius:12px;padding:12px;text-align:center;cursor:pointer;margin:6px 0;transition:0.2s}
+.kyc-upload-box:hover,.kyc-upload-box:active{border-color:#e53935}
+.kyc-upload-preview{max-height:110px;max-width:100%;border-radius:8px;margin-top:8px;display:none;margin-left:auto;margin-right:auto}
+.kyc-doc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kyc-detail-row{display:flex;justify-content:space-between;align-items:center;background:#1e2124;padding:9px 11px;border-radius:9px;margin-bottom:6px;font-size:12px;border:1px solid #34383d;gap:8px}
+.kyc-detail-row span{color:#aeb0b3}
+.kyc-detail-row b{color:#fff;text-align:right;word-break:break-word}
+.kyc-admin-img{width:100%;max-height:190px;object-fit:contain;border-radius:10px;background:#141619;border:1px solid #34383d;margin-top:6px;display:block}
+
 /* Admin Panel Modal */
 .admin-card{background:#262a2f;width:100%;max-width:460px;border-radius:20px;padding:12px 16px 16px;max-height:92vh;overflow:hidden;display:flex;flex-direction:column;border:1px solid #e53935}
 .admin-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid #e53935;scrollbar-width:none;flex-shrink:0}
@@ -343,7 +358,7 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
 </head>
 <body>
 
-    <!-- ==================== 1. HOME VIEW ==================== -->
+  <!-- ==================== 1. HOME VIEW ==================== -->
 <div id="homeView">
   <div class="top">
     <div class="logo">INFINITY</div>
@@ -601,9 +616,9 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
       <div id="futMidPrice" style="text-align:center;font-weight:900;font-size:14px;padding:6px 0;color:#22c55e">$0.00</div>
       <div id="futObBids"></div>
     </div>
-  </div>
+    </div>
 
-  <!-- Active Futures Positions -->
+    <!-- Active Futures Positions -->
   <div class="pos-card">
     <div class="pos-header-row">
       <b style="font-size:13px"><span id="futPosTitle">Positions</span> (<span id="posCount">0</span>)</b>
@@ -620,9 +635,9 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
     </div>
     <div id="futPositionsList" style="font-size:12px;color:#aeb0b3">-</div>
   </div>
-  </div>
+</div>
 
-  <!-- ==================== 5. WALLET VIEW ==================== -->
+<!-- ==================== 5. WALLET VIEW ==================== -->
 <div id="walletView" style="display:none">
   <div class="top">
     <div class="logo">INFINITY <span style="font-size:12px;color:#e53935">WALLET</span></div>
@@ -968,7 +983,7 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
   <div class="stake-sub-foot">
     <button type="button" class="stake-submit-btn" id="ssConfirmBtn" disabled onclick="confirmStakeSubscription()">اشتراك</button>
   </div>
-</div>
+  </div>
 
   <!-- ==================== GOOGLE CONFIRM & ACCOUNT PROFILE MODALS ==================== -->
 <div class="overlay" id="googleSignInModal" onclick="if(event.target==this)closeGoogleSignIn()">
@@ -1002,7 +1017,9 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
 
       <div class="profile-row">
         <span style="color:#aeb0b3" id="profStatusLbl">Statut</span>
-        <span class="verified-pill" id="profStatusVal"> Vérifié</span>
+        <button type="button" class="unverified-pill" id="profStatusBtn" onclick="openKycVerificationModal()">
+          <span id="profStatusVal">Non vérifié</span>
+        </button>
       </div>
       <div class="profile-row">
         <span style="color:#aeb0b3">UID</span>
@@ -1011,6 +1028,10 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
       <div class="profile-row">
         <span style="color:#aeb0b3" id="profNameLbl">Nom</span>
         <b id="profNameVal">-</b>
+      </div>
+      <div class="phone-save-outside">
+        <input id="editNicknameInp" type="text" placeholder="Pseudo / Nom d'utilisateur">
+        <button class="save-btn-outside" onclick="saveProfileNickname()" id="saveNicknameBtn">Enregistrer</button>
       </div>
       <div class="profile-row">
         <span style="color:#aeb0b3">Google</span>
@@ -1027,6 +1048,84 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
       <button class="close" style="background:#3a1c1c;color:#ff8a80" onclick="logoutGoogleAccount()" id="logoutBtn">Déconnexion</button>
     </div>
     <button class="close" onclick="closeUserProfile()" id="closeProfBtn">Fermer</button>
+  </div>
+</div>
+
+<!-- ==================== USER KYC VERIFICATION MODAL ==================== -->
+<div class="overlay" id="kycVerifyModal" onclick="if(event.target==this)closeKycVerificationModal()">
+  <div class="center-card sheet" style="max-height:92vh">
+    <div class="handle" onclick="closeKycVerificationModal()"></div>
+    <h3 style="text-align:center;margin-bottom:8px" id="kycFormTitle">Vérification d'identité (KYC)</h3>
+    <div class="scroll-list" style="padding-right:2px">
+      <div id="kycStatusBanner" style="display:none;background:#1e2124;border:1px solid #34383d;border-radius:10px;padding:10px;margin-bottom:8px;font-size:12px;text-align:center"></div>
+
+      <label style="font-size:11px;color:#aeb0b3" id="kycFirstNameLbl">Prénom</label>
+      <input class="inp-dark" id="kycFirstNameInp" type="text" placeholder="Prénom">
+
+      <label style="font-size:11px;color:#aeb0b3" id="kycLastNameLbl">Nom de famille</label>
+      <input class="inp-dark" id="kycLastNameInp" type="text" placeholder="Nom de famille">
+
+      <label style="font-size:11px;color:#aeb0b3" id="kycAddressLbl">Adresse</label>
+      <input class="inp-dark" id="kycAddressInp" type="text" placeholder="Adresse complète">
+
+      <label style="font-size:11px;color:#aeb0b3" id="kycCountryLbl">Pays</label>
+      <input class="inp-dark" id="kycCountryInp" type="text" placeholder="Pays">
+
+      <label style="font-size:11px;color:#aeb0b3" id="kycDocTypeLbl">Type de document</label>
+      <select class="sel-dark" id="kycDocTypeSel" onchange="toggleKycDocUploadFields()">
+        <option value="passport" id="kycOptPassport">Passeport</option>
+        <option value="id_card" id="kycOptIdCard">Carte d'identité</option>
+        <option value="driver_license" id="kycOptDriver">Permis de conduire</option>
+      </select>
+
+      <label style="font-size:11px;color:#aeb0b3" id="kycDocNumLbl">Numéro du document</label>
+      <input class="inp-dark" id="kycDocNumInp" type="text" placeholder="N° du document">
+
+      <!-- Passport: 1 image -->
+      <div id="kycPassportUploadWrap">
+        <label style="font-size:11px;color:#aeb0b3;display:block;margin-top:4px" id="kycPassportPhotoLbl">Photo du passeport (1 photo)</label>
+        <input type="file" id="kycPassportFile" accept="image/*" style="display:none" onchange="handleKycImageUpload(this,'passport')">
+        <div class="kyc-upload-box" onclick="document.getElementById('kycPassportFile').click()">
+          <div style="font-size:12px;font-weight:700;color:#e53935" id="kycPassportTapTxt">+ Télécharger la photo du passeport</div>
+          <img id="kycPassportPreview" class="kyc-upload-preview">
+        </div>
+      </div>
+
+      <!-- ID Card / Driver License: 2 images (Front & Back) -->
+      <div id="kycTwoSideUploadWrap" style="display:none">
+        <label style="font-size:11px;color:#aeb0b3;display:block;margin-top:4px" id="kycTwoPhotosLbl">Photos du document (Recto & Verso - 2 photos)</label>
+        <div class="kyc-doc-grid">
+          <div>
+            <input type="file" id="kycFrontFile" accept="image/*" style="display:none" onchange="handleKycImageUpload(this,'front')">
+            <div class="kyc-upload-box" onclick="document.getElementById('kycFrontFile').click()">
+              <div style="font-size:11px;font-weight:700;color:#e53935" id="kycFrontTapTxt">+ Recto (Avant)</div>
+              <img id="kycFrontPreview" class="kyc-upload-preview">
+            </div>
+          </div>
+          <div>
+            <input type="file" id="kycBackFile" accept="image/*" style="display:none" onchange="handleKycImageUpload(this,'back')">
+            <div class="kyc-upload-box" onclick="document.getElementById('kycBackFile').click()">
+              <div style="font-size:11px;font-weight:700;color:#e53935" id="kycBackTapTxt">+ Verso (Arrière)</div>
+              <img id="kycBackPreview" class="kyc-upload-preview">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="confirm" onclick="submitKycVerification()" id="kycSubmitBtn">Envoyer pour vérification</button>
+    </div>
+    <button class="close" onclick="closeKycVerificationModal()" id="kycCloseBtn">Fermer</button>
+  </div>
+</div>
+
+<!-- ==================== ADMIN KYC REVIEW DETAIL MODAL ==================== -->
+<div class="overlay" id="adminKycDetailModal" onclick="if(event.target==this)closeAdminKycDetail()">
+  <div class="center-card sheet" style="max-height:92vh;border:1px solid #e53935">
+    <div class="handle" onclick="closeAdminKycDetail()"></div>
+    <h3 style="text-align:center;margin-bottom:8px" id="admKycDetTitle">Détails KYC</h3>
+    <div class="scroll-list" id="admKycDetBody"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px" id="admKycDetActions"></div>
+    <button class="close" onclick="closeAdminKycDetail()">Close</button>
   </div>
 </div>
 
@@ -1092,7 +1191,7 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
         </div>
       </div>
 
-            <!-- Entry Price + Last Price Button -->
+      <!-- Entry Price + Last Price Button -->
       <div class="fcalc-inp-row" id="fcRowEntry">
         <label id="fcEntryLbl">سعر الدخول</label>
         <div class="fcalc-inp-wrap">
@@ -1180,7 +1279,7 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
       <button type="button" onclick="flipQatAccounts()" style="width:34px;height:34px;border-radius:50%;background:#1e2124;border:1px solid #e53935;color:#fff;font-weight:900;cursor:pointer;font-size:15px">⇅</button>
     </div>
 
-    <div style="background:#1e2124;border:1px solid #34383d;border-radius:12px;padding:10px 12px;margin-top:4px;margin-bottom:10px">
+      <div style="background:#1e2124;border:1px solid #34383d;border-radius:12px;padding:10px 12px;margin-top:4px;margin-bottom:10px">
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#aeb0b3;margin-bottom:4px">
         <span id="qatToLbl">إلى</span>
         <span id="qatToBalTxt" style="color:#22c55e;font-weight:800">$0.00</span>
@@ -1329,9 +1428,9 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
   <input id="pickerSearch" placeholder="Search..." oninput="renderPicker()" style="width:100%;padding:12px;border-radius:10px;border:0;background:#1e2124;color:#fff;margin:8px 0">
   <div class="picker-list" id="pickerList"></div>
   <button class="close" onclick="closePicker()" id="closePickerBtn">Close</button>
-  </div>
+</div>
 
-  <!-- ==================== FULLSCREEN COMMUNITY MODAL ==================== -->
+<!-- ==================== FULLSCREEN COMMUNITY MODAL ==================== -->
 <div class="fullscreen-modal" id="communityFSModal">
   <div class="fs-header">
     <b style="font-size:16px" id="commHeaderTitle">Community</b>
@@ -1414,9 +1513,235 @@ var defaultGoogleAccount = {
   email: "",
   phone: "+1 xxxx 00 00 00",
   avatar: defaultAvatarSVG,
-  verified: true
+  verified: false,
+  kycStatus: "Unverified",
+  kycData: null
 };
 var userProfile = JSON.parse(localStorage.getItem("inf_user_profile_v1") || "null");
+
+function getKycI18n(){
+  var map = {
+    ar: {
+      unverified: "غير موثق",
+      pending: "قيد المراجعة",
+      verified: "حساب موثق",
+      rejected: "مرفوض",
+      formTitle: "توثيق الحساب (KYC)",
+      firstName: "الاسم",
+      lastName: "اللقب",
+      address: "العنوان",
+      country: "البلاد",
+      docType: "نوع الوثيقة",
+      passport: "جواز السفر",
+      idCard: "بطاقة التعريف",
+      driverLicense: "رخصة السياقة",
+      docNum: "رقم الوثيقة",
+      passportPhoto: "صورة جواز السفر (صورة واحدة)",
+      passportTap: "+ رفع صورة جواز السفر",
+      twoPhotos: "صور الوثيقة (الوجه الأمامي والخلفي - صورتان)",
+      frontTap: "+ الصورة الأمامية",
+      backTap: "+ الصورة الخلفية",
+      submitBtn: "إرسال طلب التوثيق",
+      nicknamePh: "الاسم المستعار",
+      fillRequired: "يرجى ملء جميع المعلومات المطلوبة",
+      uploadPassportReq: "يرجى رفع صورة جواز السفر",
+      uploadTwoReq: "يرجى رفع الصورتين (الأمامية والخلفية)",
+      kycSent: "تم إرسال طلب التوثيق بنجاح",
+      pendingNote: "طلب التوثيق الخاص بك قيد المراجعة من طرف الإدارة.",
+      verifiedNote: "تم توثيق حسابك بنجاح.",
+      rejectedNote: "تم رفض طلبك السابق، يمكنك تعديل البيانات وإعادة الإرسال."
+    },
+    fr: {
+      unverified: "Non vérifié",
+      pending: "En attente",
+      verified: "Vérifié",
+      rejected: "Rejeté",
+      formTitle: "Vérification d'identité (KYC)",
+      firstName: "Prénom",
+      lastName: "Nom de famille",
+      address: "Adresse",
+      country: "Pays",
+      docType: "Type de document",
+      passport: "Passeport",
+      idCard: "Carte d'identité",
+      driverLicense: "Permis de conduire",
+      docNum: "Numéro du document",
+      passportPhoto: "Photo du passeport (1 photo)",
+      passportTap: "+ Télécharger la photo du passeport",
+      twoPhotos: "Photos du document (Recto & Verso - 2 photos)",
+      frontTap: "+ Photo Recto",
+      backTap: "+ Photo Verso",
+      submitBtn: "Envoyer pour vérification",
+      nicknamePh: "Nom d'utilisateur / Pseudo",
+      fillRequired: "Veuillez remplir tous les champs obligatoires",
+      uploadPassportReq: "Veuillez télécharger la photo du passeport",
+      uploadTwoReq: "Veuillez télécharger les 2 photos (Recto et Verso)",
+      kycSent: "Demande KYC envoyée avec succès",
+      pendingNote: "Votre demande KYC est en cours d'examen.",
+      verifiedNote: "Votre compte est vérifié.",
+      rejectedNote: "Demande rejetée. Vous pouvez corriger et renvoyer."
+    },
+    en: {
+      unverified: "Unverified",
+      pending: "Pending",
+      verified: "Verified",
+      rejected: "Rejected",
+      formTitle: "Account Verification (KYC)",
+      firstName: "First Name",
+      lastName: "Last Name",
+      address: "Address",
+      country: "Country",
+      docType: "Document Type",
+      passport: "Passport",
+      idCard: "ID Card",
+      driverLicense: "Driver's License",
+      docNum: "Document Number",
+      passportPhoto: "Passport Photo (1 image)",
+      passportTap: "+ Upload Passport Photo",
+      twoPhotos: "Document Photos (Front & Back - 2 images)",
+      frontTap: "+ Front Photo",
+      backTap: "+ Back Photo",
+      submitBtn: "Submit Verification",
+      nicknamePh: "Nickname",
+      fillRequired: "Please fill in all required fields",
+      uploadPassportReq: "Please upload the passport photo",
+      uploadTwoReq: "Please upload both front and back photos",
+      kycSent: "KYC verification submitted",
+      pendingNote: "Your KYC verification is under review.",
+      verifiedNote: "Your account is verified.",
+      rejectedNote: "Previous request rejected. You may update and resubmit."
+    },
+    es: {
+      unverified: "No verificado",
+      pending: "Pendiente",
+      verified: "Verificado",
+      rejected: "Rechazado",
+      formTitle: "Verificación de cuenta (KYC)",
+      firstName: "Nombre",
+      lastName: "Apellido",
+      address: "Dirección",
+      country: "País",
+      docType: "Tipo de documento",
+      passport: "Pasaporte",
+      idCard: "Documento de identidad",
+      driverLicense: "Licencia de conducir",
+      docNum: "Número de documento",
+      passportPhoto: "Foto del pasaporte (1 foto)",
+      passportTap: "+ Subir foto del pasaporte",
+      twoPhotos: "Fotos del documento (Frente y Dorso - 2 fotos)",
+      frontTap: "+ Foto Frontal",
+      backTap: "+ Foto Trasera",
+      submitBtn: "Enviar verificación",
+      nicknamePh: "Apodo / Nombre",
+      fillRequired: "Complete todos los campos obligatorios",
+      uploadPassportReq: "Suba la foto del pasaporte",
+      uploadTwoReq: "Suba ambas fotos (frontal y trasera)",
+      kycSent: "Verificación KYC enviada",
+      pendingNote: "Su solicitud KYC está en revisión.",
+      verifiedNote: "Su cuenta está verificada.",
+      rejectedNote: "Solicitud rechazada. Puede volver a enviarla."
+    },
+    de: {
+      unverified: "Nicht verifiziert",
+      pending: "Ausstehend",
+      verified: "Verifiziert",
+      rejected: "Abgelehnt",
+      formTitle: "Kontoverifizierung (KYC)",
+      firstName: "Vorname",
+      lastName: "Nachname",
+      address: "Adresse",
+      country: "Land",
+      docType: "Dokumenttyp",
+      passport: "Reisepass",
+      idCard: "Personalausweis",
+      driverLicense: "Führerschein",
+      docNum: "Dokumentnummer",
+      passportPhoto: "Reisepassfoto (1 Foto)",
+      passportTap: "+ Reisepassfoto hochladen",
+      twoPhotos: "Dokumentfotos (Vorder- & Rückseite - 2 Fotos)",
+      frontTap: "+ Vorderseite",
+      backTap: "+ Rückseite",
+      submitBtn: "Verifizierung senden",
+      nicknamePh: "Spitzname",
+      fillRequired: "Bitte alle Pflichtfelder ausfüllen",
+      uploadPassportReq: "Bitte Reisepassfoto hochladen",
+      uploadTwoReq: "Bitte beide Fotos hochladen",
+      kycSent: "KYC-Anfrage gesendet",
+      pendingNote: "Ihre KYC-Anfrage wird geprüft.",
+      verifiedNote: "Ihr Konto ist verifiziert.",
+      rejectedNote: "Abgelehnt. Bitte erneut einreichen."
+    },
+    tr: {
+      unverified: "Doğrulanmamış",
+      pending: "İnceleniyor",
+      verified: "Onaylı",
+      rejected: "Reddedildi",
+      formTitle: "Hesap Doğrulama (KYC)",
+      firstName: "Ad",
+      lastName: "Soyad",
+      address: "Adres",
+      country: "Ülke",
+      docType: "Belge Türü",
+      passport: "Pasaport",
+      idCard: "Kimlik Kartı",
+      driverLicense: "Ehliyet",
+      docNum: "Belge Numarası",
+      passportPhoto: "Pasaport Fotoğrafı (1 fotoğraf)",
+      passportTap: "+ Pasaport Fotoğrafı Yükle",
+      twoPhotos: "Belge Fotoğrafları (Ön ve Arka - 2 fotoğraf)",
+      frontTap: "+ Ön Yüz",
+      backTap: "+ Arka Yüz",
+      submitBtn: "Doğrulamayı Gönder",
+      nicknamePh: "Takma Ad",
+      fillRequired: "Lütfen tüm zorunlu alanları doldurun",
+      uploadPassportReq: "Lütfen pasaport fotoğrafını yükleyin",
+      uploadTwoReq: "Lütfen ön ve arka 2 fotoğrafı yükleyin",
+      kycSent: "KYC doğrulaması gönderildi",
+      pendingNote: "KYC başvurunuz inceleniyor.",
+      verifiedNote: "Hesabınız doğrulandı.",
+      rejectedNote: "Başvuru reddedildi. Tekrar gönderebilirsiniz."
+    }
+  };
+  return map[curLang] || map.fr;
+}
+
+function getEffectiveUserKycStatus(){
+  if(!userProfile) return "Unverified";
+  if(userProfile.email && Array.isArray(adminAccounts)){
+    var em = String(userProfile.email).trim().toLowerCase();
+    var matched = adminAccounts.find(function(a){ return a && a.email && String(a.email).trim().toLowerCase() === em; });
+    if(matched && matched.kyc){
+      userProfile.kycStatus = matched.kyc;
+      userProfile.verified = (matched.kyc === "Verified");
+      if(matched.kycData && !userProfile.kycData) userProfile.kycData = matched.kycData;
+      if(matched.name && userProfile.name !== matched.name) userProfile.name = matched.name;
+    }
+  }
+  if(userProfile.kycStatus) return userProfile.kycStatus;
+  return userProfile.verified ? "Verified" : "Unverified";
+}
+
+function syncProfileStatusPillUI(){
+  var btn = document.getElementById("profStatusBtn");
+  var val = document.getElementById("profStatusVal");
+  if(!btn || !val) return;
+  var kL = getKycI18n();
+  var st = getEffectiveUserKycStatus();
+  btn.className = "unverified-pill";
+  if(st === "Verified"){
+    btn.className = "verified-pill";
+    val.textContent = kL.verified;
+  } else if(st === "Pending"){
+    btn.className = "pending-pill";
+    val.textContent = kL.pending;
+  } else if(st === "Rejected"){
+    btn.className = "unverified-pill";
+    val.textContent = kL.rejected + " · " + kL.unverified;
+  } else {
+    btn.className = "unverified-pill";
+    val.textContent = kL.unverified;
+  }
+}
 
 function decodeJwtPayload(token){
   try{
@@ -1430,18 +1755,24 @@ function decodeJwtPayload(token){
 function handleGoogleCredentialResponse(resp){
   var info = decodeJwtPayload(resp.credential);
   if(info && info.email){
+    var existing = (userProfile && userProfile.email && userProfile.email.toLowerCase() === info.email.toLowerCase()) ? userProfile : null;
     userProfile = {
-      uid: "INF-" + Math.floor(100000 + Math.random()*900000),
-      name: info.name || info.email.split("@")[0],
+      uid: (existing && existing.uid) || ("INF-" + Math.floor(100000 + Math.random()*900000)),
+      name: (existing && existing.name) || info.name || info.email.split("@")[0],
       email: info.email,
-      phone: (userProfile && userProfile.phone) || "+1 xxxx 00 00 00",
-      avatar: info.picture || defaultAvatarSVG,
-      verified: true
+      phone: (existing && existing.phone) || "+1 xxxx 00 00 00",
+      avatar: (existing && existing.avatar) || info.picture || defaultAvatarSVG,
+      verified: (existing && existing.verified) ? true : false,
+      kycStatus: (existing && existing.kycStatus) || "Unverified",
+      kycData: (existing && existing.kycData) || null
     };
     localStorage.setItem("inf_user_profile_v1", JSON.stringify(userProfile));
     syncGoogleHeaderUI();
     closeGoogleSignIn();
-    syncAdminAccountsFromUpstash().then(function(){ syncAdminAccountsToUpstash(); });
+    syncAdminAccountsFromUpstash().then(function(){
+      syncProfileStatusPillUI();
+      syncAdminAccountsToUpstash();
+    });
     showToast(" " + userProfile.email);
   }
 }
@@ -1500,24 +1831,256 @@ function closeGoogleSignIn(){document.getElementById("googleSignInModal").classL
 
 function completeGoogleSignIn(){
   userProfile = Object.assign({}, defaultGoogleAccount, {
-    uid: "INF-" + Math.floor(100000 + Math.random()*900000)
+    uid: "INF-" + Math.floor(100000 + Math.random()*900000),
+    verified: false,
+    kycStatus: "Unverified",
+    kycData: null
   });
   localStorage.setItem("inf_user_profile_v1", JSON.stringify(userProfile));
   syncGoogleHeaderUI();
   closeGoogleSignIn();
-  syncAdminAccountsFromUpstash().then(function(){ syncAdminAccountsToUpstash(); });
+  syncAdminAccountsFromUpstash().then(function(){
+    syncProfileStatusPillUI();
+    syncAdminAccountsToUpstash();
+  });
   showToast(" " + userProfile.email);
 }
 
 function openUserProfile(){
   if(!userProfile) return;
+  var kL = getKycI18n();
   document.getElementById("profAvatarImg").src = userProfile.avatar || defaultAvatarSVG;
   document.getElementById("profUidVal").textContent = userProfile.uid;
   document.getElementById("profNameVal").textContent = userProfile.name;
+  var nickInp = document.getElementById("editNicknameInp");
+  if(nickInp){
+    nickInp.value = userProfile.name || "";
+    nickInp.placeholder = kL.nicknamePh;
+  }
   document.getElementById("profEmailVal").textContent = userProfile.email;
   document.getElementById("profPhoneVal").textContent = userProfile.phone || "-";
   document.getElementById("editPhoneInp").value = userProfile.phone || "";
+  syncProfileStatusPillUI();
   document.getElementById("userProfileModal").classList.add("open");
+}
+
+function saveProfileNickname(){
+  if(!userProfile) return;
+  var nickInp = document.getElementById("editNicknameInp");
+  var newNick = nickInp ? nickInp.value.trim() : "";
+  if(!newNick) return;
+  userProfile.name = newNick;
+  localStorage.setItem("inf_user_profile_v1", JSON.stringify(userProfile));
+  document.getElementById("profNameVal").textContent = newNick;
+  syncGoogleHeaderUI();
+  if(userProfile.email && Array.isArray(adminAccounts)){
+    var em = String(userProfile.email).trim().toLowerCase();
+    var acc = adminAccounts.find(function(a){ return a && a.email && String(a.email).trim().toLowerCase() === em; });
+    if(acc){
+      acc.name = newNick;
+      saveAdminState();
+    } else {
+      syncAdminAccountsToUpstash();
+    }
+  }
+  showToast("✓ " + newNick);
+}
+
+var tempKycImages = { passport: "", front: "", back: "" };
+
+function compressKycImage(file, callback){
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    var img = new Image();
+    img.onload = function(){
+      var maxW = 900;
+      var scale = img.width > maxW ? (maxW / img.width) : 1;
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      var ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      callback(canvas.toDataURL("image/jpeg", 0.78));
+    };
+    img.onerror = function(){ callback(ev.target.result); };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleKycImageUpload(inp, slot){
+  if(!inp.files || !inp.files[0]) return;
+  compressKycImage(inp.files[0], function(dataUrl){
+    tempKycImages[slot] = dataUrl;
+    var prevId = slot === "passport" ? "kycPassportPreview" : (slot === "front" ? "kycFrontPreview" : "kycBackPreview");
+    var pv = document.getElementById(prevId);
+    if(pv){
+      pv.src = dataUrl;
+      pv.style.display = "block";
+    }
+  });
+}
+
+function toggleKycDocUploadFields(){
+  var docType = document.getElementById("kycDocTypeSel").value;
+  var pWrap = document.getElementById("kycPassportUploadWrap");
+  var tWrap = document.getElementById("kycTwoSideUploadWrap");
+  if(docType === "passport"){
+    pWrap.style.display = "block";
+    tWrap.style.display = "none";
+  } else {
+    pWrap.style.display = "none";
+    tWrap.style.display = "block";
+  }
+}
+
+function openKycVerificationModal(){
+  if(!userProfile) return;
+  var kL = getKycI18n();
+  var t = T[curLang];
+  document.getElementById("kycFormTitle").textContent = kL.formTitle;
+  document.getElementById("kycFirstNameLbl").textContent = kL.firstName;
+  document.getElementById("kycFirstNameInp").placeholder = kL.firstName;
+  document.getElementById("kycLastNameLbl").textContent = kL.lastName;
+  document.getElementById("kycLastNameInp").placeholder = kL.lastName;
+  document.getElementById("kycAddressLbl").textContent = kL.address;
+  document.getElementById("kycAddressInp").placeholder = kL.address;
+  document.getElementById("kycCountryLbl").textContent = kL.country;
+  document.getElementById("kycCountryInp").placeholder = kL.country;
+  document.getElementById("kycDocTypeLbl").textContent = kL.docType;
+  document.getElementById("kycOptPassport").textContent = kL.passport;
+  document.getElementById("kycOptIdCard").textContent = kL.idCard;
+  document.getElementById("kycOptDriver").textContent = kL.driverLicense;
+  document.getElementById("kycDocNumLbl").textContent = kL.docNum;
+  document.getElementById("kycDocNumInp").placeholder = kL.docNum;
+  document.getElementById("kycPassportPhotoLbl").textContent = kL.passportPhoto;
+  document.getElementById("kycPassportTapTxt").textContent = kL.passportTap;
+  document.getElementById("kycTwoPhotosLbl").textContent = kL.twoPhotos;
+  document.getElementById("kycFrontTapTxt").textContent = kL.frontTap;
+  document.getElementById("kycBackTapTxt").textContent = kL.backTap;
+  document.getElementById("kycSubmitBtn").textContent = kL.submitBtn;
+  document.getElementById("kycCloseBtn").textContent = t.close;
+
+  var st = getEffectiveUserKycStatus();
+  var banner = document.getElementById("kycStatusBanner");
+  if(st === "Pending"){
+    banner.style.display = "block";
+    banner.style.color = "#f59e0b";
+    banner.style.borderColor = "#f59e0b";
+    banner.textContent = kL.pendingNote;
+  } else if(st === "Verified"){
+    banner.style.display = "block";
+    banner.style.color = "#22c55e";
+    banner.style.borderColor = "#22c55e";
+    banner.textContent = kL.verifiedNote;
+  } else if(st === "Rejected"){
+    banner.style.display = "block";
+    banner.style.color = "#ef4444";
+    banner.style.borderColor = "#ef4444";
+    banner.textContent = kL.rejectedNote;
+  } else {
+    banner.style.display = "none";
+  }
+
+  var existing = userProfile.kycData || {};
+  document.getElementById("kycFirstNameInp").value = existing.firstName || "";
+  document.getElementById("kycLastNameInp").value = existing.lastName || "";
+  document.getElementById("kycAddressInp").value = existing.address || "";
+  document.getElementById("kycCountryInp").value = existing.country || "";
+  document.getElementById("kycDocTypeSel").value = existing.docType || "passport";
+  document.getElementById("kycDocNumInp").value = existing.docNumber || "";
+
+  tempKycImages = {
+    passport: existing.passportImg || "",
+    front: existing.frontImg || "",
+    back: existing.backImg || ""
+  };
+
+  var pPrev = document.getElementById("kycPassportPreview");
+  if(tempKycImages.passport){ pPrev.src = tempKycImages.passport; pPrev.style.display = "block"; } else { pPrev.style.display = "none"; }
+
+  var fPrev = document.getElementById("kycFrontPreview");
+  if(tempKycImages.front){ fPrev.src = tempKycImages.front; fPrev.style.display = "block"; } else { fPrev.style.display = "none"; }
+
+  var bPrev = document.getElementById("kycBackPreview");
+  if(tempKycImages.back){ bPrev.src = tempKycImages.back; bPrev.style.display = "block"; } else { bPrev.style.display = "none"; }
+
+  toggleKycDocUploadFields();
+  document.getElementById("kycVerifyModal").classList.add("open");
+}
+
+function closeKycVerificationModal(){
+  document.getElementById("kycVerifyModal").classList.remove("open");
+}
+
+async function submitKycVerification(){
+  if(!userProfile) return;
+  var kL = getKycI18n();
+  var firstName = document.getElementById("kycFirstNameInp").value.trim();
+  var lastName = document.getElementById("kycLastNameInp").value.trim();
+  var address = document.getElementById("kycAddressInp").value.trim();
+  var country = document.getElementById("kycCountryInp").value.trim();
+  var docType = document.getElementById("kycDocTypeSel").value;
+  var docNumber = document.getElementById("kycDocNumInp").value.trim();
+
+  if(!firstName || !lastName || !address || !country || !docNumber){
+    showToast(kL.fillRequired);
+    return;
+  }
+  if(docType === "passport"){
+    if(!tempKycImages.passport){
+      showToast(kL.uploadPassportReq);
+      return;
+    }
+  } else {
+    if(!tempKycImages.front || !tempKycImages.back){
+      showToast(kL.uploadTwoReq);
+      return;
+    }
+  }
+
+  var kycPayload = {
+    firstName: firstName,
+    lastName: lastName,
+    address: address,
+    country: country,
+    docType: docType,
+    docNumber: docNumber,
+    passportImg: docType === "passport" ? tempKycImages.passport : "",
+    frontImg: docType !== "passport" ? tempKycImages.front : "",
+    backImg: docType !== "passport" ? tempKycImages.back : "",
+    submittedAt: new Date().toISOString()
+  };
+
+  userProfile.kycData = kycPayload;
+  userProfile.kycStatus = "Pending";
+  userProfile.verified = false;
+  localStorage.setItem("inf_user_profile_v1", JSON.stringify(userProfile));
+  syncProfileStatusPillUI();
+
+  await syncAdminAccountsFromUpstash();
+  var em = String(userProfile.email || "").trim().toLowerCase();
+  var acc = adminAccounts.find(function(a){ return a && a.email && String(a.email).trim().toLowerCase() === em; });
+  if(acc){
+    acc.name = userProfile.name || acc.name;
+    acc.kyc = "Pending";
+    acc.kycData = kycPayload;
+  } else {
+    adminAccounts.push({
+      uid: userProfile.uid,
+      name: userProfile.name || userProfile.email.split("@")[0],
+      email: userProfile.email,
+      balance: (typeof balance === "number") ? balance : 0,
+      status: "Active",
+      kyc: "Pending",
+      kycData: kycPayload,
+      avatar: userProfile.avatar || "",
+      date: new Date().toISOString()
+    });
+  }
+  saveAdminState();
+  closeKycVerificationModal();
+  showToast(kL.kycSent);
 }
 function closeUserProfile(){document.getElementById("userProfileModal").classList.remove("open");}
 
@@ -1564,10 +2127,10 @@ function walletAddress(sym,net){
 var T={
   fr:{sec:"Dépôt sur chaîne",deposit:"Depot",withdraw:"Retrait",swap:"Swap",staking:"Staking",support:"Support",balance:"Solde Total",search:"Rech.",home:"Home",markets:"Markets",spot:"Spot",futures:"Futures",wallet:"Wallet",pair:"PAIRE",price:"PRIX",searchPh:"Rechercher une crypto",searchPhM:"Rechercher dans Markets",choose:"Choisir une crypto pour deposer",close:"Fermer",mTitle:"Markets",mSub:"Prix et tendances en temps réel",cryptos:"Cryptos",gain:"Top Gainer",loss:"Top Loser",all:"Toutes",gainers:"Gagnants",losers:"Perdants",netTitle:"Choisir le réseau",netSub:"Envoyez uniquement sur le réseau sélectionné.",addr:"Adresse de dépôt",copy:"Copier",scan:"Scannez ce QR",recharge:"Recharger - Admin",confirm:"Ajouter au solde",reset:"Remettre à $0",from:"De",to:"Vers",swapTitle:"Swap",preview:"Aperçu",allBtn:"Max",picker:"Choisir une crypto",copied:"Copié !",swapDone:"Swap réussi !",rechargeDone:"Solde ajouté !",balanceNow:"Solde actuel",calc:"Calculatrice",history:"Historique",transfer:"Transfert",rewards:"Récompenses",community:"Communauté",more:"Plus",rewardOffer:"Déposez $40 -> Gagnez $150 retirables",rewardCond:"Condition : Garder la crypto pendant 3 jours sans retrait.",claimBtn:"Réclamer $150",condNotMet:"Vous n'avez pas rempli les conditions requises",tpBtn:"TP (Gain)",slBtn:"SL (Stop)",addMarginBtn:"+",closePosBtn:"Fermer position",histBtn:"Historique",histTitle:"Historique des transactions",followTxt:"Suivre",followingTxt:"Suivi",profTitle:"Mon Compte",changePhoto:"Changer photo",statusLbl:"Statut",verified:"Vérifié",nameLbl:"Nom",phoneLbl:"Téléphone",saveTxt:"Enregistrer",logoutTxt:"Déconnexion",gContinue:"Continuer avec Google",pinTitle:"Raccourcis Accueil (4)",editBtn:"Modifier",doneBtn:"Terminé",pinHint:"Touchez une case en haut puis choisissez un service ci-dessous",catFin:"Finance & Portefeuille",catTools:"Outils & Communauté",tqTitle:"Outils de Trading",spotOpenTitle:"Ordres Spot Ouverts",cancelOrderBtn:"Annuler",editOpenPriceBtn:"Modifier prix",newOpenPriceLbl:"Nouveau prix d'ouverture (USDT)",orderCancelledToast:"Ordre annulé",priceUpdatedToast:"Prix mis à jour",sfTitle:"Infos Solde Spot & Futures",sfSpotLbl:"Portefeuille Spot",sfFutLbl:"Marge Futures",sfSpotMeta:"Trading instantané",sfGoSpot:"Aller au Spot",sfGoFut:"Aller au Futures"},
   en:{sec:"Deposit on chain",deposit:"Deposit",withdraw:"Withdraw",swap:"Swap",staking:"Staking",support:"Support",balance:"Total Balance",search:"Search",home:"Home",markets:"Markets",spot:"Spot",futures:"Futures",wallet:"Wallet",pair:"PAIR",price:"PRICE",searchPh:"Search a crypto",searchPhM:"Search in Markets",choose:"Choose a crypto to deposit",close:"Close",mTitle:"Markets",mSub:"Live prices and trends",cryptos:"Cryptos",gain:"Top Gainer",loss:"Top Loser",all:"All",gainers:"Gainers",losers:"Losers",netTitle:"Choose network",netSub:"Send only on the selected network.",addr:"Deposit address",copy:"Copy",scan:"Scan this QR",recharge:"Admin Recharge",confirm:"Add balance",reset:"Reset to $0",from:"From",to:"To",swapTitle:"Swap",preview:"Swap",allBtn:"Max",picker:"Choose a crypto",copied:"Copied!",swapDone:"Swap success!",rechargeDone:"Balance added!",balanceNow:"Current balance",calc:"Calculator",history:"History",transfer:"Transfer",rewards:"Rewards",community:"Community",more:"More",rewardOffer:"Deposit $40 -> Win $150 withdrawable",rewardCond:"Condition: Hold the coin for 3 days without withdrawal.",claimBtn:"Claim $150",condNotMet:"You have not met the required conditions",tpBtn:"TP (Profit)",slBtn:"SL (Stop)",addMarginBtn:"+ Margin",closePosBtn:"Close position",histBtn:"Trade History",histTitle:"Trade History",followTxt:"Follow",followingTxt:"Following",profTitle:"My Account",changePhoto:"Change Photo",statusLbl:"Status",verified:" Verified",nameLbl:"Name",phoneLbl:"Phone",saveTxt:"Save",logoutTxt:"Logout",gContinue:"Continue with Google",pinTitle:"Home Shortcuts (4)",editBtn:"Customize",doneBtn:"Done",pinHint:"Tap a slot above, then pick a service below to replace it",catFin:"Finance & Wallet",catTools:"Tools & Community",tqTitle:"Trading Tools",spotOpenTitle:"Open Spot Orders",cancelOrderBtn:"Cancel Order",editOpenPriceBtn:"Edit Open Price",newOpenPriceLbl:"New Open Price (USDT)",orderCancelledToast:"Order cancelled",priceUpdatedToast:"Open price updated",sfTitle:"Spot & Futures Balance Info",sfSpotLbl:"Spot Wallet",sfFutLbl:"Futures Margin",sfSpotMeta:"Instant trading & assets",sfGoSpot:"Go to Spot",sfGoFut:"Go to Futures"},
-  es:{sec:"Depósito en cadena",deposit:"Depósito",withdraw:"Retirar",swap:"Swap",staking:"Staking",support:"Soporte",balance:"Saldo Total",search:"Buscar",home:"Inicio",markets:"Mercados",spot:"Spot",futures:"Futuros",wallet:"Billetera",pair:"PAR",price:"PRECIO",searchPh:"Buscar cripto",searchPhM:"Buscar en Mercados",choose:"Elegir cripto para depositar",close:"Cerrar",mTitle:"Mercados",mSub:"Precios en vivo",cryptos:"Criptos",gain:"Mayor Ganancia",loss:"Mayor Pérdida",all:"Todas",gainers:"Ganadores",losers:"Perdedores",netTitle:"Elegir red",netSub:"Envíe solo en esta red.",addr:"Dirección de depósito",copy:"Copiar",scan:"Escanear QR",recharge:"Recargar - Admin",confirm:"Añadir saldo",reset:"Reiniciar a $0",from:"Desde",to:"Hasta",swapTitle:"Swap",preview:"Swap",allBtn:"Máx",picker:"Elegir cripto",copied:"¡Copiado!",swapDone:"¡Swap exitoso!",rechargeDone:"¡Saldo añadido!",balanceNow:"Saldo actual",calc:"Calculadora",history:"Historial",transfer:"Transferir",rewards:"Recompensas",community:"Comunidad",more:"Más",rewardOffer:"Deposita $40 -> Gana $150 retirables",rewardCond:"Condición: Mantener la moneda 3 días sin retirar.",claimBtn:"Reclamar $150",condNotMet:"No has cumplido con los requisitos",tpBtn:"TP (Ganancia)",slBtn:"SL (Stop)",addMarginBtn:"+ Margen",closePosBtn:"Cerrar posición",histBtn:"Historial",histTitle:"Historial de operaciones",followTxt:"Seguir",followingTxt:"Siguiendo",profTitle:"Mi Cuenta",changePhoto:"Cambiar foto",statusLbl:"Estado",verified:" Verificado",nameLbl:"Nombre",phoneLbl:"Teléfono",saveTxt:"Guardar",logoutTxt:"Cerrar sesión",gContinue:"Continuar con Google",pinTitle:"Accesos Rápidos (4)",editBtn:"Editar",doneBtn:"Listo",pinHint:"Toca un espacio arriba y elige un servicio abajo",catFin:"Finanzas y Billetera",catTools:"Herramientas y Comunidad",tqTitle:"Herramientas",spotOpenTitle:"Órdenes Spot Abiertas",cancelOrderBtn:"Cancelar",editOpenPriceBtn:"Editar precio",newOpenPriceLbl:"Nuevo precio de apertura (USDT)",orderCancelledToast:"Orden cancelada",priceUpdatedToast:"Precio actualizado",sfTitle:"Info Saldo Spot y Futuros",sfSpotLbl:"Billetera Spot",sfFutLbl:"Margen Futuros",sfSpotMeta:"Trading instantáneo",sfGoSpot:"Ir a Spot",sfGoFut:"Ir a Futuros"},
+    es:{sec:"Depósito en cadena",deposit:"Depósito",withdraw:"Retirar",swap:"Swap",staking:"Staking",support:"Soporte",balance:"Saldo Total",search:"Buscar",home:"Inicio",markets:"Mercados",spot:"Spot",futures:"Futuros",wallet:"Billetera",pair:"PAR",price:"PRECIO",searchPh:"Buscar cripto",searchPhM:"Buscar en Mercados",choose:"Elegir cripto para depositar",close:"Cerrar",mTitle:"Mercados",mSub:"Precios en vivo",cryptos:"Criptos",gain:"Mayor Ganancia",loss:"Mayor Pérdida",all:"Todas",gainers:"Ganadores",losers:"Perdedores",netTitle:"Elegir red",netSub:"Envíe solo en esta red.",addr:"Dirección de depósito",copy:"Copiar",scan:"Escanear QR",recharge:"Recargar - Admin",confirm:"Añadir saldo",reset:"Reiniciar a $0",from:"Desde",to:"Hasta",swapTitle:"Swap",preview:"Swap",allBtn:"Máx",picker:"Elegir cripto",copied:"¡Copiado!",swapDone:"¡Swap exitoso!",rechargeDone:"¡Saldo añadido!",balanceNow:"Saldo actual",calc:"Calculadora",history:"Historial",transfer:"Transferir",rewards:"Recompensas",community:"Comunidad",more:"Más",rewardOffer:"Deposita $40 -> Gana $150 retirables",rewardCond:"Condición: Mantener la moneda 3 días sin retirar.",claimBtn:"Reclamar $150",condNotMet:"No has cumplido con los requisitos",tpBtn:"TP (Ganancia)",slBtn:"SL (Stop)",addMarginBtn:"+ Margen",closePosBtn:"Cerrar posición",histBtn:"Historial",histTitle:"Historial de operaciones",followTxt:"Seguir",followingTxt:"Siguiendo",profTitle:"Mi Cuenta",changePhoto:"Cambiar foto",statusLbl:"Estado",verified:" Verificado",nameLbl:"Nombre",phoneLbl:"Teléfono",saveTxt:"Guardar",logoutTxt:"Cerrar sesión",gContinue:"Continuar con Google",pinTitle:"Accesos Rápidos (4)",editBtn:"Editar",doneBtn:"Listo",pinHint:"Toca un espacio arriba y elige un servicio abajo",catFin:"Finanzas y Billetera",catTools:"Herramientas y Comunidad",tqTitle:"Herramientas",spotOpenTitle:"Órdenes Spot Abiertas",cancelOrderBtn:"Cancelar",editOpenPriceBtn:"Editar precio",newOpenPriceLbl:"Nuevo precio de apertura (USDT)",orderCancelledToast:"Orden cancelada",priceUpdatedToast:"Precio actualizado",sfTitle:"Info Saldo Spot y Futuros",sfSpotLbl:"Billetera Spot",sfFutLbl:"Margen Futuros",sfSpotMeta:"Trading instantáneo",sfGoSpot:"Ir a Spot",sfGoFut:"Ir a Futuros"},
   de:{sec:"Einzahlung",deposit:"Einzahlen",withdraw:"Auszahlen",swap:"Swap",staking:"Staking",support:"Support",balance:"Gesamtsaldo",search:"Suche",home:"Start",markets:"Märkte",spot:"Spot",futures:"Futures",wallet:"Wallet",pair:"PAAR",price:"PREIS",searchPh:"Krypto suchen",searchPhM:"In Märkten suchen",choose:"Krypto wählen",close:"Schließen",mTitle:"Märkte",mSub:"Live-Kurse",cryptos:"Kriptos",gain:"Top Gewinner",loss:"Top Verlierer",all:"Alle",gainers:"Gewinner",losers:"Verlierer",netTitle:"Netzwerk wählen",netSub:"Nur über dieses Netzwerk senden.",addr:"Einzahlungsadresse",copy:"Kopieren",scan:"QR scannen",recharge:"Admin Aufladen",confirm:"Hinzufügen",reset:"Auf $0 setzen",from:"Von",to:"Nach",swapTitle:"Swap",preview:"Swap",allBtn:"Max",picker:"Krypto wählen",copied:"Kopiert!",swapDone:"Swap erfolgreich!",rechargeDone:"Guthaben erhöht!",balanceNow:"Aktueller Saldo",calc:"Rechner",history:"Verlauf",transfer:"Transfer",rewards:"Prämien",community:"Community",more:"Mehr",rewardOffer:"$40 einzahlen -> $150 auszahlbar gewinnen",rewardCond:"Bedingung: Coin 3 Tage ohne Auszahlung halten.",claimBtn:"$150 sichern",condNotMet:"Sie haben die Bedingungen noch nicht erfüllt",tpBtn:"TP (Gewinn)",slBtn:"SL (Stop)",addMarginBtn:"+ Margin",closePosBtn:"Position schließen",histBtn:"Verlauf",histTitle:"Handelsverlauf",followTxt:"Folgen",followingTxt:"Folgst du",profTitle:"Mein Konto",changePhoto:"Foto ändern",statusLbl:"Status",verified:" Verifiziert",nameLbl:"Name",phoneLbl:"Telefon",saveTxt:"Speichern",logoutTxt:"Abmelden",gContinue:"Weiter mit Google",pinTitle:"Start-Schnellzugriff (4)",editBtn:"Anpassen",doneBtn:"Fertig",pinHint:"Oben Platz wählen, dann unten Dienst antippen",catFin:"Finanzen & Wallet",catTools:"Tools & Community",tqTitle:"Trading-Tools",spotOpenTitle:"Offene Spot-Orders",cancelOrderBtn:"Stornieren",editOpenPriceBtn:"Einstiegspreis ändern",newOpenPriceLbl:"Neuer Einstiegspreis (USDT)",orderCancelledToast:"Order storniert",priceUpdatedToast:"Preis aktualisiert",sfTitle:"Spot & Futures Saldo-Info",sfSpotLbl:"Spot-Wallet",sfFutLbl:"Futures-Margin",sfSpotMeta:"Sofortiger Handel",sfGoSpot:"Zu Spot",sfGoFut:"Zu Futures"},
   tr:{sec:"Zincir Yatırma",deposit:"Yatır",withdraw:"Çek",swap:"Swap",staking:"Staking",support:"Destek",balance:"Toplam Bakiye",search:"Ara",home:"Ana Sayfa",markets:"Piyasalar",spot:"Spot",futures:"Vadeli",wallet:"Cüzdan",pair:"ÇİFT",price:"FİYAT",searchPh:"Kripto ara",searchPhM:"Piyasalarda ara",choose:"Yatırılacak kripto seç",close:"Kapat",mTitle:"Piyasalar",mSub:"Canlı fiyatlar",cryptos:"Kriptolar",gain:"En Çok Kazanan",loss:"En Çok Kaybeden",all:"Tümü",gainers:"Kazananlar",losers:"Kaybedenler",netTitle:"Ağ seç",netSub:"Yalnızca bu ağ üzerinden gönderin.",addr:"Yatırma adresi",copy:"Kopyala",scan:"QR tara",recharge:"Admin Yükle",confirm:"Ekle",reset:"$0 Sıfırla",from:"Kimden",to:"Kime",swapTitle:"Swap",preview:"Swap",allBtn:"Tümü",picker:"Kripto seç",copied:"Kopyalandı!",swapDone:"Swap başarılı!",rechargeDone:"Bakiye eklendi!",balanceNow:"Mevcut bakiye",calc:"Hesap",history:"Geçmiş",transfer:"Transfer",rewards:"Ödüller",community:"Topluluk",more:"Daha Fazla",rewardOffer:"$40 Yatır -> $150 Çekilebilir Kazan",rewardCond:"Şart: Çekim yapmadan 3 gün coin tutmak.",claimBtn:"$150 Al",condNotMet:"Gerekli koşulları henüz sağlamadınız",tpBtn:"TP (Kâr)",slBtn:"SL (Stop)",addMarginBtn:"+ Marjin",closePosBtn:"Pozisyonu kapat",histBtn:"İşlem Geçmişi",histTitle:"İşlem Geçmişi",followTxt:"Takip Et",followingTxt:"Takip Ediliyor",profTitle:"Hesabım",changePhoto:"Fotoğraf Değiştir",statusLbl:"Durum",verified:" Onaylı",nameLbl:"Ad",phoneLbl:"Telefon",saveTxt:"Kaydet",logoutTxt:"Çıkış Yap",gContinue:"Google ile Devam Et",pinTitle:"Ana Ekran Kısayolları (4)",editBtn:"Düzenle",doneBtn:"Bitti",pinHint:"Yukarıdan bir kutu seçin ve aşağıdan hizmet atayın",catFin:"Finans ve Cüzdan",catTools:"Araçlar ve Topluluk",tqTitle:"İşlem Araçları",spotOpenTitle:"Açık Spot Emirleri",cancelOrderBtn:"İptal Et",editOpenPriceBtn:"Açılış Fiyatı",newOpenPriceLbl:"Yeni Açılış Fiyatı (USDT)",orderCancelledToast:"Emir iptal edildi",priceUpdatedToast:"Fiyat güncellendi",sfTitle:"Spot ve Vadeli Bakiye Bilgisi",sfSpotLbl:"Spot Cüzdan",sfFutLbl:"Vadeli Marjin",sfSpotMeta:"Anlık işlem",sfGoSpot:"Spot'a Git",sfGoFut:"Vadeli'ye Git"},
-    ar:{sec:"الإيداع على السلسلة",deposit:"إيداع",withdraw:"سحب",swap:"سواب",staking:"تخزين",support:"الدعم",balance:"الرصيد الإجمالي",search:"بحث",home:"الرئيسية",markets:"الأسواق",spot:"الفوري",futures:"الآجلة",wallet:"المحفظة",pair:"الزوج",price:"السعر",searchPh:"ابحث عن عملة",searchPhM:"ابحث في الأسواق",choose:"اختر عملة للإيداع",close:"إغلاق",mTitle:"الأسواق",mSub:"أسعار واتجاهات فورية",cryptos:"عملة",gain:"أعلى رابح",loss:"أعلى خاسر",all:"الكل",gainers:"الرابحون",losers:"الخاسرون",netTitle:"اختر الشبكة",netSub:"أرسل عبر الشبكة المحددة فقط.",addr:"عنوان الإيداع",copy:"نسخ",scan:"امسح رمز QR",recharge:"شحن الأدمن",confirm:"إضافة للرصيد",reset:"تصفير إلى $0",from:"من",to:"إلى",swapTitle:"سواب",preview:"سواب",allBtn:"الكل",picker:"اختر عملة",copied:"تم النسخ!",swapDone:"تم السواب بنجاح!",rechargeDone:"تمت الإضافة!",balanceNow:"الرصيد الحالي",calc:"الحاسبة",history:"السجل",transfer:"تحويل الرصيد",rewards:"مكفائات",community:"مجتمع",more:"المزيد",rewardOffer:"إيداع $40 ← تربح $150 قابلة للسحب",rewardCond:"الشرط: الاحتفاظ بالعملة لمدة 3 أيام دون سحب.",claimBtn:"المطالبة بـ $150",condNotMet:"لم تستوفي الشروط المطلوبة بعد",tpBtn:"جني الربح TP",slBtn:"وقف الخسارة SL",addMarginBtn:"+ إضافة هامش",closePosBtn:"إغلاق الصفقة",histBtn:"سجل الصفقات",histTitle:"سجل الصفقات",followTxt:"متابعة",followingTxt:"متابَع",profTitle:"بيانات الحساب",changePhoto:"تغيير الصورة",statusLbl:"حالة الحساب",verified:" حساب موثق",nameLbl:"الاسم",phoneLbl:"رقم الهاتف",saveTxt:"حفظ",logoutTxt:"تسجيل الخروج",gContinue:"تأكيد الحساب عبر Google",pinTitle:"اختصارات الواجهة الرئيسية (4)",editBtn:"تخصيص",doneBtn:"تم",pinHint:"اضغط على مربع في الأعلى ثم اختر الخدمة البديلة من الأسفل",catFin:"المالية والمحفظة",catTools:"الأدوات والمجتمع",tqTitle:"أدوات التداول",spotOpenTitle:"الصفقات الفورية المفتوحة",cancelOrderBtn:"إلغاء الصفقة",editOpenPriceBtn:"تعديل سعر الفتح",newOpenPriceLbl:"سعر الفتح الجديد (USDT)",orderCancelledToast:"تم إلغاء الصفقة",priceUpdatedToast:"تم تحديث سعر الفتح",sfTitle:"معلومات رصيد الفوري والآجلة",sfSpotLbl:"محفظة الفوري (Spot)",sfFutLbl:"هامش الآجلة (Futures)",sfSpotMeta:"تداول فوري مباشر",sfGoSpot:"إلى الفوري",sfGoFut:"إلى الآجلة"}
+  ar:{sec:"الإيداع على السلسلة",deposit:"إيداع",withdraw:"سحب",swap:"سواب",staking:"تخزين",support:"الدعم",balance:"الرصيد الإجمالي",search:"بحث",home:"الرئيسية",markets:"الأسواق",spot:"الفوري",futures:"الآجلة",wallet:"المحفظة",pair:"الزوج",price:"السعر",searchPh:"ابحث عن عملة",searchPhM:"ابحث في الأسواق",choose:"اختر عملة للإيداع",close:"إغلاق",mTitle:"الأسواق",mSub:"أسعار واتجاهات فورية",cryptos:"عملة",gain:"أعلى رابح",loss:"أعلى خاسر",all:"الكل",gainers:"الرابحون",losers:"الخاسرون",netTitle:"اختر الشبكة",netSub:"أرسل عبر الشبكة المحددة فقط.",addr:"عنوان الإيداع",copy:"نسخ",scan:"امسح رمز QR",recharge:"شحن الأدمن",confirm:"إضافة للرصيد",reset:"تصفير إلى $0",from:"من",to:"إلى",swapTitle:"سواب",preview:"سواب",allBtn:"الكل",picker:"اختر عملة",copied:"تم النسخ!",swapDone:"تم السواب بنجاح!",rechargeDone:"تمت الإضافة!",balanceNow:"الرصيد الحالي",calc:"الحاسبة",history:"السجل",transfer:"تحويل الرصيد",rewards:"مكفائات",community:"مجتمع",more:"المزيد",rewardOffer:"إيداع $40 ← تربح $150 قابلة للسحب",rewardCond:"الشرط: الاحتفاظ بالعملة لمدة 3 أيام دون سحب.",claimBtn:"المطالبة بـ $150",condNotMet:"لم تستوفي الشروط المطلوبة بعد",tpBtn:"جني الربح TP",slBtn:"وقف الخسارة SL",addMarginBtn:"+ إضافة هامش",closePosBtn:"إغلاق الصفقة",histBtn:"سجل الصفقات",histTitle:"سجل الصفقات",followTxt:"متابعة",followingTxt:"متابَع",profTitle:"بيانات الحساب",changePhoto:"تغيير الصورة",statusLbl:"حالة الحساب",verified:" حساب موثق",nameLbl:"الاسم",phoneLbl:"رقم الهاتف",saveTxt:"حفظ",logoutTxt:"تسجيل الخروج",gContinue:"تأكيد الحساب عبر Google",pinTitle:"اختصارات الواجهة الرئيسية (4)",editBtn:"تخصيص",doneBtn:"تم",pinHint:"اضغط على مربع في الأعلى ثم اختر الخدمة البديلة من الأسفل",catFin:"المالية والمحفظة",catTools:"الأدوات والمجتمع",tqTitle:"أدوات التداول",spotOpenTitle:"الصفقات الفورية المفتوحة",cancelOrderBtn:"إلغاء الصفقة",editOpenPriceBtn:"تعديل سعر الفتح",newOpenPriceLbl:"سعر الفتح الجديد (USDT)",orderCancelledToast:"تم إلغاء الصفقة",priceUpdatedToast:"تم تحديث سعر الفتح",sfTitle:"معلومات رصيد الفوري والآجلة",sfSpotLbl:"محفظة الفوري (Spot)",sfFutLbl:"هامش الآجلة (Futures)",sfSpotMeta:"تداول فوري مباشر",sfGoSpot:"إلى الفوري",sfGoFut:"إلى الآجلة"}
 };
 
 var curLang="fr";
@@ -1786,7 +2349,7 @@ var STAKE_I18N = {
     agreeTxt:"لقد قرأت شروط خدمة منتج التخزين الخاصة بـ INFINITY وأوافق عليها، وأفهم المخاطر المرتبطة بها.",
     subBtn:"اشتراك", mustAgree:"يرجى قراءة الشروط والموافقة عليها أولاً", invalidAmt:"يرجى إدخال مبلغ صحيح يطابق الحد الأدنى"
   },
-  fr: {
+    fr: {
     subPrefix:"Souscrire à", payLbl:"Montant à payer", minPrefix:"Min ≥", maxBtn:"Max",
     availLbl:"Disponible", limitLbl:"Limite", recLbl:"Recevoir", dailyLbl:"Récompense journalière est.",
     apyLbl:"APY de référence", rateLbl:"Taux de conversion", feeLbl:"Frais de trading", freeVal:"Gratuit",
@@ -1910,7 +2473,7 @@ function openStakeSubSheet(planId){
 
 function closeStakeSubSheet(){
   document.getElementById("stakeSubModal").classList.remove("open");
-  }
+}
 
 function switchStakeInfoTab(tab, el){
   document.querySelectorAll("#stakeSubModal .stake-subtab").forEach(function(b){ b.classList.remove("active"); });
@@ -2030,7 +2593,7 @@ function coinBadgeSVG(c, size){
     return '<span class="coin-img-wrap" style="width:'+sz+'px;height:'+sz+'px"><img class="coin-img" style="width:'+sz+'px;height:'+sz+'px" src="'+real+'" loading="lazy" onerror="this.parentElement.innerHTML=fallbackBadge(\''+c.sym+'\',\''+c.col+'\','+sz+')"></span>';
   }
   return fallbackBadge(c.sym, c.col, sz);
-}
+  }
 
 function fallbackBadge(sym, col, sz){
   return '<span class="coin-img-wrap" style="width:'+sz+'px;height:'+sz+'px;background:'+col+'28;border:1px solid '+col+'66"><svg width="'+(sz*0.62)+'" height="'+(sz*0.62)+'" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="'+col+'" stroke-width="2.2"/><text x="12" y="15.5" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="900">'+sym.slice(0,3)+'</text></svg></span>';
@@ -2205,9 +2768,9 @@ function transferBetweenWallets(fromAcc, toAcc, amt){
   var minBoost = -balance * 0.7;
   if(spotBoost > maxBoost) spotBoost = maxBoost;
   if(spotBoost < minBoost) spotBoost = minBoost;
-  }
+}
 
-  var QAT_LABELS = {
+var QAT_LABELS = {
   ar: {title:"تحويل الأموال", from:"من (الرصيد)", to:"إلى", amt:"المبلغ (USDT)", confirm:"تأكيد التحويل", close:"إغلاق", funding:"الرصيد العام (Funding)", spot:"الفوري (Spot)", futures:"الآجلة (Futures)"},
   fr: {title:"Transfert de fonds", from:"De (Solde)", to:"Vers", amt:"Montant (USDT)", confirm:"Confirmer le transfert", close:"Fermer", funding:"Solde Principal ", spot:"Spot ", futures:"Futures "},
   en: {title:"Transfer Funds", from:"From (Balance)", to:"To", amt:"Amount (USDT)", confirm:"Confirm Transfer", close:"Close", funding:"Main Balance (Funding)", spot:"Spot Wallet", futures:"Futures Wallet"},
@@ -2359,7 +2922,7 @@ function handleLangBtnClick(k){
   } else {
     frAdminTapCount = 0;
   }
-}
+  }
 
 function buildLangs(){
   var html=orderLangs.map(function(k){return '<button class="'+(k==curLang?'active':'')+'" onclick="handleLangBtnClick(\''+k+'\')">'+langNames[k]+'</button>';}).join("");
@@ -2443,8 +3006,10 @@ function setLang(k){
   document.getElementById("profTitle").textContent=t.profTitle;
   document.getElementById("changePhotoBtn").textContent=t.changePhoto;
   document.getElementById("profStatusLbl").textContent=t.statusLbl;
-  document.getElementById("profStatusVal").textContent=t.verified;
+  syncProfileStatusPillUI();
   document.getElementById("profNameLbl").textContent=t.nameLbl;
+  if(document.getElementById("saveNicknameBtn")) document.getElementById("saveNicknameBtn").textContent=t.saveTxt;
+  if(document.getElementById("editNicknameInp")) document.getElementById("editNicknameInp").placeholder=getKycI18n().nicknamePh;
   document.getElementById("profPhoneLbl").textContent=t.phoneLbl;
   document.getElementById("savePhoneBtn").textContent=t.saveTxt;
   document.getElementById("logoutBtn").textContent=t.logoutTxt;
@@ -2515,9 +3080,9 @@ function populateFcalcCoins(){
   }).join("");
   if(coins.find(function(x){return x.sym === prev;})) sel.value = prev;
   onFcalcCoinChange();
-  }
+}
 
-  function onFcalcCoinChange(){
+function onFcalcCoinChange(){
   var sel = document.getElementById("fcalcCoinSel");
   if(!sel) return;
   var sym = sel.value || "BTC";
@@ -2719,7 +3284,7 @@ function executeWalletTransfer(){
   recordTradeLog({type:"TRANSFER",pair:fromAcc.toUpperCase()+" → "+toAcc.toUpperCase(),result:"$"+amt.toFixed(2)});
   closeTransferModal();
   showToast(" $"+amt.toFixed(2));
-}
+  }
 
 function openTradeHistoryModal(){
   var box = document.getElementById("tradeLogList");
@@ -2817,6 +3382,7 @@ async function syncAdminAccountsFromUpstash(){
     dbList.forEach(function(u){
       if(!u || !u.email) return;
       var emailLower = String(u.email).trim().toLowerCase();
+      var uKyc = u.kyc || u.kycStatus || (u.verified ? "Verified" : "Unverified");
       var found = adminAccounts.find(function(a){ return a.email && String(a.email).trim().toLowerCase() === emailLower; });
       if(!found){
         adminAccounts.push({
@@ -2825,19 +3391,32 @@ async function syncAdminAccountsFromUpstash(){
           email: u.email,
           balance: (typeof u.balance === "number") ? u.balance : 0,
           status: u.status || "Active",
-          kyc: u.kyc || (u.verified ? "Verified" : "Pending"),
+          kyc: uKyc,
+          kycData: u.kycData || null,
           avatar: u.avatar || u.picture || "",
           date: u.date || new Date().toISOString()
         });
         changed = true;
       } else {
         if(u.uid && !found.uid){ found.uid = u.uid; changed = true; }
-        if(u.name && (!found.name || found.name === found.email.split("@")[0])){ found.name = u.name; changed = true; }
+        if(u.name && found.name !== u.name){ found.name = u.name; changed = true; }
         if(typeof u.balance === "number" && found.balance !== u.balance){ found.balance = u.balance; changed = true; }
         if(u.status && found.status !== u.status){ found.status = u.status; changed = true; }
-        if(u.kyc && found.kyc !== u.kyc){ found.kyc = u.kyc; changed = true; }
+        if((u.kyc || u.kycStatus) && found.kyc !== uKyc){ found.kyc = uKyc; changed = true; }
+        if(u.kycData && (!found.kycData || JSON.stringify(found.kycData) !== JSON.stringify(u.kycData))){ found.kycData = u.kycData; changed = true; }
       }
     });
+    if(userProfile && userProfile.email){
+      var myEm = String(userProfile.email).trim().toLowerCase();
+      var me = adminAccounts.find(function(a){ return a.email && String(a.email).trim().toLowerCase() === myEm; });
+      if(me){
+        userProfile.kycStatus = me.kyc || "Unverified";
+        userProfile.verified = (me.kyc === "Verified");
+        if(me.kycData) userProfile.kycData = me.kycData;
+        localStorage.setItem("inf_user_profile_v1", JSON.stringify(userProfile));
+        syncProfileStatusPillUI();
+      }
+    }
 
     if(changed){
       localStorage.setItem("inf_admin_accounts_v1", JSON.stringify(adminAccounts));
@@ -2873,25 +3452,34 @@ async function syncAdminAccountsToUpstash(){
           email: u.email,
           balance: (typeof u.balance === "number") ? u.balance : 0,
           status: u.status || "Active",
-          kyc: u.kyc || (u.verified ? "Verified" : "Pending"),
+          kyc: u.kyc || u.kycStatus || (u.verified ? "Verified" : "Unverified"),
+          kycData: u.kycData || null,
           avatar: u.avatar || u.picture || "",
           date: u.date || new Date().toISOString()
         });
+      } else {
+        if(!found.kycData && u.kycData) found.kycData = u.kycData;
       }
     });
     if(userProfile && userProfile.email){
       var upLower = String(userProfile.email).trim().toLowerCase();
-      if(!adminAccounts.find(function(a){ return a.email && String(a.email).trim().toLowerCase() === upLower; })){
+      var existingMe = adminAccounts.find(function(a){ return a.email && String(a.email).trim().toLowerCase() === upLower; });
+      if(!existingMe){
         adminAccounts.push({
           uid: userProfile.uid || ("INF-" + Math.floor(100000 + Math.random()*900000)),
           name: userProfile.name || userProfile.email.split("@")[0],
           email: userProfile.email,
           balance: (typeof balance === "number") ? balance : 0,
           status: "Active",
-          kyc: userProfile.verified ? "Verified" : "Pending",
+          kyc: userProfile.kycStatus || (userProfile.verified ? "Verified" : "Unverified"),
+          kycData: userProfile.kycData || null,
           avatar: userProfile.avatar || "",
           date: new Date().toISOString()
         });
+      } else {
+        if(userProfile.name) existingMe.name = userProfile.name;
+        if(userProfile.kycData) existingMe.kycData = userProfile.kycData;
+        if(userProfile.kycStatus) existingMe.kyc = userProfile.kycStatus;
       }
     }
     if(adminAccounts.length === 0) return;
@@ -2936,7 +3524,7 @@ function adminSavePanelPassword(){
   localStorage.setItem("inf_admin_panel_pass_v1", np);
   if(inp) inp.value = "";
   showToast("✓");
-  }
+}
 function openAdminPanel(){
   openAdminAuth(async function(){
     document.getElementById("adminPanelModal").classList.add("open");
@@ -2976,7 +3564,7 @@ function populateAdminSelects(){
     }).join("");
     syncAdminPriceInputs();
   }
-}
+  }
 
 function adminResetPassword(){
   var idx = parseInt(document.getElementById("admPassUserSel").value || "0");
@@ -3134,24 +3722,88 @@ function adminAddNewCoin(){
 function renderAdminKyc(){
   var box = document.getElementById("admKycList");
   if(!box) return;
+  if(!adminAccounts.length){
+    box.innerHTML = '<div style="text-align:center;color:#aeb0b3;padding:16px;font-size:12px">No accounts found</div>';
+    return;
+  }
   box.innerHTML = adminAccounts.map(function(a, i){
-    var kycCls = a.kyc === "Verified" ? "ok" : (a.kyc === "Rejected" ? "bad" : "");
-    return '<div class="admin-row">' +
-      '<div><b>'+a.name+'</b> <small style="color:#aeb0b3">('+a.uid+')</small><br><span class="admin-pill '+kycCls+'">'+a.kyc+'</span></div>' +
-      '<div style="display:flex;gap:5px">' +
+    var st = a.kyc || "Unverified";
+    var kycCls = st === "Verified" ? "ok" : (st === "Rejected" || st === "Unverified" ? "bad" : "");
+    var hasDocs = !!(a.kycData && (a.kycData.firstName || a.kycData.docNumber));
+    return '<div class="admin-row" style="flex-direction:column;align-items:stretch;gap:7px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">' +
+        '<div style="min-width:0;word-break:break-all">' +
+          '<b>'+escapeSupHtml(a.name || "-")+'</b> <small style="color:#aeb0b3">('+escapeSupHtml(a.uid || "")+')</small><br>' +
+          '<small style="color:#38bdf8;font-weight:700">'+escapeSupHtml(a.email || "No email")+'</small>' +
+        '</div>' +
+        '<span class="admin-pill '+kycCls+'" style="flex-shrink:0">'+escapeSupHtml(st)+'</span>' +
+      '</div>' +
+      '<div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">' +
+        '<button class="thin-red-btn" style="padding:4px 9px;font-size:11px;border-color:#38bdf8;color:#38bdf8" onclick="openAdminKycDetail('+i+')">'+(hasDocs ? "📄 Info & Docs" : "Info & Docs")+'</button>' +
         '<button class="thin-red-btn" style="padding:4px 8px;font-size:11px" onclick="adminSetKyc('+i+',\'Verified\')">Approve</button>' +
         '<button class="thin-red-btn" style="padding:4px 8px;font-size:11px" onclick="adminSetKyc('+i+',\'Rejected\')">Reject</button>' +
       '</div>' +
     '</div>';
   }).join("");
+}
+
+function openAdminKycDetail(i){
+  var a = adminAccounts[i];
+  if(!a) return;
+  var d = a.kycData || {};
+  var docTypeLabel = d.docType === "passport" ? "Passport" : (d.docType === "id_card" ? "ID Card" : (d.docType === "driver_license" ? "Driver's License" : "-"));
+  document.getElementById("admKycDetTitle").textContent = (a.name || "KYC") + " (" + (a.uid || "") + ")";
+  var bodyHtml =
+    '<div class="kyc-detail-row"><span>Email</span><b>'+escapeSupHtml(a.email || "-")+'</b></div>' +
+    '<div class="kyc-detail-row"><span>Status</span><b>'+escapeSupHtml(a.kyc || "Unverified")+'</b></div>';
+
+  if(!a.kycData){
+    bodyHtml += '<div style="text-align:center;color:#aeb0b3;padding:18px;font-size:12px">No KYC documents submitted yet by this user.</div>';
+  } else {
+    bodyHtml +=
+      '<div class="kyc-detail-row"><span>First Name / الاسم</span><b>'+escapeSupHtml(d.firstName || "-")+'</b></div>' +
+      '<div class="kyc-detail-row"><span>Last Name / اللقب</span><b>'+escapeSupHtml(d.lastName || "-")+'</b></div>' +
+      '<div class="kyc-detail-row"><span>Address / العنوان</span><b>'+escapeSupHtml(d.address || "-")+'</b></div>' +
+      '<div class="kyc-detail-row"><span>Country / البلاد</span><b>'+escapeSupHtml(d.country || "-")+'</b></div>' +
+      '<div class="kyc-detail-row"><span>Document Type / نوع الوثيقة</span><b>'+escapeSupHtml(docTypeLabel)+'</b></div>' +
+      '<div class="kyc-detail-row"><span>Document No. / رقم الوثيقة</span><b>'+escapeSupHtml(d.docNumber || "-")+'</b></div>';
+
+    if(d.docType === "passport" && d.passportImg){
+      bodyHtml += '<div style="margin-top:8px"><small style="color:#aeb0b3">Passport Photo:</small><img class="kyc-admin-img" src="'+d.passportImg+'"></div>';
+    } else {
+      if(d.frontImg){
+        bodyHtml += '<div style="margin-top:8px"><small style="color:#aeb0b3">Front Photo (الأمامية):</small><img class="kyc-admin-img" src="'+d.frontImg+'"></div>';
+      }
+      if(d.backImg){
+        bodyHtml += '<div style="margin-top:8px"><small style="color:#aeb0b3">Back Photo (الخلفية):</small><img class="kyc-admin-img" src="'+d.backImg+'"></div>';
+      }
+    }
   }
 
-  function adminSetKyc(i, status){
+  document.getElementById("admKycDetBody").innerHTML = bodyHtml;
+  document.getElementById("admKycDetActions").innerHTML =
+    '<button class="confirm" style="background:#22c55e;color:#000;margin:0;padding:11px" onclick="adminSetKyc('+i+',\'Verified\');closeAdminKycDetail()">Approve</button>' +
+    '<button class="confirm" style="background:#e53935;color:#fff;margin:0;padding:11px" onclick="adminSetKyc('+i+',\'Rejected\');closeAdminKycDetail()">Reject</button>';
+  document.getElementById("adminKycDetailModal").classList.add("open");
+}
+
+function closeAdminKycDetail(){
+  document.getElementById("adminKycDetailModal").classList.remove("open");
+}
+
+function adminSetKyc(i, status){
+  if(!adminAccounts[i]) return;
   adminAccounts[i].kyc = status;
-  if(i === 0 && userProfile){userProfile.verified = (status === "Verified");}
+  if(userProfile && userProfile.email && adminAccounts[i].email &&
+     String(userProfile.email).trim().toLowerCase() === String(adminAccounts[i].email).trim().toLowerCase()){
+    userProfile.kycStatus = status;
+    userProfile.verified = (status === "Verified");
+    localStorage.setItem("inf_user_profile_v1", JSON.stringify(userProfile));
+    syncProfileStatusPillUI();
+  }
   saveAdminState();
   renderAdminKyc();
-  showToast(adminAccounts[i].uid + " · " + status);
+  showToast((adminAccounts[i].email || adminAccounts[i].uid) + " · " + status);
 }
 
 function openRecharge(){
@@ -3394,7 +4046,7 @@ function closeFuturePos(idx){
   futPositions.splice(idx,1);
   renderFutPositions();
   showToast((pnl>=0?"+":"")+pnl.toFixed(2)+"$");
-  }
+}
 
 function openPosManage(idx,type){
   var p=futPositions[idx];if(!p)return;var t=T[curLang];
@@ -3446,7 +4098,7 @@ function renderFutPositions(){
         '<button class="pos-mini-btn" onclick="openPosManage('+idx+',\'sl\')">'+t.slBtn+'</button>' +
       '</div></div>';
   }).join("");
-}
+  }
 
 // ==================== 9. COMMUNITY FEED ====================
 var luxuryAd1 = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="220" viewBox="0 0 600 220"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#141416"/><stop offset="50%" stop-color="#2a1114"/><stop offset="100%" stop-color="#111215"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f5d076"/><stop offset="100%" stop-color="#d49b35"/></linearGradient></defs><rect width="600" height="220" rx="16" fill="url(#g1)"/><circle cx="510" cy="110" r="85" fill="#e53935" opacity="0.14"/><circle cx="510" cy="110" r="55" stroke="url(#gold)" stroke-width="2" fill="none"/><text x="510" y="118" text-anchor="middle" fill="#f5d076" font-size="26" font-weight="900" font-family="sans-serif">VIP</text><rect x="28" y="28" width="94" height="24" rx="12" fill="#e53935"/><text x="75" y="44" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="sans-serif">INFINITY ELITE</text><text x="28" y="92" fill="#ffffff" font-size="26" font-weight="900" font-family="sans-serif">ZERO FEE TRADING</text><text x="28" y="124" fill="#d1d5db" font-size="14" font-family="sans-serif">Instant Execution • 125x Institutional Liquidity</text><rect x="28" y="152" width="150" height="36" rx="10" fill="url(#gold)"/><text x="103" y="175" text-anchor="middle" fill="#111" font-size="13" font-weight="900" font-family="sans-serif">JOIN INFINITY PRO</text></svg>');
@@ -3556,7 +4208,7 @@ function renderSupportChatUI(){
 
 function escapeSupHtml(s){
   return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-  }
+}
 
 function mergeSupportLists(localArr, remoteArr){
   var combined = [];
@@ -3679,7 +4331,7 @@ function closeRealScanner(){
     try{html5QrScanner.stop().then(function(){html5QrScanner.clear();}).catch(function(){});}catch(e){}
     html5QrScanner = null;
   }
-}
+  }
 
 function scanQrFromGallery(input){
   if(!input.files || !input.files[0]) return;
@@ -3965,7 +4617,7 @@ connectLive();
 <script src="db.js"></script>
 <!-- PATCH UPSTASH - تحميل وحفظ أوتوماتيك -->
 <script>
-// كي تفتح المنصة، جيب العملات من Upstash
+  // كي تفتح المنصة، جيب العملات من Upstash
 window.addEventListener("load", async function(){
   try{
     const saved = await loadCoinsFromDB();
