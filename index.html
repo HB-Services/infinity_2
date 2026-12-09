@@ -616,9 +616,9 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
       <div id="futMidPrice" style="text-align:center;font-weight:900;font-size:14px;padding:6px 0;color:#22c55e">$0.00</div>
       <div id="futObBids"></div>
     </div>
-    </div>
+  </div>
 
-    <!-- Active Futures Positions -->
+  <!-- Active Futures Positions -->
   <div class="pos-card">
     <div class="pos-header-row">
       <b style="font-size:13px"><span id="futPosTitle">Positions</span> (<span id="posCount">0</span>)</b>
@@ -983,9 +983,9 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
   <div class="stake-sub-foot">
     <button type="button" class="stake-submit-btn" id="ssConfirmBtn" disabled onclick="confirmStakeSubscription()">اشتراك</button>
   </div>
-  </div>
+</div>
 
-  <!-- ==================== GOOGLE CONFIRM & ACCOUNT PROFILE MODALS ==================== -->
+<!-- ==================== GOOGLE CONFIRM & ACCOUNT PROFILE MODALS ==================== -->
 <div class="overlay" id="googleSignInModal" onclick="if(event.target==this)closeGoogleSignIn()">
   <div class="center-card sheet">
     <div class="handle" onclick="closeGoogleSignIn()"></div>
@@ -1279,7 +1279,7 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
       <button type="button" onclick="flipQatAccounts()" style="width:34px;height:34px;border-radius:50%;background:#1e2124;border:1px solid #e53935;color:#fff;font-weight:900;cursor:pointer;font-size:15px">⇅</button>
     </div>
 
-      <div style="background:#1e2124;border:1px solid #34383d;border-radius:12px;padding:10px 12px;margin-top:4px;margin-bottom:10px">
+    <div style="background:#1e2124;border:1px solid #34383d;border-radius:12px;padding:10px 12px;margin-top:4px;margin-bottom:10px">
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#aeb0b3;margin-bottom:4px">
         <span id="qatToLbl">إلى</span>
         <span id="qatToBalTxt" style="color:#22c55e;font-weight:800">$0.00</span>
@@ -1480,6 +1480,7 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
     <button class="chat-send-btn" onclick="sendSupportMessage()" id="supSendBtn">Send</button>
   </div>
 </div>
+
 <!-- ==================== FULLSCREEN REAL QR SCANNER ==================== -->
 <div class="fullscreen-modal" id="scannerFSModal">
   <div class="fs-header">
@@ -1518,6 +1519,105 @@ var defaultGoogleAccount = {
   kycData: null
 };
 var userProfile = JSON.parse(localStorage.getItem("inf_user_profile_v1") || "null");
+
+function getUserKeySuffix(){
+  if(userProfile && userProfile.email){
+    return "_" + String(userProfile.email).trim().toLowerCase().replace(/[^a-z0-9@._-]/g, "");
+  }
+  return "_guest";
+}
+
+function getUserStatePayload(){
+  return {
+    balance: Number(balance || 0),
+    fundingBal: Number(fundingBal || 0),
+    spotBoost: Number(spotBoost || 0),
+    tradeLogs: Array.isArray(tradeLogs) ? tradeLogs : [],
+    spotOrders: Array.isArray(spotOrders) ? spotOrders : [],
+    futPositions: Array.isArray(futPositions) ? futPositions : [],
+    supportMessages: Array.isArray(supportMessages) ? supportMessages : [],
+    pinnedServiceIds: Array.isArray(pinnedServiceIds) ? pinnedServiceIds : ["staking","community","swap","rewards"],
+    updatedAt: new Date().toISOString()
+  };
+}
+
+function applyUserStatePayload(data){
+  data = data || {};
+  balance = Number(data.balance || 0);
+  fundingBal = Number(data.fundingBal || 0);
+  spotBoost = Number(data.spotBoost || 0);
+  tradeLogs = Array.isArray(data.tradeLogs) ? data.tradeLogs : [];
+  spotOrders = Array.isArray(data.spotOrders) ? data.spotOrders : [];
+  futPositions = Array.isArray(data.futPositions) ? data.futPositions : [];
+  supportMessages = Array.isArray(data.supportMessages) ? data.supportMessages : [];
+  if(Array.isArray(data.pinnedServiceIds) && data.pinnedServiceIds.length === 4){
+    pinnedServiceIds = data.pinnedServiceIds;
+  } else {
+    pinnedServiceIds = ["staking","community","swap","rewards"];
+  }
+  try{
+    updateBalanceUI();
+    updateSwapUI();
+    renderSpotOrders();
+    renderFutPositions();
+    renderSupportChatUI();
+    renderQuickServicesStrip();
+  }catch(e){}
+}
+
+async function saveCurrentUserState(pushRemote){
+  var suffix = getUserKeySuffix();
+  var payload = getUserStatePayload();
+  localStorage.setItem("inf_user_state" + suffix, JSON.stringify(payload));
+  if(userProfile && userProfile.email){
+    var em = String(userProfile.email).trim().toLowerCase();
+    var acc = Array.isArray(adminAccounts) ? adminAccounts.find(function(a){ return a && a.email && String(a.email).trim().toLowerCase() === em; }) : null;
+    if(acc){
+      acc.balance = Number(balance || 0) + Number(fundingBal || 0);
+      acc.name = userProfile.name || acc.name;
+      acc.kyc = getEffectiveUserKycStatus();
+      acc.kycData = userProfile.kycData || acc.kycData || null;
+      acc.avatar = userProfile.avatar || acc.avatar || "";
+      localStorage.setItem("inf_admin_accounts_v1", JSON.stringify(adminAccounts));
+    }
+    if(pushRemote !== false && typeof dbSet === "function"){
+      try{ await dbSet("infinity2_user_state" + suffix, payload); }catch(e){}
+    }
+  }
+}
+
+async function loadCurrentUserState(preferRemote){
+  var suffix = getUserKeySuffix();
+  var localRaw = localStorage.getItem("inf_user_state" + suffix);
+  var localData = null;
+  if(localRaw){
+    try{ localData = JSON.parse(localRaw); }catch(e){}
+  }
+  if(!localData && userProfile && userProfile.email && Array.isArray(adminAccounts)){
+    var em = String(userProfile.email).trim().toLowerCase();
+    var acc = adminAccounts.find(function(a){ return a && a.email && String(a.email).trim().toLowerCase() === em; });
+    if(acc && typeof acc.balance === "number"){
+      localData = { balance: acc.balance, fundingBal: 0, spotBoost: 0, tradeLogs: [], spotOrders: [], futPositions: [], supportMessages: [] };
+    }
+  }
+  applyUserStatePayload(localData || {});
+
+  if(preferRemote !== false && userProfile && userProfile.email && typeof dbGet === "function"){
+    try{
+      var remoteRaw = await dbGet("infinity2_user_state" + suffix);
+      var remoteData = (typeof remoteRaw === "string") ? JSON.parse(remoteRaw) : remoteRaw;
+      if(remoteData && typeof remoteData === "object"){
+        var locTs = localData && localData.updatedAt ? Date.parse(localData.updatedAt) : 0;
+        var remTs = remoteData.updatedAt ? Date.parse(remoteData.updatedAt) : 0;
+        if(!localData || remTs > locTs){
+          localStorage.setItem("inf_user_state" + suffix, JSON.stringify(remoteData));
+          applyUserStatePayload(remoteData);
+        }
+      }
+    }catch(e){}
+  }
+}
+
 
 function getKycI18n(){
   var map = {
@@ -1769,11 +1869,13 @@ function handleGoogleCredentialResponse(resp){
     localStorage.setItem("inf_user_profile_v1", JSON.stringify(userProfile));
     syncGoogleHeaderUI();
     closeGoogleSignIn();
-    syncAdminAccountsFromUpstash().then(function(){
+    syncAdminAccountsFromUpstash().then(async function(){
       syncProfileStatusPillUI();
+      await loadCurrentUserState(true);
+      await saveCurrentUserState(true);
       syncAdminAccountsToUpstash();
     });
-    showToast(" " + userProfile.email);
+    showToast("✓ " + userProfile.email);
   }
 }
 
@@ -1839,13 +1941,14 @@ function completeGoogleSignIn(){
   localStorage.setItem("inf_user_profile_v1", JSON.stringify(userProfile));
   syncGoogleHeaderUI();
   closeGoogleSignIn();
-  syncAdminAccountsFromUpstash().then(function(){
+  syncAdminAccountsFromUpstash().then(async function(){
     syncProfileStatusPillUI();
+    await loadCurrentUserState(true);
+    await saveCurrentUserState(true);
     syncAdminAccountsToUpstash();
   });
-  showToast(" " + userProfile.email);
+  showToast("✓ " + userProfile.email);
 }
-
 function openUserProfile(){
   if(!userProfile) return;
   var kL = getKycI18n();
@@ -2107,11 +2210,14 @@ function saveProfilePhone(){
   showToast(" " + ph);
 }
 
-function logoutGoogleAccount(){
+async function logoutGoogleAccount(){
+  await saveCurrentUserState(true);
   userProfile = null;
   localStorage.removeItem("inf_user_profile_v1");
+  await loadCurrentUserState(false);
   syncGoogleHeaderUI();
   closeUserProfile();
+  showToast("✓");
 }
 
   // ==================== 2. WALLETS & TRANSLATIONS ====================
@@ -2127,7 +2233,7 @@ function walletAddress(sym,net){
 var T={
   fr:{sec:"Dépôt sur chaîne",deposit:"Depot",withdraw:"Retrait",swap:"Swap",staking:"Staking",support:"Support",balance:"Solde Total",search:"Rech.",home:"Home",markets:"Markets",spot:"Spot",futures:"Futures",wallet:"Wallet",pair:"PAIRE",price:"PRIX",searchPh:"Rechercher une crypto",searchPhM:"Rechercher dans Markets",choose:"Choisir une crypto pour deposer",close:"Fermer",mTitle:"Markets",mSub:"Prix et tendances en temps réel",cryptos:"Cryptos",gain:"Top Gainer",loss:"Top Loser",all:"Toutes",gainers:"Gagnants",losers:"Perdants",netTitle:"Choisir le réseau",netSub:"Envoyez uniquement sur le réseau sélectionné.",addr:"Adresse de dépôt",copy:"Copier",scan:"Scannez ce QR",recharge:"Recharger - Admin",confirm:"Ajouter au solde",reset:"Remettre à $0",from:"De",to:"Vers",swapTitle:"Swap",preview:"Aperçu",allBtn:"Max",picker:"Choisir une crypto",copied:"Copié !",swapDone:"Swap réussi !",rechargeDone:"Solde ajouté !",balanceNow:"Solde actuel",calc:"Calculatrice",history:"Historique",transfer:"Transfert",rewards:"Récompenses",community:"Communauté",more:"Plus",rewardOffer:"Déposez $40 -> Gagnez $150 retirables",rewardCond:"Condition : Garder la crypto pendant 3 jours sans retrait.",claimBtn:"Réclamer $150",condNotMet:"Vous n'avez pas rempli les conditions requises",tpBtn:"TP (Gain)",slBtn:"SL (Stop)",addMarginBtn:"+",closePosBtn:"Fermer position",histBtn:"Historique",histTitle:"Historique des transactions",followTxt:"Suivre",followingTxt:"Suivi",profTitle:"Mon Compte",changePhoto:"Changer photo",statusLbl:"Statut",verified:"Vérifié",nameLbl:"Nom",phoneLbl:"Téléphone",saveTxt:"Enregistrer",logoutTxt:"Déconnexion",gContinue:"Continuer avec Google",pinTitle:"Raccourcis Accueil (4)",editBtn:"Modifier",doneBtn:"Terminé",pinHint:"Touchez une case en haut puis choisissez un service ci-dessous",catFin:"Finance & Portefeuille",catTools:"Outils & Communauté",tqTitle:"Outils de Trading",spotOpenTitle:"Ordres Spot Ouverts",cancelOrderBtn:"Annuler",editOpenPriceBtn:"Modifier prix",newOpenPriceLbl:"Nouveau prix d'ouverture (USDT)",orderCancelledToast:"Ordre annulé",priceUpdatedToast:"Prix mis à jour",sfTitle:"Infos Solde Spot & Futures",sfSpotLbl:"Portefeuille Spot",sfFutLbl:"Marge Futures",sfSpotMeta:"Trading instantané",sfGoSpot:"Aller au Spot",sfGoFut:"Aller au Futures"},
   en:{sec:"Deposit on chain",deposit:"Deposit",withdraw:"Withdraw",swap:"Swap",staking:"Staking",support:"Support",balance:"Total Balance",search:"Search",home:"Home",markets:"Markets",spot:"Spot",futures:"Futures",wallet:"Wallet",pair:"PAIR",price:"PRICE",searchPh:"Search a crypto",searchPhM:"Search in Markets",choose:"Choose a crypto to deposit",close:"Close",mTitle:"Markets",mSub:"Live prices and trends",cryptos:"Cryptos",gain:"Top Gainer",loss:"Top Loser",all:"All",gainers:"Gainers",losers:"Losers",netTitle:"Choose network",netSub:"Send only on the selected network.",addr:"Deposit address",copy:"Copy",scan:"Scan this QR",recharge:"Admin Recharge",confirm:"Add balance",reset:"Reset to $0",from:"From",to:"To",swapTitle:"Swap",preview:"Swap",allBtn:"Max",picker:"Choose a crypto",copied:"Copied!",swapDone:"Swap success!",rechargeDone:"Balance added!",balanceNow:"Current balance",calc:"Calculator",history:"History",transfer:"Transfer",rewards:"Rewards",community:"Community",more:"More",rewardOffer:"Deposit $40 -> Win $150 withdrawable",rewardCond:"Condition: Hold the coin for 3 days without withdrawal.",claimBtn:"Claim $150",condNotMet:"You have not met the required conditions",tpBtn:"TP (Profit)",slBtn:"SL (Stop)",addMarginBtn:"+ Margin",closePosBtn:"Close position",histBtn:"Trade History",histTitle:"Trade History",followTxt:"Follow",followingTxt:"Following",profTitle:"My Account",changePhoto:"Change Photo",statusLbl:"Status",verified:" Verified",nameLbl:"Name",phoneLbl:"Phone",saveTxt:"Save",logoutTxt:"Logout",gContinue:"Continue with Google",pinTitle:"Home Shortcuts (4)",editBtn:"Customize",doneBtn:"Done",pinHint:"Tap a slot above, then pick a service below to replace it",catFin:"Finance & Wallet",catTools:"Tools & Community",tqTitle:"Trading Tools",spotOpenTitle:"Open Spot Orders",cancelOrderBtn:"Cancel Order",editOpenPriceBtn:"Edit Open Price",newOpenPriceLbl:"New Open Price (USDT)",orderCancelledToast:"Order cancelled",priceUpdatedToast:"Open price updated",sfTitle:"Spot & Futures Balance Info",sfSpotLbl:"Spot Wallet",sfFutLbl:"Futures Margin",sfSpotMeta:"Instant trading & assets",sfGoSpot:"Go to Spot",sfGoFut:"Go to Futures"},
-    es:{sec:"Depósito en cadena",deposit:"Depósito",withdraw:"Retirar",swap:"Swap",staking:"Staking",support:"Soporte",balance:"Saldo Total",search:"Buscar",home:"Inicio",markets:"Mercados",spot:"Spot",futures:"Futuros",wallet:"Billetera",pair:"PAR",price:"PRECIO",searchPh:"Buscar cripto",searchPhM:"Buscar en Mercados",choose:"Elegir cripto para depositar",close:"Cerrar",mTitle:"Mercados",mSub:"Precios en vivo",cryptos:"Criptos",gain:"Mayor Ganancia",loss:"Mayor Pérdida",all:"Todas",gainers:"Ganadores",losers:"Perdedores",netTitle:"Elegir red",netSub:"Envíe solo en esta red.",addr:"Dirección de depósito",copy:"Copiar",scan:"Escanear QR",recharge:"Recargar - Admin",confirm:"Añadir saldo",reset:"Reiniciar a $0",from:"Desde",to:"Hasta",swapTitle:"Swap",preview:"Swap",allBtn:"Máx",picker:"Elegir cripto",copied:"¡Copiado!",swapDone:"¡Swap exitoso!",rechargeDone:"¡Saldo añadido!",balanceNow:"Saldo actual",calc:"Calculadora",history:"Historial",transfer:"Transferir",rewards:"Recompensas",community:"Comunidad",more:"Más",rewardOffer:"Deposita $40 -> Gana $150 retirables",rewardCond:"Condición: Mantener la moneda 3 días sin retirar.",claimBtn:"Reclamar $150",condNotMet:"No has cumplido con los requisitos",tpBtn:"TP (Ganancia)",slBtn:"SL (Stop)",addMarginBtn:"+ Margen",closePosBtn:"Cerrar posición",histBtn:"Historial",histTitle:"Historial de operaciones",followTxt:"Seguir",followingTxt:"Siguiendo",profTitle:"Mi Cuenta",changePhoto:"Cambiar foto",statusLbl:"Estado",verified:" Verificado",nameLbl:"Nombre",phoneLbl:"Teléfono",saveTxt:"Guardar",logoutTxt:"Cerrar sesión",gContinue:"Continuar con Google",pinTitle:"Accesos Rápidos (4)",editBtn:"Editar",doneBtn:"Listo",pinHint:"Toca un espacio arriba y elige un servicio abajo",catFin:"Finanzas y Billetera",catTools:"Herramientas y Comunidad",tqTitle:"Herramientas",spotOpenTitle:"Órdenes Spot Abiertas",cancelOrderBtn:"Cancelar",editOpenPriceBtn:"Editar precio",newOpenPriceLbl:"Nuevo precio de apertura (USDT)",orderCancelledToast:"Orden cancelada",priceUpdatedToast:"Precio actualizado",sfTitle:"Info Saldo Spot y Futuros",sfSpotLbl:"Billetera Spot",sfFutLbl:"Margen Futuros",sfSpotMeta:"Trading instantáneo",sfGoSpot:"Ir a Spot",sfGoFut:"Ir a Futuros"},
+  es:{sec:"Depósito en cadena",deposit:"Depósito",withdraw:"Retirar",swap:"Swap",staking:"Staking",support:"Soporte",balance:"Saldo Total",search:"Buscar",home:"Inicio",markets:"Mercados",spot:"Spot",futures:"Futuros",wallet:"Billetera",pair:"PAR",price:"PRECIO",searchPh:"Buscar cripto",searchPhM:"Buscar en Mercados",choose:"Elegir cripto para depositar",close:"Cerrar",mTitle:"Mercados",mSub:"Precios en vivo",cryptos:"Criptos",gain:"Mayor Ganancia",loss:"Mayor Pérdida",all:"Todas",gainers:"Ganadores",losers:"Perdedores",netTitle:"Elegir red",netSub:"Envíe solo en esta red.",addr:"Dirección de depósito",copy:"Copiar",scan:"Escanear QR",recharge:"Recargar - Admin",confirm:"Añadir saldo",reset:"Reiniciar a $0",from:"Desde",to:"Hasta",swapTitle:"Swap",preview:"Swap",allBtn:"Máx",picker:"Elegir cripto",copied:"¡Copiado!",swapDone:"¡Swap exitoso!",rechargeDone:"¡Saldo añadido!",balanceNow:"Saldo actual",calc:"Calculadora",history:"Historial",transfer:"Transferir",rewards:"Recompensas",community:"Comunidad",more:"Más",rewardOffer:"Deposita $40 -> Gana $150 retirables",rewardCond:"Condición: Mantener la moneda 3 días sin retirar.",claimBtn:"Reclamar $150",condNotMet:"No has cumplido con los requisitos",tpBtn:"TP (Ganancia)",slBtn:"SL (Stop)",addMarginBtn:"+ Margen",closePosBtn:"Cerrar posición",histBtn:"Historial",histTitle:"Historial de operaciones",followTxt:"Seguir",followingTxt:"Siguiendo",profTitle:"Mi Cuenta",changePhoto:"Cambiar foto",statusLbl:"Estado",verified:" Verificado",nameLbl:"Nombre",phoneLbl:"Teléfono",saveTxt:"Guardar",logoutTxt:"Cerrar sesión",gContinue:"Continuar con Google",pinTitle:"Accesos Rápidos (4)",editBtn:"Editar",doneBtn:"Listo",pinHint:"Toca un espacio arriba y elige un servicio abajo",catFin:"Finanzas y Billetera",catTools:"Herramientas y Comunidad",tqTitle:"Herramientas",spotOpenTitle:"Órdenes Spot Abiertas",cancelOrderBtn:"Cancelar",editOpenPriceBtn:"Editar precio",newOpenPriceLbl:"Nuevo precio de apertura (USDT)",orderCancelledToast:"Orden cancelada",priceUpdatedToast:"Precio actualizado",sfTitle:"Info Saldo Spot y Futuros",sfSpotLbl:"Billetera Spot",sfFutLbl:"Margen Futuros",sfSpotMeta:"Trading instantáneo",sfGoSpot:"Ir a Spot",sfGoFut:"Ir a Futuros"},
   de:{sec:"Einzahlung",deposit:"Einzahlen",withdraw:"Auszahlen",swap:"Swap",staking:"Staking",support:"Support",balance:"Gesamtsaldo",search:"Suche",home:"Start",markets:"Märkte",spot:"Spot",futures:"Futures",wallet:"Wallet",pair:"PAAR",price:"PREIS",searchPh:"Krypto suchen",searchPhM:"In Märkten suchen",choose:"Krypto wählen",close:"Schließen",mTitle:"Märkte",mSub:"Live-Kurse",cryptos:"Kriptos",gain:"Top Gewinner",loss:"Top Verlierer",all:"Alle",gainers:"Gewinner",losers:"Verlierer",netTitle:"Netzwerk wählen",netSub:"Nur über dieses Netzwerk senden.",addr:"Einzahlungsadresse",copy:"Kopieren",scan:"QR scannen",recharge:"Admin Aufladen",confirm:"Hinzufügen",reset:"Auf $0 setzen",from:"Von",to:"Nach",swapTitle:"Swap",preview:"Swap",allBtn:"Max",picker:"Krypto wählen",copied:"Kopiert!",swapDone:"Swap erfolgreich!",rechargeDone:"Guthaben erhöht!",balanceNow:"Aktueller Saldo",calc:"Rechner",history:"Verlauf",transfer:"Transfer",rewards:"Prämien",community:"Community",more:"Mehr",rewardOffer:"$40 einzahlen -> $150 auszahlbar gewinnen",rewardCond:"Bedingung: Coin 3 Tage ohne Auszahlung halten.",claimBtn:"$150 sichern",condNotMet:"Sie haben die Bedingungen noch nicht erfüllt",tpBtn:"TP (Gewinn)",slBtn:"SL (Stop)",addMarginBtn:"+ Margin",closePosBtn:"Position schließen",histBtn:"Verlauf",histTitle:"Handelsverlauf",followTxt:"Folgen",followingTxt:"Folgst du",profTitle:"Mein Konto",changePhoto:"Foto ändern",statusLbl:"Status",verified:" Verifiziert",nameLbl:"Name",phoneLbl:"Telefon",saveTxt:"Speichern",logoutTxt:"Abmelden",gContinue:"Weiter mit Google",pinTitle:"Start-Schnellzugriff (4)",editBtn:"Anpassen",doneBtn:"Fertig",pinHint:"Oben Platz wählen, dann unten Dienst antippen",catFin:"Finanzen & Wallet",catTools:"Tools & Community",tqTitle:"Trading-Tools",spotOpenTitle:"Offene Spot-Orders",cancelOrderBtn:"Stornieren",editOpenPriceBtn:"Einstiegspreis ändern",newOpenPriceLbl:"Neuer Einstiegspreis (USDT)",orderCancelledToast:"Order storniert",priceUpdatedToast:"Preis aktualisiert",sfTitle:"Spot & Futures Saldo-Info",sfSpotLbl:"Spot-Wallet",sfFutLbl:"Futures-Margin",sfSpotMeta:"Sofortiger Handel",sfGoSpot:"Zu Spot",sfGoFut:"Zu Futures"},
   tr:{sec:"Zincir Yatırma",deposit:"Yatır",withdraw:"Çek",swap:"Swap",staking:"Staking",support:"Destek",balance:"Toplam Bakiye",search:"Ara",home:"Ana Sayfa",markets:"Piyasalar",spot:"Spot",futures:"Vadeli",wallet:"Cüzdan",pair:"ÇİFT",price:"FİYAT",searchPh:"Kripto ara",searchPhM:"Piyasalarda ara",choose:"Yatırılacak kripto seç",close:"Kapat",mTitle:"Piyasalar",mSub:"Canlı fiyatlar",cryptos:"Kriptolar",gain:"En Çok Kazanan",loss:"En Çok Kaybeden",all:"Tümü",gainers:"Kazananlar",losers:"Kaybedenler",netTitle:"Ağ seç",netSub:"Yalnızca bu ağ üzerinden gönderin.",addr:"Yatırma adresi",copy:"Kopyala",scan:"QR tara",recharge:"Admin Yükle",confirm:"Ekle",reset:"$0 Sıfırla",from:"Kimden",to:"Kime",swapTitle:"Swap",preview:"Swap",allBtn:"Tümü",picker:"Kripto seç",copied:"Kopyalandı!",swapDone:"Swap başarılı!",rechargeDone:"Bakiye eklendi!",balanceNow:"Mevcut bakiye",calc:"Hesap",history:"Geçmiş",transfer:"Transfer",rewards:"Ödüller",community:"Topluluk",more:"Daha Fazla",rewardOffer:"$40 Yatır -> $150 Çekilebilir Kazan",rewardCond:"Şart: Çekim yapmadan 3 gün coin tutmak.",claimBtn:"$150 Al",condNotMet:"Gerekli koşulları henüz sağlamadınız",tpBtn:"TP (Kâr)",slBtn:"SL (Stop)",addMarginBtn:"+ Marjin",closePosBtn:"Pozisyonu kapat",histBtn:"İşlem Geçmişi",histTitle:"İşlem Geçmişi",followTxt:"Takip Et",followingTxt:"Takip Ediliyor",profTitle:"Hesabım",changePhoto:"Fotoğraf Değiştir",statusLbl:"Durum",verified:" Onaylı",nameLbl:"Ad",phoneLbl:"Telefon",saveTxt:"Kaydet",logoutTxt:"Çıkış Yap",gContinue:"Google ile Devam Et",pinTitle:"Ana Ekran Kısayolları (4)",editBtn:"Düzenle",doneBtn:"Bitti",pinHint:"Yukarıdan bir kutu seçin ve aşağıdan hizmet atayın",catFin:"Finans ve Cüzdan",catTools:"Araçlar ve Topluluk",tqTitle:"İşlem Araçları",spotOpenTitle:"Açık Spot Emirleri",cancelOrderBtn:"İptal Et",editOpenPriceBtn:"Açılış Fiyatı",newOpenPriceLbl:"Yeni Açılış Fiyatı (USDT)",orderCancelledToast:"Emir iptal edildi",priceUpdatedToast:"Fiyat güncellendi",sfTitle:"Spot ve Vadeli Bakiye Bilgisi",sfSpotLbl:"Spot Cüzdan",sfFutLbl:"Vadeli Marjin",sfSpotMeta:"Anlık işlem",sfGoSpot:"Spot'a Git",sfGoFut:"Vadeli'ye Git"},
   ar:{sec:"الإيداع على السلسلة",deposit:"إيداع",withdraw:"سحب",swap:"سواب",staking:"تخزين",support:"الدعم",balance:"الرصيد الإجمالي",search:"بحث",home:"الرئيسية",markets:"الأسواق",spot:"الفوري",futures:"الآجلة",wallet:"المحفظة",pair:"الزوج",price:"السعر",searchPh:"ابحث عن عملة",searchPhM:"ابحث في الأسواق",choose:"اختر عملة للإيداع",close:"إغلاق",mTitle:"الأسواق",mSub:"أسعار واتجاهات فورية",cryptos:"عملة",gain:"أعلى رابح",loss:"أعلى خاسر",all:"الكل",gainers:"الرابحون",losers:"الخاسرون",netTitle:"اختر الشبكة",netSub:"أرسل عبر الشبكة المحددة فقط.",addr:"عنوان الإيداع",copy:"نسخ",scan:"امسح رمز QR",recharge:"شحن الأدمن",confirm:"إضافة للرصيد",reset:"تصفير إلى $0",from:"من",to:"إلى",swapTitle:"سواب",preview:"سواب",allBtn:"الكل",picker:"اختر عملة",copied:"تم النسخ!",swapDone:"تم السواب بنجاح!",rechargeDone:"تمت الإضافة!",balanceNow:"الرصيد الحالي",calc:"الحاسبة",history:"السجل",transfer:"تحويل الرصيد",rewards:"مكفائات",community:"مجتمع",more:"المزيد",rewardOffer:"إيداع $40 ← تربح $150 قابلة للسحب",rewardCond:"الشرط: الاحتفاظ بالعملة لمدة 3 أيام دون سحب.",claimBtn:"المطالبة بـ $150",condNotMet:"لم تستوفي الشروط المطلوبة بعد",tpBtn:"جني الربح TP",slBtn:"وقف الخسارة SL",addMarginBtn:"+ إضافة هامش",closePosBtn:"إغلاق الصفقة",histBtn:"سجل الصفقات",histTitle:"سجل الصفقات",followTxt:"متابعة",followingTxt:"متابَع",profTitle:"بيانات الحساب",changePhoto:"تغيير الصورة",statusLbl:"حالة الحساب",verified:" حساب موثق",nameLbl:"الاسم",phoneLbl:"رقم الهاتف",saveTxt:"حفظ",logoutTxt:"تسجيل الخروج",gContinue:"تأكيد الحساب عبر Google",pinTitle:"اختصارات الواجهة الرئيسية (4)",editBtn:"تخصيص",doneBtn:"تم",pinHint:"اضغط على مربع في الأعلى ثم اختر الخدمة البديلة من الأسفل",catFin:"المالية والمحفظة",catTools:"الأدوات والمجتمع",tqTitle:"أدوات التداول",spotOpenTitle:"الصفقات الفورية المفتوحة",cancelOrderBtn:"إلغاء الصفقة",editOpenPriceBtn:"تعديل سعر الفتح",newOpenPriceLbl:"سعر الفتح الجديد (USDT)",orderCancelledToast:"تم إلغاء الصفقة",priceUpdatedToast:"تم تحديث سعر الفتح",sfTitle:"معلومات رصيد الفوري والآجلة",sfSpotLbl:"محفظة الفوري (Spot)",sfFutLbl:"هامش الآجلة (Futures)",sfSpotMeta:"تداول فوري مباشر",sfGoSpot:"إلى الفوري",sfGoFut:"إلى الآجلة"}
@@ -2189,12 +2295,12 @@ var ALL_SERVICES_CATALOG = [
   }
 ];
 
-var _savedPinsRaw = localStorage.getItem("inf_pinned_services_v1");
+var _savedPinsRaw = (function(){ var s = getUserKeySuffix(); var u = localStorage.getItem("inf_user_state"+s); if(u){ try{ var p = JSON.parse(u); if(p && Array.isArray(p.pinnedServiceIds)) return JSON.stringify(p.pinnedServiceIds); }catch(e){} } return localStorage.getItem("inf_pinned_services_v1"); })();
 var pinnedServiceIds = JSON.parse(_savedPinsRaw || '["staking","community","swap","rewards"]');
 if(!localStorage.getItem("inf_pins_v2_migrated")){
   if(JSON.stringify(pinnedServiceIds) === JSON.stringify(["calc","history","transfer","deposit"])){
     pinnedServiceIds = ["staking","community","swap","rewards"];
-    localStorage.setItem("inf_pinned_services_v1", JSON.stringify(pinnedServiceIds));
+    localStorage.setItem("inf_pinned_services_v1", JSON.stringify(pinnedServiceIds)); saveCurrentUserState(true);
   }
   localStorage.setItem("inf_pins_v2_migrated", "1");
 }
@@ -2258,7 +2364,7 @@ function handleServiceCardClick(id){
     } else {
       pinnedServiceIds[selectedPinSlot] = id;
     }
-    localStorage.setItem("inf_pinned_services_v1", JSON.stringify(pinnedServiceIds));
+    localStorage.setItem("inf_pinned_services_v1", JSON.stringify(pinnedServiceIds)); saveCurrentUserState(true);
     renderQuickServicesStrip();
     renderAllServicesFS();
     showToast("✓");
@@ -2349,7 +2455,7 @@ var STAKE_I18N = {
     agreeTxt:"لقد قرأت شروط خدمة منتج التخزين الخاصة بـ INFINITY وأوافق عليها، وأفهم المخاطر المرتبطة بها.",
     subBtn:"اشتراك", mustAgree:"يرجى قراءة الشروط والموافقة عليها أولاً", invalidAmt:"يرجى إدخال مبلغ صحيح يطابق الحد الأدنى"
   },
-    fr: {
+  fr: {
     subPrefix:"Souscrire à", payLbl:"Montant à payer", minPrefix:"Min ≥", maxBtn:"Max",
     availLbl:"Disponible", limitLbl:"Limite", recLbl:"Recevoir", dailyLbl:"Récompense journalière est.",
     apyLbl:"APY de référence", rateLbl:"Taux de conversion", feeLbl:"Frais de trading", freeVal:"Gratuit",
@@ -2593,7 +2699,7 @@ function coinBadgeSVG(c, size){
     return '<span class="coin-img-wrap" style="width:'+sz+'px;height:'+sz+'px"><img class="coin-img" style="width:'+sz+'px;height:'+sz+'px" src="'+real+'" loading="lazy" onerror="this.parentElement.innerHTML=fallbackBadge(\''+c.sym+'\',\''+c.col+'\','+sz+')"></span>';
   }
   return fallbackBadge(c.sym, c.col, sz);
-  }
+}
 
 function fallbackBadge(sym, col, sz){
   return '<span class="coin-img-wrap" style="width:'+sz+'px;height:'+sz+'px;background:'+col+'28;border:1px solid '+col+'66"><svg width="'+(sz*0.62)+'" height="'+(sz*0.62)+'" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="'+col+'" stroke-width="2.2"/><text x="12" y="15.5" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="900">'+sym.slice(0,3)+'</text></svg></span>';
@@ -2671,35 +2777,32 @@ function renderMarketsList(){
 }
 
 var marketTab="all";var rechargeCoin=null;var pickerSide="from";var swapFrom="btc-0";var swapTo="usdt-2";
-var balance=parseFloat(localStorage.getItem("inf_balance_v2")||"0");
-var fundingBal=parseFloat(localStorage.getItem("inf_funding_v1")||"0");
-var spotBoost=parseFloat(localStorage.getItem("inf_spot_boost_v1")||"0");
+var balance = (_initUserState && typeof _initUserState.balance === "number") ? _initUserState.balance : 0;
+var fundingBal = (_initUserState && typeof _initUserState.fundingBal === "number") ? _initUserState.fundingBal : 0;
+var spotBoost = (_initUserState && typeof _initUserState.spotBoost === "number") ? _initUserState.spotBoost : 0;
 var ADMIN_SECRET="Btcbtcbtcbnb123@";
 
-var tradeLogs = JSON.parse(localStorage.getItem("inf_trade_logs_v1") || "[]");
+var _initUserState = (function(){
+  try{
+    var raw = localStorage.getItem("inf_user_state" + getUserKeySuffix());
+    return raw ? JSON.parse(raw) : null;
+  }catch(e){ return null; }
+})();
+var tradeLogs = (_initUserState && Array.isArray(_initUserState.tradeLogs)) ? _initUserState.tradeLogs : [];
 function recordTradeLog(entry){
   entry.time = new Date().toLocaleString();
+  entry.userEmail = (userProfile && userProfile.email) ? userProfile.email : "guest";
   tradeLogs.unshift(entry);
-  if(tradeLogs.length > 80) tradeLogs.pop();
-  localStorage.setItem("inf_trade_logs_v1", JSON.stringify(tradeLogs));
-  // حفظ في Upstash فورا - الفوري والآجلة
-  try{
-    let spot = tradeLogs.filter(function(t){ return JSON.stringify(t).toUpperCase().includes("SPOT"); });
-    let fut = tradeLogs.filter(function(t){ let s=JSON.stringify(t).toUpperCase(); return s.includes("LONG")||s.includes("SHORT"); });
-    if(spot.length>0 && typeof saveSpotTradesToDB==="function") saveSpotTradesToDB(spot);
-    if(fut.length>0 && typeof saveFuturesTradesToDB==="function") saveFuturesTradesToDB(fut);
-  }catch(e){}
-  }
-
-async function loadBalance(){try{let r=await fetch("/api/get-balance");let d=await r.json();if(d.balance!==undefined){balance=Number(d.balance||0);updateBalanceUI();updateSwapUI();}}catch(e){}}
-async function saveBalance(){
-  localStorage.setItem("inf_balance_v2",String(balance));
-  localStorage.setItem("inf_funding_v1",String(fundingBal));
-  localStorage.setItem("inf_spot_boost_v1",String(spotBoost));
-  try{await fetch('/api/balance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:ADMIN_PANEL_PASS,balance:balance})});}catch(e){}
+  if(tradeLogs.length > 100) tradeLogs.pop();
+  saveCurrentUserState(true);
 }
-loadBalance();
-setInterval(loadBalance, 5000);
+
+async function loadBalance(){
+  await loadCurrentUserState(true);
+}
+async function saveBalance(){
+  await saveCurrentUserState(true);
+}
 
 var orderLangs=["fr","en","es","de","tr","ar"];
 var langNames={fr:"Francais",en:"English",es:"Espanol",de:"Deutsch",tr:"Turkce",ar:"العربية"};
@@ -2711,7 +2814,7 @@ function getSpotAndFutVals(){
   var spotVal = Math.max(0, Math.min(balance, balance * 0.7 + spotBoost));
   var futVal = Math.max(0, balance - spotVal);
   return {spot: spotVal, fut: futVal};
-}
+  }
 
 function updateBalanceUI(){
   var totalAll = balance + fundingBal;
@@ -2922,7 +3025,7 @@ function handleLangBtnClick(k){
   } else {
     frAdminTapCount = 0;
   }
-  }
+}
 
 function buildLangs(){
   var html=orderLangs.map(function(k){return '<button class="'+(k==curLang?'active':'')+'" onclick="handleLangBtnClick(\''+k+'\')">'+langNames[k]+'</button>';}).join("");
@@ -3020,7 +3123,7 @@ function setLang(k){
   renderFutPositions();
   if(document.getElementById("communityFSModal").classList.contains("open")) renderCommunityFeed();
   if(document.getElementById("allServicesFSModal").classList.contains("open")) renderAllServicesFS();
-}
+  }
 // ==================== 3. FUTURES CALCULATOR, TRANSFER & TRADE LOG ====================
 var fcalcTab = "pnl";
 var fcalcSide = "LONG";
@@ -3284,7 +3387,7 @@ function executeWalletTransfer(){
   recordTradeLog({type:"TRANSFER",pair:fromAcc.toUpperCase()+" → "+toAcc.toUpperCase(),result:"$"+amt.toFixed(2)});
   closeTransferModal();
   showToast(" $"+amt.toFixed(2));
-  }
+}
 
 function openTradeHistoryModal(){
   var box = document.getElementById("tradeLogList");
@@ -3481,7 +3584,7 @@ async function syncAdminAccountsToUpstash(){
         if(userProfile.kycData) existingMe.kycData = userProfile.kycData;
         if(userProfile.kycStatus) existingMe.kyc = userProfile.kycStatus;
       }
-    }
+  }
     if(adminAccounts.length === 0) return;
     localStorage.setItem("inf_admin_accounts_v1", JSON.stringify(adminAccounts));
     localStorage.setItem("infinity2_users", JSON.stringify(adminAccounts));
@@ -3564,7 +3667,7 @@ function populateAdminSelects(){
     }).join("");
     syncAdminPriceInputs();
   }
-  }
+}
 
 function adminResetPassword(){
   var idx = parseInt(document.getElementById("admPassUserSel").value || "0");
@@ -3606,15 +3709,42 @@ function renderAdminAccounts(){
   }).join("");
 }
 
-function adminAdjustAccBal(i){
-  var val = prompt("Balance ($):", String(adminAccounts[i].balance));
+async function adminAdjustAccBal(i){
+  var acc = adminAccounts[i];
+  if(!acc) return;
+  var val = prompt("Balance ($):", String(acc.balance || 0));
   var num = parseFloat(val);
   if(isNaN(num) || num < 0) return;
-  adminAccounts[i].balance = num;
-  if(i === 0){balance = num; saveBalance(); updateBalanceUI();}
+  acc.balance = num;
+  var em = String(acc.email || "").trim().toLowerCase();
+  var sfx = "_" + em.replace(/[^a-z0-9@._-]/g, "");
+  var existingState = {};
+  try{
+    var rawLocal = localStorage.getItem("inf_user_state" + sfx);
+    if(rawLocal) existingState = JSON.parse(rawLocal) || {};
+    else if(typeof dbGet === "function"){
+      var rawRem = await dbGet("infinity2_user_state" + sfx);
+      existingState = (typeof rawRem === "string") ? JSON.parse(rawRem) : (rawRem || {});
+    }
+  }catch(e){}
+  existingState.balance = num;
+  existingState.fundingBal = 0;
+  existingState.spotBoost = 0;
+  existingState.updatedAt = new Date().toISOString();
+  localStorage.setItem("inf_user_state" + sfx, JSON.stringify(existingState));
+  if(typeof dbSet === "function"){
+    try{ await dbSet("infinity2_user_state" + sfx, existingState); }catch(e){}
+  }
+  if(userProfile && userProfile.email && String(userProfile.email).trim().toLowerCase() === em){
+    balance = num;
+    fundingBal = 0;
+    spotBoost = 0;
+    updateBalanceUI();
+    updateSwapUI();
+  }
   saveAdminState();
   renderAdminAccounts();
-  showToast("$"+num.toFixed(2));
+  showToast((acc.email || acc.uid) + " $" + num.toFixed(2));
 }
 
 function adminToggleAccStatus(i){
@@ -3646,8 +3776,10 @@ async function adminSendSupportReply(){
   if(!txt) return;
   adminSupportReplies.push(txt);
   if(typeof supportMessages !== "undefined" && Array.isArray(supportMessages)){
+    var lastUserMsg = supportMessages.slice().reverse().find(function(x){ return x && x.user && x.user !== "admin" && x.user !== "guest"; });
     supportMessages.push({
       user: "admin",
+      targetUser: lastUserMsg ? lastUserMsg.user : "",
       text: txt,
       date: new Date().toISOString()
     });
@@ -3847,7 +3979,7 @@ function renderPicker(){var q=(document.getElementById("pickerSearch").value||""
 function selectPicker(id,sym){if(pickerMode==="swap"){if(pickerSide=="from")swapFrom=id;else swapTo=id;updateSwapUI();}else if(pickerMode==="spot"){spotCoinSym=sym;updateTradeHeaders(true);}else if(pickerMode==="futures"){futCoinSym=sym;updateTradeHeaders(true);}closePicker();}
 
 // ==================== 8. REAL-TIME SPOT & FUTURES ====================
-var spotSide="buy";var spotOrders=[];var futLeverage=20;var futMarginMode="Cross";var futPositions=[];
+var spotSide="buy";var spotOrders=(_initUserState && Array.isArray(_initUserState.spotOrders))?_initUserState.spotOrders:[];var futLeverage=20;var futMarginMode="Cross";var futPositions=(_initUserState && Array.isArray(_initUserState.futPositions))?_initUserState.futPositions:[];
 
 function updateTradeHeaders(forcePriceUpdate){
   var sc=findCoinBySym(spotCoinSym);
@@ -3944,6 +4076,7 @@ function executeSpotOrder(){
   spotOrders.unshift({id:orderId,pair:spotCoinSym+"/USDT",sym:spotCoinSym,side:spotSide.toUpperCase(),price:price,amt:amt,time:new Date().toLocaleTimeString()});
   recordTradeLog({type:"SPOT "+spotSide.toUpperCase(),pair:spotCoinSym+"/USDT",result:amt+" · $"+fmtPrice(price)});
   renderSpotOrders();
+  saveCurrentUserState(true);
   showToast(spotSide.toUpperCase()+" "+spotCoinSym);
 }
 
@@ -3953,6 +4086,7 @@ function cancelSpotOrder(idx){
   recordTradeLog({type:"CANCEL SPOT "+o.side,pair:o.pair,result:o.amt+" · $"+fmtPrice(o.price)});
   spotOrders.splice(idx, 1);
   renderSpotOrders();
+  saveCurrentUserState(true);
   showToast(T[curLang].orderCancelledToast || "Cancelled");
 }
 
@@ -3979,6 +4113,7 @@ function saveSpotOpenPrice(idx){
   o.price = newP;
   recordTradeLog({type:"EDIT SPOT "+o.side,pair:o.pair,result:o.amt+" · $"+fmtPrice(newP)});
   renderSpotOrders();
+  saveCurrentUserState(true);
   closePosAdjustModal();
   showToast(T[curLang].priceUpdatedToast || "Updated");
 }
@@ -4031,6 +4166,7 @@ function openFuturePos(dir){
   futPositions.unshift({sym:fc.sym,dir:dir,lev:futLeverage,marginMode:futMarginMode,margin:margin,entry:entryP,tp:null,sl:null});
   recordTradeLog({type:"OPEN "+dir,pair:fc.sym+"USDT "+futLeverage+"x",result:"$"+margin.toFixed(2)});
   renderFutPositions();
+  saveCurrentUserState(true);
   showToast(dir+" "+fc.sym+" "+futLeverage+"x");
 }
 function closeFuturePos(idx){
@@ -4045,6 +4181,7 @@ function closeFuturePos(idx){
   recordTradeLog({type:"CLOSE "+p.dir,pair:p.sym+"USDT "+p.lev+"x",result:(pnl>=0?"+":"")+pnl.toFixed(2)+"$ · $"+fmtPrice(fc.price)});
   futPositions.splice(idx,1);
   renderFutPositions();
+  saveCurrentUserState(true);
   showToast((pnl>=0?"+":"")+pnl.toFixed(2)+"$");
 }
 
@@ -4064,8 +4201,8 @@ function openPosManage(idx,type){
   modal.classList.add("open");
 }
 function closePosAdjustModal(){document.getElementById("posAdjustModal").classList.remove("open");}
-function savePosMargin(idx){var add=parseFloat(document.getElementById("addMarginVal").value||"0");if(add>0){futPositions[idx].margin+=add;renderFutPositions();showToast("+$"+add);}closePosAdjustModal();}
-function savePosTPSL(idx,kind){if(kind==="tp"){futPositions[idx].tp=parseFloat(document.getElementById("tpPriceVal").value||"0");}else{futPositions[idx].sl=parseFloat(document.getElementById("slPriceVal").value||"0");}renderFutPositions();closePosAdjustModal();showToast("");}
+function savePosMargin(idx){var add=parseFloat(document.getElementById("addMarginVal").value||"0");if(add>0){futPositions[idx].margin+=add;renderFutPositions();saveCurrentUserState(true);showToast("+$"+add);}closePosAdjustModal();}
+function savePosTPSL(idx,kind){if(kind==="tp"){futPositions[idx].tp=parseFloat(document.getElementById("tpPriceVal").value||"0");}else{futPositions[idx].sl=parseFloat(document.getElementById("slPriceVal").value||"0");}renderFutPositions();saveCurrentUserState(true);closePosAdjustModal();showToast("");}
 
 function renderFutPositions(){
   document.getElementById("posCount").textContent=futPositions.length;
@@ -4186,12 +4323,23 @@ function parseSupportList(raw){
 var supportMessages = parseSupportList(localStorage.getItem("infinity2_support"));
 var _isSyncingSupport = false;
 
+function getFilteredUserSupportMessages(){
+  var myEm = (userProfile && userProfile.email) ? String(userProfile.email).trim().toLowerCase() : "guest";
+  return supportMessages.filter(function(m){
+    if(!m) return false;
+    var u = String(m.user || "").trim().toLowerCase();
+    var target = String(m.targetUser || "").trim().toLowerCase();
+    if(u === myEm) return true;
+    if((u === "admin" || m.sender === "admin") && (!target || target === myEm)) return true;
+    return false;
+  });
+}
+
 function renderSupportChatUI(){
   var box = document.getElementById("chatMessages");
   if(!box) return;
   var html = '<div class="msg-bubble msg-bot">INFINITY Support 24/7</div>';
-  supportMessages.forEach(function(m){
-    if(!m) return;
+  getFilteredUserSupportMessages().forEach(function(m){
     var isAdmin = (m.user === "admin" || m.sender === "admin");
     var cls = isAdmin ? "msg-bot" : "msg-user";
     var prefix = isAdmin ? "<b>Admin:</b> " : "";
@@ -4331,7 +4479,7 @@ function closeRealScanner(){
     try{html5QrScanner.stop().then(function(){html5QrScanner.clear();}).catch(function(){});}catch(e){}
     html5QrScanner = null;
   }
-  }
+}
 
 function scanQrFromGallery(input){
   if(!input.files || !input.files[0]) return;
@@ -4370,7 +4518,7 @@ function showTab(tab){
 document.getElementById("countHome").textContent=coins.length;
 document.getElementById("statCount").textContent=coins.length;
 syncGoogleHeaderUI();
-buildLangs();setLang("fr");renderHomeList();renderMarketsList();updateBalanceUI();updateSwapUI();updateTradeHeaders(true);loadRealImages();
+buildLangs();setLang("fr");renderHomeList();renderMarketsList();updateBalanceUI();updateSwapUI();updateTradeHeaders(true);renderSpotOrders();renderFutPositions();loadRealImages();
 
 var lastRender=0;
 function applyLivePrice(sym,price,chg){var c=coins.find(function(x){return x.sym===sym;});if(!c || c.live)return;c.price=price;c.chg=chg;}
@@ -4617,7 +4765,7 @@ connectLive();
 <script src="db.js"></script>
 <!-- PATCH UPSTASH - تحميل وحفظ أوتوماتيك -->
 <script>
-  // كي تفتح المنصة، جيب العملات من Upstash
+// كي تفتح المنصة، جيب العملات من Upstash
 window.addEventListener("load", async function(){
   try{
     const saved = await loadCoinsFromDB();
@@ -4637,73 +4785,29 @@ coins.push = function(){
   return r;
 };
 </script>
-  <!-- PATCH BALANCE - حفظ الرصيد في Upstash -->
+<!-- PATCH PER-USER ISOLATION SYNC -->
 <script>
 window.addEventListener("load", async function(){
   try{
-    // 1. جيب الرصيد من Upstash
-    const bal = await loadBalanceFromDB();
-    if(bal !== null && bal !== undefined){
-      console.log("Upstash balance:", bal);
-    }
-    // 2. جيب العملات من Upstash
+    if(typeof loadCurrentUserState === "function") await loadCurrentUserState(true);
     const savedCoins = await loadCoinsFromDB();
     if(savedCoins && savedCoins.length > 0 && typeof renderCoins === "function"){
       renderCoins();
     }
-  }catch(e){ console.log("Upstash load error", e); }
+  }catch(e){ console.log("Upstash user state load error", e); }
 });
 
-// 3. كل 10 ثواني، احفظ الرصيد الحالي في Upstash
-setInterval(async function(){
-  try{
-    // حوس على متغير الرصيد عندك
-    let b = null;
-    if(typeof balance !== "undefined") b = balance;
-    else if(typeof globalBalance !== "undefined") b = globalBalance;
-    else if(typeof userBalance !== "undefined") b = userBalance;
-    if(b !== null) await saveBalanceToDB(b);
-  }catch(e){}
-}, 10000);
-</script>
-  <script>
-// كل 10 ثواني، احفظ كلش في Upstash مع دمج المستخدمين بدون استبدال
 setInterval(async function(){
   try{
     if(typeof coins !== "undefined") await saveCoinsToDB();
+    if(typeof syncSupportFromUpstash === "function") await syncSupportFromUpstash();
+    if(typeof saveCurrentUserState === "function") await saveCurrentUserState(true);
     if(typeof syncAdminAccountsFromUpstash === "function"){
       await syncAdminAccountsFromUpstash();
       if(adminAccounts && adminAccounts.length > 0 && typeof syncAdminAccountsToUpstash === "function"){
         await syncAdminAccountsToUpstash();
       }
     }
-    await saveAllTradesToDB();
-  }catch(e){}
-}, 10000);
-  </script>
-<script>
-// باتش ربط كامل - حفظ بالتكرار كل 10 ثواني بدون مسح المستخدمين القدامى
-setInterval(async function(){
-  try{
-    // 1. الدعم - مزامنة ثنائية الاتجاه مع Upstash
-    if(typeof syncSupportFromUpstash === "function"){
-      await syncSupportFromUpstash();
-    }
-    // 2. العملات والرصيد
-    if(typeof coins !== "undefined" && typeof dbSet === "function"){
-      await dbSet("infinity2_coins", coins);
-    }
-    if(typeof balance !== "undefined" && typeof dbSet === "function"){
-      await dbSet("infinity2_balance", balance);
-    }
-    // 3. المجتمع - من localStorage
-    let comm = JSON.parse(localStorage.getItem("infinity2_community") || "[]");
-    if(comm.length > 0) await dbSet("infinity2_community", comm);
-    // 4. الصفقات - من localStorage
-    let spot = JSON.parse(localStorage.getItem("infinity2_spot_trades") || "[]");
-    if(spot.length > 0) await dbSet("infinity2_spot_trades", spot);
-    let fut = JSON.parse(localStorage.getItem("infinity2_futures_trades") || "[]");
-    if(fut.length > 0) await dbSet("infinity2_futures_trades", fut);
   }catch(e){}
 }, 10000);
 </script>
@@ -4736,19 +4840,7 @@ setInterval(async function(){
   }catch(e){}
 }, 10000);
 </script>
-  <script>
-setInterval(async function(){
-  try{
-    let logs = JSON.parse(localStorage.getItem("inf_trade_logs_v1") || "[]");
-    if(logs.length > 0){
-      let spot = logs.filter(function(t){ return JSON.stringify(t).toUpperCase().includes("SPOT"); });
-      let fut = logs.filter(function(t){ let s=JSON.stringify(t).toUpperCase(); return s.includes("LONG")||s.includes("SHORT"); });
-      if(spot.length>0) await saveSpotTradesToDB(spot);
-      if(fut.length>0) await saveFuturesTradesToDB(fut);
-    }
-  }catch(e){}
-}, 10000);
-  </script>
+
   <script>
 // مزامنة الحسابات مع Upstash بدون استبدال القائمة الكاملة
 window.addEventListener("load", function(){
