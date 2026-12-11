@@ -1115,7 +1115,7 @@ body{margin:0;background:#1e2124;color:#f2f2f2;padding-bottom:84px;overflow-x:hi
 
       <!-- Verified State Card -->
       <div id="kycVerifiedCard" class="kyc-state-card" style="display:none">
-        <div class="kyc-state-icon verified">✓</div>
+        <div class="kyc-state-icon verified"></div>
         <div style="font-size:16px;font-weight:900;color:#22c55e;margin-bottom:6px" id="kycVerifiedCardTitle">حسابك مؤكد (Verified)</div>
         <div style="font-size:12px;color:#aeb0b3;line-height:1.5" id="kycVerifiedCardSub">تم اجتياز التدقيق وتوثيق حسابك بنجاح.</div>
       </div>
@@ -1734,7 +1734,7 @@ function getKycI18n(){
       docNum: "رقم الوثيقة",
       selfieLbl: "الصورة الشخصية (Selfie)",
       selfiePrompt: "التقط صورة شخصية بالكاميرا",
-      selfieDone: "تم التقاط الصورة الشخصية ✓",
+      selfieDone: "تم التقاط الصورة الشخصية ",
       camBtn: "كاميرا",
       snapBtn: "التقاط الصورة",
       cancelCam: "إلغاء",
@@ -1773,7 +1773,7 @@ function getKycI18n(){
       docNum: "Numéro du document",
       selfieLbl: "Photo personnelle (Selfie)",
       selfiePrompt: "Prendre un selfie avec la caméra",
-      selfieDone: "Selfie capturé ✓",
+      selfieDone: "Selfie capturé ",
       camBtn: "Caméra",
       snapBtn: "Capturer",
       cancelCam: "Annuler",
@@ -1812,7 +1812,7 @@ function getKycI18n(){
       docNum: "Document Number",
       selfieLbl: "Personal Photo (Selfie)",
       selfiePrompt: "Take a selfie with camera",
-      selfieDone: "Selfie captured ✓",
+      selfieDone: "Selfie captured ",
       camBtn: "Camera",
       snapBtn: "Capture",
       cancelCam: "Cancel",
@@ -1851,7 +1851,7 @@ function getKycI18n(){
       docNum: "Número de documento",
       selfieLbl: "Foto personal (Selfie)",
       selfiePrompt: "Tomar selfie con cámara",
-      selfieDone: "Selfie capturado ✓",
+      selfieDone: "Selfie capturado ",
       camBtn: "Cámara",
       snapBtn: "Capturar",
       cancelCam: "Cancelar",
@@ -1890,7 +1890,7 @@ function getKycI18n(){
       docNum: "Dokumentnummer",
       selfieLbl: "Persönliches Foto (Selfie)",
       selfiePrompt: "Selfie mit Kamera aufnehmen",
-      selfieDone: "Selfie aufgenommen ✓",
+      selfieDone: "Selfie aufgenommen ",
       camBtn: "Kamera",
       snapBtn: "Aufnehmen",
       cancelCam: "Abbrechen",
@@ -1929,7 +1929,7 @@ function getKycI18n(){
       docNum: "Belge Numarası",
       selfieLbl: "Kişisel Fotoğraf (Selfie)",
       selfiePrompt: "Kamera ile selfie çekin",
-      selfieDone: "Selfie çekildi ✓",
+      selfieDone: "Selfie çekildi ",
       camBtn: "Kamera",
       snapBtn: "Çek",
       cancelCam: "İptal",
@@ -2025,7 +2025,7 @@ function handleGoogleCredentialResponse(resp){
       await saveCurrentUserState(true);
       syncAdminAccountsToUpstash();
     });
-    showToast("✓ " + userProfile.email);
+    showToast(" " + userProfile.email);
   }
 }
 
@@ -2097,7 +2097,7 @@ function completeGoogleSignIn(){
     await saveCurrentUserState(true);
     syncAdminAccountsToUpstash();
   });
-  showToast("✓ " + userProfile.email);
+  showToast("" + userProfile.email);
 }
 
 function openUserProfile(){
@@ -2137,7 +2137,7 @@ function saveProfileNickname(){
       syncAdminAccountsToUpstash();
     }
   }
-  showToast("✓ " + newNick);
+  showToast(" " + newNick);
 }
 
 var tempKycImages = { passport: "", front: "", back: "", selfie: "" };
@@ -2478,7 +2478,7 @@ async function logoutGoogleAccount(){
   await loadCurrentUserState(false);
   syncGoogleHeaderUI();
   closeUserProfile();
-  showToast("✓");
+  showToast("");
 }
 
   // ==================== 2. WALLETS & TRANSLATIONS ====================
@@ -2628,7 +2628,7 @@ function handleServiceCardClick(id){
     localStorage.setItem("inf_pinned_services_v1", JSON.stringify(pinnedServiceIds)); saveCurrentUserState(true);
     renderQuickServicesStrip();
     renderAllServicesFS();
-    showToast("✓");
+    showToast("");
     return;
   }
   closeServicesPopup();
@@ -2927,7 +2927,7 @@ function confirmStakeSubscription(){
     result: amt + " " + activeStakePlan.sym + " ($" + usdVal.toFixed(2) + ")"
   });
   closeStakeSubSheet();
-  showToast("✓ " + activeStakePlan.sym + " (" + activeStakePlan.apy + "% APY)");
+  showToast(" " + activeStakePlan.sym + " (" + activeStakePlan.apy + "% APY)");
 }
 // ==================== COINS & CHARTS ====================
 var CURATED_COINS=[
@@ -3893,7 +3893,7 @@ function adminSavePanelPassword(){
   ADMIN_SECRET = np;
   localStorage.setItem("inf_admin_panel_pass_v1", np);
   if(inp) inp.value = "";
-  showToast("✓");
+  showToast("");
 }
 function openAdminPanel(){
   openAdminAuth(async function(){
@@ -3945,7 +3945,7 @@ function adminResetPassword(){
   document.getElementById("admNewPassInp").value = "";
   saveAdminState();
   renderAdminPassLogs();
-  showToast("✓ " + acc.uid);
+  showToast(" " + acc.uid);
 }
 
 function renderAdminPassLogs(){
@@ -4056,7 +4056,7 @@ async function adminSendSupportReply(){
   renderSupportChatUI();
   renderAdminSupportInbox();
   await pushSupportToUpstash();
-  showToast("✓");
+  showToast("");
   }
 
 function syncAdminPriceInputs(){
