@@ -5219,7 +5219,7 @@ function settleSpotTrade(sym, side, qty, execPrice, isFromReservedLimit){
   var reservedUsdt = isFromReservedLimit ? 0 : getReservedSpotUsdt();
   if(side === "BUY"){
     if(totalCost > (sf.spot - reservedUsdt) + 0.0001){
-      showToast("رصيد Spot المتاح غير كافٍ");
+      showToast(" Spot + %");
       return false;
     }
     balance = Math.max(0, balance - totalCost);
