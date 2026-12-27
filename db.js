@@ -1,4 +1,7 @@
 // db.js - infinity2 - ربط فقط، ما نمسوش index-v2.html
+// نسخة مقترحة مصححة، جهزها Muse في 2026-12-27 ولم تطبق على الأصل بعد.
+// الإصلاحات: تحديث العملات الموجودة، الحفاظ على مصفوفة coins نفسها،
+// توحيد مفتاح المجتمع مع الملف الرئيسي، ومفاتيح رصيد/صفقات لكل مستخدم عند تمرير لاحقته.
 
 // العملات
 async function saveCoinsToDB(){
@@ -6,22 +9,31 @@ async function saveCoinsToDB(){
 }
 async function loadCoinsFromDB(){
   const saved = await dbGet("infinity2_coins");
-  if(saved && saved.length > 0){
-    const all = [...coins];
+  if(Array.isArray(saved) && saved.length > 0){
     saved.forEach(function(c){
-      if(!all.find(x => x.sym === c.sym)) all.push(c);
+      if(!c || !c.sym) return;
+      const existing = coins.find(x => x.sym === c.sym);
+      if(existing){
+        if(typeof c.price === "number" && c.price > 0) existing.price = c.price;
+        if(typeof c.chg === "number") existing.chg = c.chg;
+        if(c.name) existing.name = c.name;
+      } else {
+        coins.push(c);
+      }
     });
-    coins = all;
   }
   return coins;
 }
 
-// الرصيد
-async function saveBalanceToDB(balance){
-  await dbSet("infinity2_balance", balance);
+// الرصيد - مرر لاحقة المستخدم (userKey) حتى لا يتشارك الجميع رصيدا واحدا
+function _userDbKey(base, userKey){
+  return userKey ? base + "_" + String(userKey) : base;
 }
-async function loadBalanceFromDB(){
-  return await dbGet("infinity2_balance");
+async function saveBalanceToDB(balance, userKey){
+  await dbSet(_userDbKey("infinity2_balance", userKey), balance);
+}
+async function loadBalanceFromDB(userKey){
+  return await dbGet(_userDbKey("infinity2_balance", userKey));
 }
 
 // المستخدمين
@@ -32,12 +44,12 @@ async function loadUsersFromDB(){
   return await dbGet("infinity2_users");
 }
 
-// الصفقات
-async function saveSpotTradesToDB(trades){
-  await dbSet("infinity2_spot_trades", trades);
+// الصفقات - مرر لاحقة المستخدم (userKey) حتى لا تتشارك الصفقات بين الجميع
+async function saveSpotTradesToDB(trades, userKey){
+  await dbSet(_userDbKey("infinity2_spot_trades", userKey), trades);
 }
-async function saveFuturesTradesToDB(trades){
-  await dbSet("infinity2_futures_trades", trades);
+async function saveFuturesTradesToDB(trades, userKey){
+  await dbSet(_userDbKey("infinity2_futures_trades", userKey), trades);
 }
 
 // الدعم - الاسم مبدل باش ما يمحيش دالة الزر
@@ -45,21 +57,23 @@ async function saveSupportToDB(messages){
   await dbSet("infinity2_support", messages);
 }
 async function loadSupportFromDB(){
-  return await dbGet("infinity2_support");
+  const saved = await dbGet("infinity2_support");
+  return Array.isArray(saved) ? saved : [];
 }
 async function sendSupportMessageToDB(user, text){
-  let msgs = await loadSupportFromDB() || [];
+  let msgs = await loadSupportFromDB();
   msgs.push({ user: user, text: text, date: new Date().toISOString() });
   await saveSupportToDB(msgs);
   return msgs;
 }
 
-// المجتمع
+// المجتمع - نفس المفتاح المستعمل في الملف الرئيسي
 async function saveCommunityToDB(posts){
-  await dbSet("infinity2_community", posts);
+  await dbSet("infinity2_community_posts", posts);
 }
 async function loadCommunityFromDB(){
-  return await dbGet("infinity2_community") || [];
+  const saved = await dbGet("infinity2_community_posts");
+  return Array.isArray(saved) ? saved : [];
 }
 async function addCommunityPost(user, text){
   let posts = await loadCommunityFromDB();
@@ -71,6 +85,7 @@ async function addCommunityComment(postId, user, comment){
   let posts = await loadCommunityFromDB();
   let p = posts.find(x => x.id === postId);
   if(p){
+    if(!Array.isArray(p.comments)) p.comments = [];
     p.comments.push({ user: user, text: comment, date: new Date().toISOString() });
     await saveCommunityToDB(posts);
   }
